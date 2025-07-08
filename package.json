@@ -7,5 +7,8 @@
   ],
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "4.6.1"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.50.3"
   }
 }
