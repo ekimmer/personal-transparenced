@@ -5,9 +5,7 @@ import path from 'path';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // resolve: {
-  //   alias: {
-  //     '@supabase': path.resolve(__dirname, '../../packages/supabase/src')
-  //   }
-  // },
+  build: {
+    outDir: 'dist',
+  },
 })
