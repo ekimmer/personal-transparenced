@@ -1,0 +1,8 @@
+{
+  "name": "tutor-insight-engine",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
