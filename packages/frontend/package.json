@@ -1,0 +1,11 @@
+{
+  "name": "@tutor/frontend",
+  "main": "src/index.js",
+  "dependencies": {
+    "@tutor/supabase": "*",
+    "react": "^18.0.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0"
+  }
+}
