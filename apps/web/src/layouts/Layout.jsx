@@ -1,5 +1,5 @@
 // src/components/Layout.jsx
-import Navbar from '../components/Navbar'
+import Navbar from '../components/navbar/Navbar'
 import { Outlet } from "react-router-dom"
 
 export default function Layout() {
@@ -7,7 +7,7 @@ export default function Layout() {
     <>
       <Navbar />
       <main className="min-h-screen px-4 md:px-8">
-        <Outlet /> {/* this renders the current route's content */}
+        <Outlet />
       </main>
     </>
   )
