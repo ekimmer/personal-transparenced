@@ -1,31 +1,40 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from '@tutor/frontend'
 
-import Layout from './layouts/Layout'
-import PublicLanding from './pages/PublicLanding'
-import Login from './pages/Login'
-
-const ProtectedRoute = ({ children }) => {
-  const { user, loading } = useAuth()
-
-  if (loading) return <div>Loading...</div>
-  if (!user) return <Navigate to="/login" replace />
-
-  return children
-}
+import PublicPages from './publicspace/public'
+import ParentPages from './parent/parent'
+import AdminPages from './admin/admin'
+import StudentPages from './student/student'
+import TutorPages from './tutor/tutor'
 
 function App() {
+  const { role } = useAuth()
 
-  return (
-    <Router>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<PublicLanding />} />
-          <Route path="/login" element={<Login />} />
-        </Route>
-      </Routes>
-    </Router>
-  )
+  switch(role) {
+    case 'admin':
+      return (
+        <AdminPages />
+      )
+    case 'tutor':
+      return (
+        <TutorPages />
+      )
+    case 'student':
+      return (
+        <StudentPages />
+      )
+    case 'parent':
+      return (
+        <ParentPages />
+      )
+    case 'unsigned':
+      return (
+        <PublicPages />
+      )
+    default:
+      return (
+        <PublicPages />
+      )
+  }
 }
 
 export default App

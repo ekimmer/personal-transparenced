@@ -38,8 +38,16 @@ export const AuthProvider = ({ children }) => {
     if (error) throw error
   }
 
+  const signup = async ({ email, password }) => {
+    const { error } = await supabase.auth.signUp({ email, password })
+    if (error) throw error
+  }
+
+  //add real authentication here
+  const role = "tutor";
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, signup, login, logout, loading, role }}>
       {children}
     </AuthContext.Provider>
   )
