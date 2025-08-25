@@ -51,7 +51,17 @@ export const admin_sidebar = {
     },
     'People': {
         to: '/people',
-        label: 'People'
+        label: 'People',
+        dropdown: {
+            'Tutors': {
+                to: '/tutors',
+                label: '/Tutors'
+            },
+            'Students': {
+                to: '/students',
+                label: '/Students'
+            }
+        }
     },
     'Reports & Analytics': {
         to: '/reports',

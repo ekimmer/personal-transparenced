@@ -7,21 +7,26 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  // Fetch user on initial load
+  // Fetch user session on initial load
   useEffect(() => {
     const getSession = async () => {
       const { data, error } = await supabase.auth.getSession()
       if (error) console.error(error)
-      setUser(data?.session?.user ?? null)
+
+      const sessionUser = data?.session?.user ?? null
+      setUser(sessionUser)
       setLoading(false)
     }
 
     getSession()
 
-    // Listen for auth changes (login, logout, etc.)
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null)
-    })
+    // Listen for auth state changes (login, logout, etc)
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        const sessionUser = session?.user ?? null
+        setUser(sessionUser)
+      }
+    )
 
     return () => {
       listener.subscription.unsubscribe()
@@ -38,13 +43,31 @@ export const AuthProvider = ({ children }) => {
     if (error) throw error
   }
 
-  const signup = async ({ email, password }) => {
-    const { error } = await supabase.auth.signUp({ email, password })
-    if (error) throw error
+  const signup = async ({ fullName, email, password }) => {
+    // 1. Create the user
+    const { data: signupData, error: signupError } = await supabase.auth.signUp(
+      {
+      email,
+      password,
+      options: {
+        data: { display_name: fullName }  // Custom user metadata
+      }
+      },
+      { emailRedirectTo: 'http://localhost:5173/confirm-email' }
+    )
+    if (signupError) throw signupError
+
+    const { error: auditError } = await supabase.from("audit_logs").insert({
+      user_id: signupData.user.id,
+      action: "USER_SIGNUP",
+      description: `User signed up with email ${email}`
+    })
+    if (auditError) throw auditError
+
   }
 
-  //add real authentication here
-  const role = "tutor";
+  // NOTE: You can fetch role/profile later once profiles are setup
+  const role = "devops"
 
   return (
     <AuthContext.Provider value={{ user, signup, login, logout, loading, role }}>

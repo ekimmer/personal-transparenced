@@ -1,34 +1,57 @@
-import { useAuth } from '@tutor/frontend'
-
+import { useUser } from './contexts/UserContext'
 import PublicPages from './publicspace/public'
 import ParentPages from './parent/parent'
 import AdminPages from './admin/admin'
 import StudentPages from './student/student'
 import TutorPages from './tutor/tutor'
 
-function App() {
-  const { role } = useAuth()
+import RoleSwitcher from './components/RoleSwitcher'
 
-  switch(role) {
+function App() {
+  const { role: userRole } = useUser();
+
+  switch(userRole) {
     case 'admin':
       return (
-        <AdminPages />
+        <>
+          <AdminPages />
+          (isDevops && <RoleSwitcher />)
+        </>
       )
     case 'tutor':
       return (
-        <TutorPages />
+        <>
+          <TutorPages />
+          (isDevops && <RoleSwitcher />)
+        </>
       )
     case 'student':
       return (
-        <StudentPages />
+        <>
+          <StudentPages />
+          (isDevops && <RoleSwitcher />)
+        </>
       )
     case 'parent':
       return (
-        <ParentPages />
+        <>
+          <ParentPages />
+          (isDevops && <RoleSwitcher />)
+        </>
       )
     case 'unsigned':
       return (
-        <PublicPages />
+        <>
+          <PublicPages />
+          (isDevops && <RoleSwitcher />)
+        </>
+      )
+    case 'devops':
+      return (
+        <>
+          <PublicPages />
+          (isDevops && <RoleSwitcher />)
+        </>
       )
     default:
       return (

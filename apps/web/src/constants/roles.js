@@ -3,5 +3,5 @@ export const ROLES = {
   STUDENT: 'student',
   PARENT: 'parent',
   TUTOR: 'tutor',
-  ADMIN: 'admin'
+  ADMIN: 'admin',
 };

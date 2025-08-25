@@ -38,7 +38,7 @@ export default function ForgotPassword() {
         onSubmit={handleReset}
         className="bg-white bg-opacity-90 backdrop-blur-sm rounded-xl shadow-xl p-8 w-full max-w-md space-y-6"
       >
-        <h2 className="text-3xl font-extrabold text-center text-gray-900 select-none">
+        <h2 className="text-3xl font-extrabold text-center text-orange-400 select-none">
           Reset Your Password
         </h2>
 

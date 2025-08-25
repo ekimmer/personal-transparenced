@@ -1,11 +1,11 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
-// import PublicLanding from './pages/PublicLanding'
-// import Login from './pages/Login'
-// import SignUpForm from './pages/Signup'
-// import ForgotPassword from './pages/ResetPassword'
+import Tutors from './pages/Tutors'
+import Students from './pages/Students'
 
 import AdminLayout from './layouts/AdminLayout'
 import ParentDashboard from '../parent/pages/Dashboard'
+
+const id = 'u-admin-1'
 
 function AdminPages
 () {
@@ -15,7 +15,8 @@ function AdminPages
         <Route element={<AdminLayout />}>
           <Route path="/" element={<ParentDashboard />} />
           <Route path="/dashboard" element={<ParentDashboard />} />
-          <Route path="/people" element={<ParentDashboard />} />
+          <Route path="/tutors" element={<Tutors />} />
+          <Route path="/students" element={<Students />} />
           <Route path="/reports" element={<ParentDashboard />} />
           <Route path="/growthplaybook" element={<ParentDashboard />} />
           <Route path="/system" element={<ParentDashboard />} />
