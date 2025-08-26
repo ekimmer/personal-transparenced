@@ -11,9 +11,9 @@ export default function Sidebar({ items }) {
   }
 
   return (
-    <aside className="w-56 min-h-screen bg-white border-r flex flex-col">
+    <aside className="w-56 min-h-screen bg-white border-r border-gray-300 flex flex-col">
       {/* Header / Logo */}
-      <div className="h-20 flex items-center justify-center border-b">
+      <div className="h-20 flex items-center justify-center border-b border-gray-300 select-none">
         <img
           src="/Icon3.png"
           alt="Logo"
@@ -85,7 +85,7 @@ export default function Sidebar({ items }) {
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t text-xs text-gray-400 select-none">
+      <div className="p-4 border-t border-gray-300 text-xs text-gray-400 select-none">
         © 2025 TransparencEd
       </div>
     </aside>

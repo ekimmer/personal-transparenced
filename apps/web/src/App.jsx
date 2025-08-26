@@ -8,49 +8,53 @@ import TutorPages from './tutor/tutor'
 import RoleSwitcher from './components/RoleSwitcher'
 
 function App() {
-  const { role: userRole } = useUser();
+  const { role: userRole, isDevops, loading } = useUser();
+
+  if(loading) {
+    return 
+  }
 
   switch(userRole) {
     case 'admin':
       return (
         <>
           <AdminPages />
-          (isDevops && <RoleSwitcher />)
+          {isDevops && (<RoleSwitcher />)}
         </>
       )
     case 'tutor':
       return (
         <>
           <TutorPages />
-          (isDevops && <RoleSwitcher />)
+          {isDevops && (<RoleSwitcher />)}
         </>
       )
     case 'student':
       return (
         <>
           <StudentPages />
-          (isDevops && <RoleSwitcher />)
+          {isDevops && (<RoleSwitcher />)}
         </>
       )
     case 'parent':
       return (
         <>
           <ParentPages />
-          (isDevops && <RoleSwitcher />)
+          {isDevops && (<RoleSwitcher />)}
         </>
       )
     case 'unsigned':
       return (
         <>
           <PublicPages />
-          (isDevops && <RoleSwitcher />)
+          {isDevops && (<RoleSwitcher />)}
         </>
       )
     case 'devops':
       return (
         <>
           <PublicPages />
-          (isDevops && <RoleSwitcher />)
+          {isDevops && (<RoleSwitcher />)}
         </>
       )
     default:

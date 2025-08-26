@@ -75,6 +75,10 @@ export const admin_sidebar = {
         to: '/system',
         label: 'System'
     },
+    'Settings': {
+        to: '/settings',
+        label: 'Settings'
+    }
 }
 
 export const student_sidebar = {

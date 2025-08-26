@@ -2,6 +2,9 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Tutors from './pages/Tutors'
 import Students from './pages/Students'
 
+import SettingsLayout from '../components/settings/SettingsLayout'
+//transparencEDU
+
 import AdminLayout from './layouts/AdminLayout'
 import ParentDashboard from '../parent/pages/Dashboard'
 
@@ -20,6 +23,7 @@ function AdminPages
           <Route path="/reports" element={<ParentDashboard />} />
           <Route path="/growthplaybook" element={<ParentDashboard />} />
           <Route path="/system" element={<ParentDashboard />} />
+          <Route path='/settings' element={<SettingsLayout />} />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>

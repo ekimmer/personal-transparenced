@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
 import { UserCog, ChevronUp, ChevronDown } from "lucide-react" // icons
 import { ROLES } from "../constants/roles"
 import { useUser } from "../contexts/UserContext"
@@ -7,6 +7,20 @@ export default function RoleSwitcher({}) {
   const [open, setOpen] = useState(false)
   const roles = Object.keys(ROLES)
   const { role: userRole, changeRole } = useUser();
+  const ref = useRef(null)
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (ref.current && !ref.current.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [])
 
   const editRole = (role) => {
     if(role!==userRole) changeRole(role)

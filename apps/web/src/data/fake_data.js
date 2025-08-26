@@ -68,17 +68,6 @@ export const data = {
       created_at: "2025-07-05T18:15:00Z",
       time_zone: "America/Chicago"
     },
-    {
-      id: "u-tutor-5",
-      role: "tutor",
-      first_name: "Ethan",
-      last_name: "Walker",
-      email: "ethan.walker@example.com",
-      subjects: ["SAT Prep", "Math"],
-      hourly_rate: 85,
-      created_at: "2025-07-05T18:20:00Z",
-      time_zone: "America/Chicago"
-    },
 
     // Parents (10)
     ...Array.from({ length: 10 }).map((_, i) => ({

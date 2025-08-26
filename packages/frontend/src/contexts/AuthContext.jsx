@@ -6,16 +6,33 @@ const AuthContext = createContext()
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [role, setRole] = useState("pending")
 
   // Fetch user session on initial load
   useEffect(() => {
     const getSession = async () => {
       const { data, error } = await supabase.auth.getSession()
-      if (error) console.error(error)
+      if (error) {
+        console.error(error)
+      }
 
       const sessionUser = data?.session?.user ?? null
       setUser(sessionUser)
       setLoading(false)
+
+      if(sessionUser) {
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq("id", sessionUser.id)
+          .single();
+
+        if (profileError) {
+          console.error("Error fetching profile:", profileError);
+        } else {
+          setRole(profile.role)
+        }
+      }
     }
 
     getSession()
@@ -65,9 +82,6 @@ export const AuthProvider = ({ children }) => {
     if (auditError) throw auditError
 
   }
-
-  // NOTE: You can fetch role/profile later once profiles are setup
-  const role = "devops"
 
   return (
     <AuthContext.Provider value={{ user, signup, login, logout, loading, role }}>
