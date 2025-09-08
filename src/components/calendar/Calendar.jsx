@@ -7,7 +7,6 @@ import { useState, useMemo } from "react";
 import { Calendar, momentLocalizer, Navigate } from "react-big-calendar";
 import Dropdown from "../Dropdown";
 import moment from "moment";
-import "react-big-calendar/lib/css/react-big-calendar.css";
 
 import EventAdder from "./EventAdder";
 
