@@ -1,8 +1,15 @@
+import { useEffect } from 'react'
 import { useUser } from './contexts/UserContext'
 import AppRouter from './routes/Router'
 
+const VERSION = '1.0.0'
+
 function App() {
   const { loading } = useUser();
+
+  useEffect(() => {
+    console.log('VERSION', VERSION)
+  }, [])
 
   if(loading) {
     return (
