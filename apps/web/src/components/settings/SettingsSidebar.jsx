@@ -1,5 +1,5 @@
 // SettingsSidebar.jsx
-import { useAuth } from '@tutor/frontend'
+import { useAuth } from '../../contexts/AuthContext'
 
 export default function SettingsSidebar({ role, active, onSelect }) {
   const roleSettings = {

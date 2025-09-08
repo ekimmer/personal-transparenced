@@ -13,8 +13,8 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    commonjsOptions: {
-      include: [/packages\/supabase/, /node_modules/],
+    rollupOptions: {
+      external: [],
     },
   },
 })

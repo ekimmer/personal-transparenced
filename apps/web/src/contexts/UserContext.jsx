@@ -1,4 +1,5 @@
-import { useAuth } from '@tutor/frontend'
+// import { useAuth } from '@tutor/frontend'
+import { useAuth } from './AuthContext'
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const UserContext = createContext();
