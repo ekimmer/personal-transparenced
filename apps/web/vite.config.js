@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   optimizeDeps: {
-    include: ['@supabase/supabase-js', 'react-router-dom'],
+    include: ['@supabase/supabase-js', 'react-router-dom', 'lucide-react'],
   },
   build: {
     outDir: 'dist',
