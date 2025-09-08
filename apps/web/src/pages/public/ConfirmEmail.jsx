@@ -1,6 +1,6 @@
 // ConfirmEmail.jsx or ConfirmEmail.tsx
 import { useState, useEffect } from "react";
-import { supabase } from '@tutor/supabase'
+import { supabase } from '../../supabase/client'
 
 export default function ConfirmEmail() {
   const [confirmed, setConfirmed] = useState(null);
