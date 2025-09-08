@@ -16,7 +16,7 @@ export const Header = ({ title, issues }) => {
     }, [user])
 
     return (
-        <header className="bg-white border-b border-gray-300 px-6 h-16 flex items-center justify-between shadow-sm">
+        <header className="bg-white border-b border-gray-300 px-6 h-16 flex items-center justify-between shadow-sm select-none">
             <h1 className="text-lg font-semibold text-gray-800 tracking-tight">
             {title}
             </h1>

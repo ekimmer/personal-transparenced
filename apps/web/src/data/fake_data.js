@@ -134,7 +134,7 @@ export const data = {
       grade_level: [10, 11, 9, 8, 12, 10, 7, 9, 11, 8][i],
       parent_id: `u-parent-${i + 1}`,
       created_at: "2025-07-10T12:05:00Z",
-      time_zone: "America/Chicago"
+      time_zone: "America/Chicago",
     }))
   ],
 

@@ -23,106 +23,110 @@ export const footer = {
 
 export const parent_sidebar = {
     'Dashboard': {
-        to: '/dashboard',
+        to: '/parent/dashboard',
         label: 'Dashboard'
     },
     'Students': {
-        to: '/students',
+        to: '/parent/students',
         label: 'My Students'
     },
     'Billings & Packages': {
-        to: '/billings',
+        to: '/parent/billings',
         label: 'Billings & Packages'
     },
     'Resources': {
-        to: '/resources',
+        to: '/parent/resources',
         label: 'Resources'
     },
     'Settings & Account': {
-        to: '/settings',
+        to: '/parent/settings',
         label: 'Settings & Account'
     },
 }
 
 export const admin_sidebar = {
     'Dashboard': {
-        to: '/dashboard',
+        to: '/admin/dashboard',
         label: 'Dashboard'
     },
     'People': {
-        to: '/people',
+        to: '/admin/people',
         label: 'People',
         dropdown: {
             'Tutors': {
-                to: '/tutors',
+                to: '/admin/tutors',
                 label: '/Tutors'
             },
             'Students': {
-                to: '/students',
+                to: '/admin/students',
                 label: '/Students'
             }
         }
     },
     'Reports & Analytics': {
-        to: '/reports',
+        to: '/admin/reports',
         label: 'Reports & Analytics'
     },
     'Growth Playbook': {
-        to: '/growthplaybook',
+        to: '/admin/growthplaybook',
         label: 'Growth Playbook'
     },
     'System': {
-        to: '/system',
+        to: '/admin/system',
         label: 'System'
     },
     'Settings': {
-        to: '/settings',
+        to: '/admin/settings',
         label: 'Settings'
     }
 }
 
 export const student_sidebar = {
     'Dashboard': {
-        to: '/dashboard',
+        to: '/student/dashboard',
         label: 'Dashboard'
     },
-    'Jobs': {
-        to: '/jobs',
-        label: 'Jobs'
-    },
+    // 'Jobs': {
+    //     to: '/jobs',
+    //     label: 'Jobs'
+    // },
     'Calendar': {
-        to: '/calendar',
+        to: '/student/calendar',
         label: 'Calendar'
     },
     'Reports & Progress': {
-        to: '/reports',
+        to: '/student/reports',
         label: 'Reports & Progress'
     },
     'Settings': {
-        to: '/settings',
+        to: '/student/settings',
         label: 'Settings'
     }
 }
 
 export const tutor_sidebar = {
     'Dashboard': {
-        to: '/dashboard',
+        to: '/tutor/dashboard',
         label: 'Dashboard'
     },
-    'Jobs': {
-        to: '/jobs',
-        label: 'Jobs'
+    'Calendar': {
+        to: '/tutor/calendar',
+        label: 'Calendar'
+    },
+    'CRM': {
+        to: '/tutor/crm',
+        label: 'CRM'
     },
     'Resources & Handbooks': {
-        to: '/resources',
+        to: '/tutor/resources',
         label: 'Resources & Handbooks'
     },
     'Reports': {
-        to: '/reports',
+        to: '/tutor/reports',
         label: 'Reports'
     },
     'Settings': {
-        to: '/settings',
+        to: '/tutor/settings',
         label: 'Settings'
     }
 }

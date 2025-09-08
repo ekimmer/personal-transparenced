@@ -1,13 +1,22 @@
 import { useState, useEffect, useRef } from "react"
 import { UserCog, ChevronUp, ChevronDown } from "lucide-react" // icons
-import { ROLES } from "../constants/roles"
 import { useUser } from "../contexts/UserContext"
+import { useNavigate } from "react-router-dom"
+
+const ROLES = {
+  'unsigned': 'unsigned',
+  'parent': 'parent',
+  'tutor': 'tutor',
+  'admin': 'admin',
+  'student': 'student'
+}
 
 export default function RoleSwitcher({}) {
   const [open, setOpen] = useState(false)
   const roles = Object.keys(ROLES)
   const { role: userRole, changeRole } = useUser();
   const ref = useRef(null)
+  const navigate = useNavigate()
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -23,7 +32,10 @@ export default function RoleSwitcher({}) {
   }, [])
 
   const editRole = (role) => {
-    if(role!==userRole) changeRole(role)
+    if(role!==userRole) {
+      changeRole(role)
+      navigate(role === 'unsigned' ? '/' : `/${role}/dashboard`)
+    }
     setOpen(false);
   }
 

@@ -80,7 +80,6 @@ export const AuthProvider = ({ children }) => {
       description: `User signed up with email ${email}`
     })
     if (auditError) throw auditError
-
   }
 
   return (

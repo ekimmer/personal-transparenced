@@ -1,0 +1,420 @@
+import { lazy } from 'react';
+import { createRoleChain, createPermissionChain } from './middleware.jsx';
+
+// Route metadata and configuration
+export const ROUTE_CONFIG = {
+  // Public routes (no authentication required)
+  public: {
+    landing: {
+      path: '/',
+      name: 'Landing',
+      component: lazy(() => import('../pages/public/PublicLanding.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Welcome to TransparencEd',
+        description: 'Transparent education platform',
+        requiresAuth: false
+      }
+    },
+    login: {
+      path: '/login',
+      name: 'Login',
+      component: lazy(() => import('../pages/public/Login.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Login - TransparencEd',
+        description: 'Sign in to your account',
+        requiresAuth: false
+      }
+    },
+    signup: {
+      path: '/signup',
+      name: 'Signup',
+      component: lazy(() => import('../pages/public/Signup.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Sign Up - TransparencEd',
+        description: 'Create your account',
+        requiresAuth: false
+      }
+    },
+    forgotPassword: {
+      path: '/forgot-password',
+      name: 'Forgot Password',
+      component: lazy(() => import('../pages/public/ResetPassword.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Reset Password - TransparencEd',
+        description: 'Reset your password',
+        requiresAuth: false
+      }
+    },
+    confirmEmail: {
+      path: '/confirm-email',
+      name: 'Confirm Email',
+      component: lazy(() => import('../pages/public/ConfirmEmail.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Confirm Email - TransparencEd',
+        description: 'Confirm your email address',
+        requiresAuth: false
+      }
+    }
+  },
+
+  // Admin routes
+  admin: {
+    dashboard: {
+      path: '/admin/dashboard',
+      name: 'Admin Dashboard',
+      component: lazy(() => import('../pages/admin/AdminDashboard.jsx')),
+      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
+      middleware: createRoleChain(['admin']),
+      meta: {
+        title: 'Admin Dashboard',
+        description: 'Administrative dashboard',
+        requiresAuth: true,
+        permissions: ['admin:read']
+      }
+    },
+    tutors: {
+      path: '/admin/tutors',
+      name: 'Manage Tutors',
+      component: lazy(() => import('../pages/admin/Tutors.jsx')),
+      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
+      middleware: createRoleChain(['admin']),
+      meta: {
+        title: 'Manage Tutors',
+        description: 'Manage tutor accounts and assignments',
+        requiresAuth: true,
+        permissions: ['admin:tutors:read', 'admin:tutors:write']
+      }
+    },
+    students: {
+      path: '/admin/students',
+      name: 'Manage Students',
+      component: lazy(() => import('../pages/admin/Students.jsx')),
+      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
+      middleware: createRoleChain(['admin']),
+      meta: {
+        title: 'Manage Students',
+        description: 'Manage student accounts and enrollments',
+        requiresAuth: true,
+        permissions: ['admin:students:read', 'admin:students:write']
+      }
+    },
+    reports: {
+      path: '/admin/reports',
+      name: 'Reports & Analytics',
+      component: lazy(() => import('../pages/admin/AdminReports.jsx')),
+      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
+      middleware: createRoleChain(['admin']),
+      meta: {
+        title: 'Reports & Analytics',
+        description: 'View system reports and analytics',
+        requiresAuth: true,
+        permissions: ['admin:reports:read']
+      }
+    },
+    growthPlaybook: {
+      path: '/admin/growthplaybook',
+      name: 'Growth Playbook',
+      component: lazy(() => import('../pages/admin/GrowthPlaybook.jsx')),
+      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
+      middleware: createRoleChain(['admin']),
+      meta: {
+        title: 'Growth Playbook',
+        description: 'Growth strategies and playbooks',
+        requiresAuth: true,
+        permissions: ['admin:growth:read']
+      }
+    },
+    system: {
+      path: '/admin/system',
+      name: 'System Management',
+      component: lazy(() => import('../pages/admin/System.jsx')),
+      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
+      middleware: createRoleChain(['admin']),
+      meta: {
+        title: 'System Management',
+        description: 'System configuration and settings',
+        requiresAuth: true,
+        permissions: ['admin:system:read', 'admin:system:write']
+      }
+    },
+    settings: {
+      path: '/admin/settings',
+      name: 'Admin Settings',
+      component: lazy(() => import('../pages/admin/AdminSettings.jsx')),
+      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
+      middleware: createRoleChain(['admin']),
+      meta: {
+        title: 'Admin Settings',
+        description: 'Administrative settings',
+        requiresAuth: true,
+        permissions: ['admin:settings:read', 'admin:settings:write']
+      }
+    }
+  },
+
+  // Parent routes
+  parent: {
+    dashboard: {
+      path: '/parent/dashboard',
+      name: 'Parent Dashboard',
+      component: lazy(() => import('../pages/parent/ParentDashboard.jsx')),
+      layout: lazy(() => import('../layouts/ParentLayout.jsx')),
+      middleware: createRoleChain(['parent']),
+      meta: {
+        title: 'Parent Dashboard',
+        description: 'Parent dashboard and overview',
+        requiresAuth: true,
+        permissions: ['parent:read']
+      }
+    },
+    students: {
+      path: '/parent/students',
+      name: 'My Students',
+      component: lazy(() => import('../pages/parent/Students.jsx')),
+      layout: lazy(() => import('../layouts/ParentLayout.jsx')),
+      middleware: createRoleChain(['parent']),
+      meta: {
+        title: 'My Students',
+        description: 'Manage your students',
+        requiresAuth: true,
+        permissions: ['parent:students:read']
+      }
+    },
+    billings: {
+      path: '/parent/billings',
+      name: 'Billings & Packages',
+      component: lazy(() => import('../pages/parent/Billings.jsx')),
+      layout: lazy(() => import('../layouts/ParentLayout.jsx')),
+      middleware: createRoleChain(['parent']),
+      meta: {
+        title: 'Billings & Packages',
+        description: 'Manage billing and packages',
+        requiresAuth: true,
+        permissions: ['parent:billing:read']
+      }
+    },
+    resources: {
+      path: '/parent/resources',
+      name: 'Resources',
+      component: lazy(() => import('../pages/parent/Resources.jsx')),
+      layout: lazy(() => import('../layouts/ParentLayout.jsx')),
+      middleware: createRoleChain(['parent']),
+      meta: {
+        title: 'Resources',
+        description: 'Educational resources',
+        requiresAuth: true,
+        permissions: ['parent:resources:read']
+      }
+    },
+    settings: {
+      path: '/parent/settings',
+      name: 'Settings & Account',
+      component: lazy(() => import('../pages/parent/ParentSettings.jsx')),
+      layout: lazy(() => import('../layouts/ParentLayout.jsx')),
+      middleware: createRoleChain(['parent']),
+      meta: {
+        title: 'Settings & Account',
+        description: 'Account settings and preferences',
+        requiresAuth: true,
+        permissions: ['parent:settings:read', 'parent:settings:write']
+      }
+    }
+  },
+
+  // Student routes
+  student: {
+    dashboard: {
+      path: '/student/dashboard',
+      name: 'Student Dashboard',
+      component: lazy(() => import('../pages/student/StudentDashboard.jsx')),
+      layout: lazy(() => import('../layouts/StudentLayout.jsx')),
+      middleware: createRoleChain(['student']),
+      meta: {
+        title: 'Student Dashboard',
+        description: 'Student dashboard and overview',
+        requiresAuth: true,
+        permissions: ['student:read']
+      }
+    },
+    calendar: {
+      path: '/student/calendar',
+      name: 'Calendar',
+      component: lazy(() => import('../pages/student/StudentCalendar.jsx')),
+      layout: lazy(() => import('../layouts/StudentLayout.jsx')),
+      middleware: createRoleChain(['student']),
+      meta: {
+        title: 'Calendar',
+        description: 'View your schedule and sessions',
+        requiresAuth: true,
+        permissions: ['student:calendar:read']
+      }
+    },
+    reports: {
+      path: '/student/reports',
+      name: 'Reports & Progress',
+      component: lazy(() => import('../pages/student/StudentReports.jsx')),
+      layout: lazy(() => import('../layouts/StudentLayout.jsx')),
+      middleware: createRoleChain(['student']),
+      meta: {
+        title: 'Reports & Progress',
+        description: 'View your progress reports',
+        requiresAuth: true,
+        permissions: ['student:reports:read']
+      }
+    },
+    settings: {
+      path: '/student/settings',
+      name: 'Settings',
+      component: lazy(() => import('../pages/student/StudentSettings.jsx')),
+      layout: lazy(() => import('../layouts/StudentLayout.jsx')),
+      middleware: createRoleChain(['student']),
+      meta: {
+        title: 'Settings',
+        description: 'Account settings and preferences',
+        requiresAuth: true,
+        permissions: ['student:settings:read', 'student:settings:write']
+      }
+    }
+  },
+
+  // Tutor routes
+  tutor: {
+    dashboard: {
+      path: '/tutor/dashboard',
+      name: 'Tutor Dashboard',
+      component: lazy(() => import('../pages/tutor/TutorDashboard.jsx')),
+      layout: lazy(() => import('../layouts/TutorLayout.jsx')),
+      middleware: createRoleChain(['tutor']),
+      meta: {
+        title: 'Tutor Dashboard',
+        description: 'Tutor dashboard and overview',
+        requiresAuth: true,
+        permissions: ['tutor:read']
+      }
+    },
+    jobs: {
+      path: '/tutor/calendar',
+      name: 'Calendar',
+      component: lazy(() => import('../pages/tutor/TutorCalendar.jsx')),
+      layout: lazy(() => import('../layouts/TutorLayout.jsx')),
+      middleware: createRoleChain(['tutor']),
+      meta: {
+        title: 'Calendar',
+        description: 'View and manage your tutoring jobs',
+        requiresAuth: true,
+        permissions: ['tutor:jobs:read']
+      }
+    },
+    crm: {
+      path: '/tutor/crm',
+      name: 'CRM',
+      component: lazy(() => import('../pages/tutor/TutorCRM.jsx')),
+      layout: lazy(() => import('../layouts/TutorLayout.jsx')),
+      middleware: createRoleChain(['tutor']),
+      meta: {
+        title: 'CRM',
+        description: 'View and manage your tutoring CRM',
+        requiresAuth: true,
+        permissions: ['tutor:jobs:read']
+      }
+    },
+    resources: {
+      path: '/tutor/resources',
+      name: 'Resources & Handbooks',
+      component: lazy(() => import('../pages/tutor/TutorResources.jsx')),
+      layout: lazy(() => import('../layouts/TutorLayout.jsx')),
+      middleware: createRoleChain(['tutor']),
+      meta: {
+        title: 'Resources & Handbooks',
+        description: 'Tutoring resources and handbooks',
+        requiresAuth: true,
+        permissions: ['tutor:resources:read']
+      }
+    },
+    reports: {
+      path: '/tutor/reports',
+      name: 'Reports',
+      component: lazy(() => import('../pages/tutor/TutorReports.jsx')),
+      layout: lazy(() => import('../layouts/TutorLayout.jsx')),
+      middleware: createRoleChain(['tutor']),
+      meta: {
+        title: 'Reports',
+        description: 'View your tutoring reports',
+        requiresAuth: true,
+        permissions: ['tutor:reports:read']
+      }
+    },
+    settings: {
+      path: '/tutor/settings',
+      name: 'Settings',
+      component: lazy(() => import('../pages/tutor/TutorSettings.jsx')),
+      layout: lazy(() => import('../layouts/TutorLayout.jsx')),
+      middleware: createRoleChain(['tutor']),
+      meta: {
+        title: 'Settings',
+        description: 'Account settings and preferences',
+        requiresAuth: true,
+        permissions: ['tutor:settings:read', 'tutor:settings:write']
+      }
+    }
+  }
+};
+
+// Helper functions
+export const getRouteByPath = (path) => {
+  for (const roleRoutes of Object.values(ROUTE_CONFIG)) {
+    for (const route of Object.values(roleRoutes)) {
+      if (route.path === path) {
+        return route;
+      }
+    }
+  }
+  return null;
+};
+
+export const getRoutesByRole = (role) => {
+  return ROUTE_CONFIG[role] || {};
+};
+
+export const getAllRoutes = () => {
+  const allRoutes = [];
+  for (const roleRoutes of Object.values(ROUTE_CONFIG)) {
+    allRoutes.push(...Object.values(roleRoutes));
+  }
+  return allRoutes;
+};
+
+export const getRoutePermissions = (path) => {
+  const route = getRouteByPath(path);
+  return route?.meta?.permissions || [];
+};
+
+export const isRouteAccessible = (path, userRole, userPermissions = []) => {
+  const route = getRouteByPath(path);
+  if (!route) return false;
+  
+  if (!route.meta.requiresAuth) return true;
+  
+  if (route.middleware) {
+    // Check if user has required role
+    const allowedRoles = route.middleware.options?.allowedRoles;
+    if (allowedRoles && !allowedRoles.includes(userRole)) {
+      return false;
+    }
+  }
+  
+  // Check permissions
+  const requiredPermissions = route.meta.permissions || [];
+  if (requiredPermissions.length > 0) {
+    return requiredPermissions.every(permission => 
+      userPermissions.includes(permission)
+    );
+  }
+  
+  return true;
+}; 

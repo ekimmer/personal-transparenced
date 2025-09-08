@@ -1,4 +1,6 @@
 // SettingsSidebar.jsx
+import { useAuth } from '@tutor/frontend'
+
 export default function SettingsSidebar({ role, active, onSelect }) {
   const roleSettings = {
     admin: ["Profile", "Notifications", "Billing", "System"],
@@ -6,6 +8,8 @@ export default function SettingsSidebar({ role, active, onSelect }) {
     student: ["Profile", "Notifications", "Learning"],
     parent: ["Profile", "Notifications", "Billing"],
   }
+
+  const { logout } = useAuth();
 
   const options = roleSettings[role] || []
 
@@ -49,7 +53,7 @@ export default function SettingsSidebar({ role, active, onSelect }) {
           Help
         </button>
         <button
-          onClick={() => alert("Logging out...")}
+          onClick={logout}
           className="w-full text-left px-3 py-2 rounded-md text-red-600 hover:bg-red-50"
         >
           Log Out

@@ -1,10 +1,22 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { Home, Calendar, Users, FileText, ChevronDown, ChevronRight } from "lucide-react"
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 export default function Sidebar({ items }) {
   const location = useLocation()
-  const [openMenus, setOpenMenus] = useState({})
+  const [openMenus, setOpenMenus] = useState(() => {
+    // Initialize state from localStorage if available
+    const saved = localStorage.getItem('sidebar-open-menus')
+    return saved ? JSON.parse(saved) : {}
+  })
+  const [parent, setParent] = useState(null)
+
+  useEffect(() => {
+    // Save openMenus to localStorage whenever it changes
+    localStorage.setItem('sidebar-open-menus', JSON.stringify(openMenus))
+  }, [openMenus])
+
+
 
   const toggleMenu = (key) => {
     setOpenMenus((prev) => ({ ...prev, [key]: !prev[key] }))
@@ -54,8 +66,8 @@ export default function Sidebar({ items }) {
                       key={subKey}
                       to={subItem.to}
                       className={({ isActive }) =>
-                        `pl-10 pr-4 py-2 text-gray-500 hover:text-gray-900 hover:bg-gray-50
-                        ${isActive ? 'bg-gray-100 text-gray-900 font-semibold' : ''}`
+                        `pl-10 pr-4 py-2 text-gray-500 hover:text-gray-900 hover:bg-gray-50 select-none
+                        ${isActive ? 'bg-gray-100 text-gray-900 font-semibold select-none' : 'select-none'}`
                       }
                     >
                       {subKey}

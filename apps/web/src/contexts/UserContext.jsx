@@ -12,12 +12,25 @@ export const UserProvider = ({ children }) => {
 
     useEffect(() => {
         const id = user?.id;
+        
         if(id) {
             const temprole = localStorage.getItem(id);
-            if(temprole) setRole (temprole)
+            if(temprole) {
+                setRole(temprole);
+            } else {
+                // If no role in localStorage, use authRole
+                setRole(authRole);
+            }
+        } else {
+            // If no user ID, use authRole
+            setRole(authRole);
         }
-        setLoading(false)
-    }, [user, authRole])
+        
+        // Only set loading to false when we have both user and role
+        if (user && (role || authRole)) {
+            setLoading(false);
+        }
+    }, [user, authRole, role])
 
     const changeRole = (newRole) => {
         if(!isDevops) return;
