@@ -5,11 +5,14 @@ import AppRouter from './routes/Router'
 const VERSION = '1.0.0'
 
 function App() {
-  const { loading } = useUser();
+  const { loading, isDevops, role, user } = useUser();
 
   useEffect(() => {
     console.log('VERSION', VERSION)
-  }, [])
+    console.log('Welcome back, ', user?.user_metadata?.display_name)
+    console.log('Role', role)
+    console.log("user", user)
+  }, [user])
 
   if(loading) {
     return (

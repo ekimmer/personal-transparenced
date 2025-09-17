@@ -56,7 +56,7 @@ export class RoleMiddleware extends BaseMiddleware {
 
     if (!this.options.allowedRoles.includes(userRole)) {
       return {
-        redirect: '/unauthorized',
+        redirect: '/permission-denied',
         reason: `Role ${userRole} not authorized for this route`
       };
     }
@@ -87,7 +87,7 @@ export class PermissionMiddleware extends BaseMiddleware {
 
     if (!hasPermission) {
       return {
-        redirect: '/unauthorized',
+        redirect: '/permission-denied',
         reason: 'Insufficient permissions'
       };
     }
@@ -212,19 +212,28 @@ export const createPermissionChain = (requiredPermissions) => {
 };
 
 // Route guard component using middleware
-export const RouteGuard = ({ children, middleware, user, userRole,location, featureFlags }) => {
+export const RouteGuard = ({ children, middleware, user, userRole, location, featureFlags, requiresAuth }) => {
   const [isAuthorized, setIsAuthorized] = React.useState(null);
   const [redirect, setRedirect] = React.useState(null);
+  const [redirectState, setRedirectState] = React.useState(null);
 
   React.useEffect(() => {
     const checkAuthorization = async () => {
+      // If no middleware is defined, allow access
       if (!middleware) {
         setIsAuthorized(true);
         return;
       }
 
-      // Don't check authorization if user is still loading
-      if (!user || !user.role) {
+      // For public routes (requiresAuth: false), always allow access
+      if (requiresAuth === false) {
+        setIsAuthorized(true);
+        return;
+      }
+
+      // For protected routes, check if user is still loading
+      if (!user) {
+        // User is still loading, wait for auth to complete
         return;
       }
 
@@ -236,24 +245,35 @@ export const RouteGuard = ({ children, middleware, user, userRole,location, feat
         if (result.success) {
           setIsAuthorized(true);
           setRedirect(null); // Clear any previous redirect
+          setRedirectState(null);
         } else {
           setRedirect(result.redirect);
+          setRedirectState({
+            from: { pathname: location.pathname },
+            reason: result.reason
+          });
         }
       } catch (error) {
+        console.error('Authorization check failed:', error);
         // On error, allow access to prevent infinite redirects
         setIsAuthorized(true);
       }
     };
 
     checkAuthorization();
-  }, [middleware, user, location, featureFlags]);
+  }, [middleware, user, userRole, location, featureFlags, requiresAuth]);
+
+  // For public routes, don't show loading state
+  if (requiresAuth === false && isAuthorized === null) {
+    setIsAuthorized(true);
+  }
 
   if (isAuthorized === null) {
     return <div>Loading authorization...</div>;
   }
 
   if (redirect) {
-    return <Navigate to={redirect} replace />;
+    return <Navigate to={redirect} state={redirectState} replace />;
   }
 
   return children;

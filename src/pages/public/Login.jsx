@@ -17,11 +17,17 @@ const Login = () => {
     setError(null)
 
     try {
+      console.log('Logging in...')
       await login({ email, password })
       console.log(userRole, authRole)
       navigate(userRole === 'unsigned' ? '/' : `/${userRole}/dashboard`)
     } catch (err) {
-      setError(err.message)
+      // Check if it's a pending approval error
+      if (err.message.includes('pending approval')) {
+        setError('Your account is pending approval. Please wait for an administrator to approve your account before logging in.')
+      } else {
+        setError(err.message)
+      }
     }
   }
 

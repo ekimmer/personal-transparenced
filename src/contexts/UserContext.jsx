@@ -9,9 +9,15 @@ export const UserProvider = ({ children }) => {
     const [role, setRole] = useState(authRole);
     const [loading, setLoading] = useState(true);
 
-    const isDevops = authRole === 'devops'
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    const isDevops = authRole === 'devops' || isLocal
 
     useEffect(() => {
+        if(!user) {
+            setLoading(false);
+            return;
+        }
+
         const id = user?.id;
         
         if(id) {
@@ -36,7 +42,7 @@ export const UserProvider = ({ children }) => {
     const changeRole = (newRole) => {
         if(!isDevops) return;
         setRole(newRole)
-        localStorage.setItem(user.id, newRole)
+        localStorage.setItem(user?.id || 'local', newRole)
     }
 
     return (

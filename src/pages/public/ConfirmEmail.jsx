@@ -40,19 +40,18 @@ export default function ConfirmEmail() {
       const user = data.user;
       console.log("User confirmed:", user);
 
-      // Here you can create profile or do other post-confirm tasks
-      await supabase.from("profiles").upsert({
-        full_name: user.user_metadata.display_name,
-        id: user.id,
-        email: user.email,
-        tier: "free",
-      });
-
-    //   await fetch("/functions/v1/notify-ceo", {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    //     body: JSON.stringify({ user_id: user.id })
-    //   });
+      // Profile should already exist from database trigger, no need to upsert
+      // Notify CEO about new user signup
+      try {
+        await fetch("/functions/v1/notify-ceo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: user.id })
+        });
+      } catch (error) {
+        console.error("Failed to notify CEO:", error);
+        // Don't fail the email confirmation if CEO notification fails
+      }
 
       setEmail(user.email)
       setConfirmed(true);

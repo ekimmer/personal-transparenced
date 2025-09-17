@@ -4,14 +4,10 @@ import { useAuth } from '../../contexts/AuthContext'
 
 export default function SignUpForm() {
   const { signup } = useAuth()
-  // const [fullName, setFullName] = useState('Will Schlachtenhaufen')
-  // const [email, setEmail] = useState('will.p.schlach@gmail.com')
-  // const [password, setPassword] = useState('Ballsack1234$')
-  // const [confirmPassword, setConfirmPassword] = useState('Ballsack1234$')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
+  const [password, setPassword] = useState('Tester1234$')
+  const [confirmPassword, setConfirmPassword] = useState('Tester1234$')
   const [error, setError] = useState(null)
   const [success, setSuccess] = useState(false)
   const [passwordMatch, setPasswordMatch] = useState(true)
@@ -68,7 +64,6 @@ export default function SignUpForm() {
       await signup({ fullName, email, password })
       setSuccess(true)
       setFullName('')
-      // setEmail('')
       setPassword('')
       setConfirmPassword('')
     } catch (err) {

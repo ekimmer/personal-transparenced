@@ -77,6 +77,7 @@ const InnerRouter = () => {
             user={user}
             userRole={userRole}
             location={location}
+            requiresAuth={route.meta?.requiresAuth}
           >
             <Suspense fallback={<div>Loading component...</div>}>
               <route.component />
@@ -128,6 +129,7 @@ const InnerRouter = () => {
                 user={user}
                 userRole={userRole}
                 location={location}
+                requiresAuth={route.meta?.requiresAuth}
               >
                 <Suspense fallback={<div>Loading component...</div>}>
                   <route.component />

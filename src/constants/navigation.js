@@ -49,6 +49,10 @@ export const admin_sidebar = {
         to: '/admin/dashboard',
         label: 'Dashboard'
     },
+    'User Approvals': {
+        to: '/admin/approvals',
+        label: 'User Approvals'
+    },
     'People': {
         to: '/admin/people',
         label: 'People',

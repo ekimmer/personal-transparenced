@@ -59,6 +59,16 @@ export const ROUTE_CONFIG = {
         description: 'Confirm your email address',
         requiresAuth: false
       }
+    },
+    permissionDenied: {
+      path: '/permission-denied',
+      name: 'Permission Denied',
+      component: lazy(() => import('../pages/templates/PermissionDenied.jsx')),
+      meta: {
+        title: 'Access Denied - TransparencEd',
+        description: 'You do not have permission to access this page',
+        requiresAuth: false
+      }
     }
   },
 
@@ -75,6 +85,19 @@ export const ROUTE_CONFIG = {
         description: 'Administrative dashboard',
         requiresAuth: true,
         permissions: ['admin:read']
+      }
+    },
+    approvals: {
+      path: '/admin/approvals',
+      name: 'User Approvals',
+      component: lazy(() => import('../pages/admin/UserApprovals.jsx')),
+      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
+      middleware: createRoleChain(['admin']),
+      meta: {
+        title: 'User Approvals',
+        description: 'Review and approve pending user registrations',
+        requiresAuth: true,
+        permissions: ['admin:approvals:read', 'admin:approvals:write']
       }
     },
     tutors: {
