@@ -17,6 +17,11 @@ if (isLocalhost) {
   supabaseUrl = import.meta.env.VITE_PROD_SUPABASE_URL
   supabaseAnonKey = import.meta.env.VITE_PROD_SUPABASE_ANON_KEY
   console.log('🚀 Using DEVELOPMENT Supabase configuration (transparenced.com)')
+} else {
+  // Production (any other domain)
+  supabaseUrl = import.meta.env.VITE_PROD_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL
+  supabaseAnonKey = import.meta.env.VITE_PROD_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY
+  console.log('🚀 Using PRODUCTION Supabase configuration')
 }
 
 // Validate configuration
