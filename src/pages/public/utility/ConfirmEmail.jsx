@@ -174,6 +174,7 @@ export default function ConfirmEmail() {
               </li>
             </ul>
           </div>
+          </div>
         </div>
       </div>
     </div>
