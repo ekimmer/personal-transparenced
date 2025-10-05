@@ -19,7 +19,7 @@ export const ROUTE_CONFIG = {
     login: {
       path: '/login',
       name: 'Login',
-      component: lazy(() => import('../pages/public/Login.jsx')),
+      component: lazy(() => import('../pages/public/utility/Login.jsx')),
       layout: lazy(() => import('../layouts/PublicLayout.jsx')),
       meta: {
         title: 'Login - TransparencEd',
@@ -30,7 +30,7 @@ export const ROUTE_CONFIG = {
     signup: {
       path: '/signup',
       name: 'Signup',
-      component: lazy(() => import('../pages/public/Signup.jsx')),
+      component: lazy(() => import('../pages/public/utility/Signup.jsx')),
       layout: lazy(() => import('../layouts/PublicLayout.jsx')),
       meta: {
         title: 'Sign Up - TransparencEd',
@@ -41,7 +41,7 @@ export const ROUTE_CONFIG = {
     forgotPassword: {
       path: '/forgot-password',
       name: 'Forgot Password',
-      component: lazy(() => import('../pages/public/ResetPassword.jsx')),
+      component: lazy(() => import('../pages/public/utility/ResetPassword.jsx')),
       layout: lazy(() => import('../layouts/PublicLayout.jsx')),
       meta: {
         title: 'Reset Password - TransparencEd',
@@ -52,7 +52,7 @@ export const ROUTE_CONFIG = {
     confirmEmail: {
       path: '/confirm-email',
       name: 'Confirm Email',
-      component: lazy(() => import('../pages/public/ConfirmEmail.jsx')),
+      component: lazy(() => import('../pages/public/utility/ConfirmEmail.jsx')),
       layout: lazy(() => import('../layouts/PublicLayout.jsx')),
       meta: {
         title: 'Confirm Email - TransparencEd',
@@ -67,6 +67,176 @@ export const ROUTE_CONFIG = {
       meta: {
         title: 'Access Denied - TransparencEd',
         description: 'You do not have permission to access this page',
+        requiresAuth: false
+      }
+    },
+    // Solutions
+    forSoloTutors: {
+      path: '/solutions/solo-tutors',
+      name: 'For Solo Tutors',
+      component: lazy(() => import('../pages/public/solutions/ForSoloTutors.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'For Solo Tutors - TransparencEd',
+        description: 'Build trust and scale your tutoring practice',
+        requiresAuth: false
+      }
+    },
+    forTutoringCompanies: {
+      path: '/solutions/tutoring-companies',
+      name: 'For Tutoring Companies',
+      component: lazy(() => import('../pages/public/solutions/ForTutoringCompanies.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'For Tutoring Companies - TransparencEd',
+        description: 'Scale your business with complete visibility',
+        requiresAuth: false
+      }
+    },
+    // Product
+    productOverview: {
+      path: '/product/overview',
+      name: 'Product Overview',
+      component: lazy(() => import('../pages/public/product/Overview.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Product Overview - TransparencEd',
+        description: 'The complete tutoring operating system',
+        requiresAuth: false
+      }
+    },
+    productSessions: {
+      path: '/product/sessions',
+      name: 'Sessions',
+      component: lazy(() => import('../pages/public/product/Sessions.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Sessions - TransparencEd',
+        description: 'Session recording, summaries, and continuity',
+        requiresAuth: false
+      }
+    },
+    productHealth: {
+      path: '/product/health',
+      name: 'Health',
+      component: lazy(() => import('../pages/public/product/Health.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Student Health - TransparencEd',
+        description: 'HealthCards, alerts, and risk assessment',
+        requiresAuth: false
+      }
+    },
+    productPeople: {
+      path: '/product/people',
+      name: 'People',
+      component: lazy(() => import('../pages/public/product/People.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'People - TransparencEd',
+        description: 'Tailored views for everyone',
+        requiresAuth: false
+      }
+    },
+    productPricing: {
+      path: '/product/pricing',
+      name: 'Pricing',
+      component: lazy(() => import('../pages/public/product/Pricing.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Pricing - TransparencEd',
+        description: 'Simple, transparent pricing',
+        requiresAuth: false
+      }
+    },
+    // Resources
+    tutoringConsultantKit: {
+      path: '/resources/tutoring-consultant-kit',
+      name: 'Tutoring Consultant Kit',
+      component: lazy(() => import('../pages/public/resources/TutoringConsultantKit.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Tutoring Consultant Kit - TransparencEd',
+        description: 'Free guide to building a tutoring business',
+        requiresAuth: false
+      }
+    },
+    templatesScripts: {
+      path: '/resources/templates-scripts',
+      name: 'Templates & Scripts',
+      component: lazy(() => import('../pages/public/resources/TemplatesScripts.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Templates & Scripts - TransparencEd',
+        description: 'Ready-to-use templates and scripts',
+        requiresAuth: false
+      }
+    },
+    caseStudies: {
+      path: '/resources/case-studies',
+      name: 'Case Studies',
+      component: lazy(() => import('../pages/public/resources/CaseStudies.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Case Studies - TransparencEd',
+        description: 'Success stories from our customers',
+        requiresAuth: false
+      }
+    },
+    blog: {
+      path: '/resources/blog',
+      name: 'Blog',
+      component: lazy(() => import('../pages/public/resources/Blog.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Blog & Guides - TransparencEd',
+        description: 'Insights and strategies for tutoring businesses',
+        requiresAuth: false
+      }
+    },
+    // Partners
+    affiliates: {
+      path: '/partners/affiliates',
+      name: 'Affiliates',
+      component: lazy(() => import('../pages/public/partners/Affiliates.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Affiliate Program - TransparencEd',
+        description: 'Earn 25% recurring commission',
+        requiresAuth: false
+      }
+    },
+    // Company
+    about: {
+      path: '/comopany/about',
+      name: 'About',
+      component: lazy(() => import('../pages/public/comopany/About.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'About Us - TransparencEd',
+        description: 'Our mission and story',
+        requiresAuth: false
+      }
+    },
+    securityPrivacy: {
+      path: '/comopany/security-privacy',
+      name: 'Security & Privacy',
+      component: lazy(() => import('../pages/public/comopany/SecurityPrivacy.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Security & Privacy - TransparencEd',
+        description: 'FERPA-compliant and secure',
+        requiresAuth: false
+      }
+    },
+    contact: {
+      path: '/comopany/contact',
+      name: 'Contact',
+      component: lazy(() => import('../pages/public/comopany/Contact.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Contact Us - TransparencEd',
+        description: 'Get in touch with us',
         requiresAuth: false
       }
     }

@@ -1,589 +1,571 @@
-// src/pages/Home.jsx
-import { useEffect, useState, useRef } from "react";
+import { useState } from "react";
 
-export default function Home() {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isVisible, setIsVisible] = useState({});
-  const [scrollY, setScrollY] = useState(0);
-  const heroRef = useRef(null);
+export default function PublicLanding() {
+  const [persona, setPersona] = useState('solo');
+  const [heroVersion, setHeroVersion] = useState('A');
+  const [activeTab, setActiveTab] = useState('sessions');
+  const [expandedFaq, setExpandedFaq] = useState(null);
 
-  // Smooth scroll behavior
-  useEffect(() => {
-    document.documentElement.style.scrollBehavior = "smooth";
-  }, []);
+  const soloBullets = [
+    "One place for scheduling, payments, session notes, and parent updates.",
+    "AI HealthCards after each session so you know what to do next.",
+    "Referral & review prompts baked in to grow without \"selling.\""
+  ];
 
-  // Mouse tracking for parallax effects
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
+  const companyBullets = [
+    "Live session visibility with risk alerts and continuity checks.",
+    "Coach tutors with bite-size micro-training inside workflows.",
+    "Retain families longer; systematize referrals and pricing power."
+  ];
 
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+  const heroHeadlines = {
+    A: "Tutoring, made visible: clearer sessions, happier parents, healthier margins",
+    B: "See every session. Prove progress. Grow profit."
+  };
 
-  // Scroll tracking
-  useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Intersection Observer for animations
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(prev => ({ ...prev, [entry.target.id]: true }));
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-
-    const elements = document.querySelectorAll('[data-animate]');
-    elements.forEach(el => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
+  const faqs = [
+    {
+      question: "Is this for independent tutors or companies?",
+      answer: "Both! We have tailored workflows for solo tutors (Indie plan) and tutoring companies (SMB plan). Start where you are and upgrade when you're ready to grow."
+    },
+    {
+      question: "Do I need to switch video platforms?",
+      answer: "No. TransparencEd works with our built-in session rooms or you can connect your existing Zoom account."
+    },
+    {
+      question: "Can I start solo and add tutors later?",
+      answer: "Absolutely! Start with the Indie plan as a solo tutor, then upgrade to SMB anytime you're ready to bring on additional tutors."
+    },
+    {
+      question: "How fast until I see value?",
+      answer: "Immediately. Your first session generates your first HealthCard with actionable insights the same day."
+    },
+    {
+      question: "What about data privacy?",
+      answer: "We take privacy seriously. See our Security & Privacy page for details on FERPA-aligned workflows, role-based permissions, and data protection."
+    }
+  ];
 
   return (
     <>
-      <div className="font-sans text-gray-800 select-none">
-        {/* Hero Section */}
-        <section 
-          ref={heroRef}
-          className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-teal-500 via-blue-600 to-indigo-700 text-white px-6 text-center relative overflow-hidden"
-          style={{
-            background: `radial-gradient(circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(255,255,255,0.1) 0%, transparent 50%), linear-gradient(135deg, #14b8a6 0%, #2563eb 50%, #4338ca 100%)`
-          }}
-        >
-          {/* Animated Background Elements */}
-          <div className="absolute inset-0 overflow-hidden">
-            <div 
-              className="absolute w-96 h-96 bg-white opacity-5 rounded-full blur-3xl"
-              style={{
-                left: `${mousePosition.x * 0.1}px`,
-                top: `${mousePosition.y * 0.1}px`,
-                transform: `translate(-50%, -50%) scale(${1 + scrollY * 0.0005})`
-              }}
-            />
-            <div 
-              className="absolute w-64 h-64 bg-orange-400 opacity-10 rounded-full blur-2xl"
-              style={{
-                right: `${mousePosition.x * 0.05}px`,
-                bottom: `${mousePosition.y * 0.05}px`,
-                transform: `translate(50%, 50%) scale(${1 + scrollY * 0.0003})`
-              }}
-            />
+      <style>{`
+        html {
+          scroll-behavior: smooth;
+        }
+      `}</style>
+      <div className="font-sans min-h-screen select-none">
+        {/* 1) Hero Section */}
+      <section className="py-20 px-6" style={{ background: 'var(--theme-hero-background)' }}>
+        <div className="max-w-5xl mx-auto text-center">
+          {/* A/B Test Toggle */}
+          <div className="mb-4 flex justify-end gap-2">
+            <button
+              onClick={() => setHeroVersion('A')}
+              className={`px-3 py-1 text-xs rounded ${heroVersion === 'A' ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
+            >
+              A
+            </button>
+            <button
+              onClick={() => setHeroVersion('B')}
+              className={`px-3 py-1 text-xs rounded ${heroVersion === 'B' ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
+            >
+              B
+            </button>
           </div>
 
-          {/* Floating Particles */}
-          <div className="absolute inset-0">
-            {[...Array(20)].map((_, i) => (
-              <div
-                key={i}
-                className="absolute w-2 h-2 bg-white opacity-20 rounded-full animate-pulse"
+          {/* Primary Headline */}
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6" style={{ color: 'var(--theme-text-primary)' }}>
+            {heroHeadlines[heroVersion]}
+          </h1>
+
+          {/* Subhead */}
+          <p className="text-lg md:text-xl mb-8 max-w-3xl mx-auto" style={{ color: 'var(--theme-text-primary)' }}>
+            TransparencEd makes progress transparent for tutors, parents, students, and admins—using AI HealthCards and smart, in-the-moment nudges that boost retention, referrals, and results.
+          </p>
+
+          {/* Personalization Toggle */}
+          <div className="mb-8 flex justify-center">
+            <div className="rounded-lg p-1 inline-flex" style={{ backgroundColor: 'rgba(255, 255, 255, 0.2)' }}>
+              <button
+                onClick={() => setPersona('solo')}
+                className="px-6 py-3 rounded-md font-medium transition"
                 style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 3}s`,
-                  animationDuration: `${2 + Math.random() * 3}s`
+                  backgroundColor: persona === 'solo' ? 'rgba(255, 255, 255, 0.95)' : 'transparent',
+                  color: persona === 'solo' ? 'var(--theme-primary)' : 'var(--theme-text-primary)',
+                  boxShadow: persona === 'solo' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
                 }}
-              />
+              >
+                I'm a Solo Tutor
+              </button>
+              <button
+                onClick={() => setPersona('company')}
+                className="px-6 py-3 rounded-md font-medium transition"
+                style={{
+                  backgroundColor: persona === 'company' ? 'rgba(255, 255, 255, 0.95)' : 'transparent',
+                  color: persona === 'company' ? 'var(--theme-primary)' : 'var(--theme-text-primary)',
+                  boxShadow: persona === 'company' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+                }}
+              >
+                I run a Tutoring Company
+              </button>
+            </div>
+          </div>
+
+          {/* Dynamic Bullets */}
+          <ul className="mb-12 max-w-2xl mx-auto text-left space-y-4">
+            {(persona === 'solo' ? soloBullets : companyBullets).map((bullet, index) => (
+              <li key={index} className="flex items-start gap-3 text-lg" style={{ color: 'var(--theme-text-primary)' }}>
+                <span className="mt-1" style={{ color: 'var(--theme-accent)' }}>✓</span>
+                <span>{bullet}</span>
+              </li>
             ))}
+          </ul>
+
+          {/* Primary CTAs */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+            <a 
+              href="#lead-magnet" 
+              className="px-8 py-4 rounded-lg font-semibold transition hover:opacity-90"
+              style={{ backgroundColor: 'var(--theme-primary)', color: 'white' }}
+            >
+              Get the free Tutoring Consultant Kit
+            </a>
+            <a 
+              href="#contact" 
+              className="px-8 py-4 rounded-lg font-semibold border-2 transition hover:opacity-80"
+              style={{ borderColor: 'var(--theme-primary)', color: 'var(--theme-primary)' }}
+            >
+              Book a live demo
+            </a>
           </div>
 
-          {/* Main Content */}
-          <div className="relative z-10">
-            <h1 
-              className="text-4xl md:text-6xl font-bold mb-20 drop-shadow-lg transform transition-all duration-1000"
-              style={{
-                transform: `translateY(${scrollY * 0.5}px) scale(${1 + scrollY * 0.0001})`
-              }}
-            >
-              <span className="italic bg-gradient-to-r from-white to-orange-200 bg-clip-text text-transparent animate-pulse">
-                Transparenc
-              </span>
-              <span className="text-orange-400 drop-shadow-2xl animate-bounce">
-                Ed
-              </span>
-            </h1>
-            
-            <h1 
-              className="text-4xl md:text-6xl font-bold mb-4 drop-shadow-lg transform transition-all duration-1000"
-              style={{
-                transform: `translateY(${scrollY * 0.3}px)`
-              }}
-            >
-              <span className="bg-gradient-to-r from-white via-blue-100 to-white bg-clip-text text-transparent">
-                Transparency in Tutoring,
-              </span>
-              <br />
-              <span className="text-orange-300 animate-pulse">
-                Delivered.
-              </span>
-            </h1>
-            
-            <p 
-              className="text-lg md:text-xl max-w-2xl mb-8 drop-shadow-sm transform transition-all duration-1000"
-              style={{
-                transform: `translateY(${scrollY * 0.2}px)`
-              }}
-            >
-              Real-time insights into session quality, student progress, and tutor
-              performance—without extra admin work.
-            </p>
-            
-            <div 
-              className="flex gap-4 z-10 transform transition-all duration-1000"
-              style={{
-                transform: `translateY(${scrollY * 0.1}px)`
-              }}
-            >
-              <a 
-                href="#features" 
-                className="group bg-white text-teal-600 font-semibold py-3 px-6 rounded-lg shadow-lg hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl relative overflow-hidden"
-              >
-                <span className="relative z-10">Learn More</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-teal-500 to-blue-500 opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
-              </a>
-              <a 
-                href="#contact" 
-                className="group bg-teal-700 font-semibold py-3 px-6 rounded-lg shadow-lg hover:bg-teal-800 transition-all duration-300 transform hover:scale-105 hover:shadow-2xl relative overflow-hidden"
-              >
-                <span className="relative z-10">Request a Demo</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-red-500 opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
-              </a>
+          {/* Trust Row */}
+          <div className="flex flex-wrap justify-center gap-6 text-sm mb-6" style={{ color: 'var(--theme-text-primary)' }}>
+            <span>Privacy-first</span>
+            <span>•</span>
+            <span>FERPA-aligned workflows</span>
+            <span>•</span>
+            <span>Role-based access</span>
+            <span>•</span>
+            <span>Audit trails</span>
+          </div>
+
+          {/* Social Proof */}
+          <p className="text-sm" style={{ color: 'var(--theme-text-primary)' }}>
+            Early pilot partners across independent tutors & SMB firms.
+          </p>
+
+          {/* Hero Visual */}
+          <div className="mt-16 p-12 rounded-xl border-2" style={{ backgroundColor: 'var(--theme-surface)', borderColor: 'var(--theme-border)' }}>
+            <div className="text-center">
+              <div className="text-4xl mb-4">🎥</div>
+              <p style={{ color: 'var(--theme-text-dark)' }}>
+                Product montage: Session → HealthCard → "Send update to parent" → "Coach tutor" → retention tick-up
+              </p>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Scroll Indicator */}
-          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-            <div className="w-6 h-10 border-2 border-white rounded-full flex justify-center">
-              <div className="w-1 h-3 bg-white rounded-full mt-2 animate-pulse" />
-            </div>
-          </div>
-        </section>
-
-        {/* Problem / Solution */}
-        <section className="py-32 bg-white relative overflow-hidden" id="features">
-          {/* Background Pattern */}
-          <div className="absolute inset-0 opacity-5">
-            <div className="absolute inset-0" style={{
-              backgroundImage: `radial-gradient(circle at 25% 25%, #14b8a6 0%, transparent 50%), radial-gradient(circle at 75% 75%, #2563eb 0%, transparent 50%)`,
-              backgroundSize: '100px 100px'
-            }} />
-          </div>
+      {/* 2) The Problem Section */}
+      <section className="py-20 px-6" style={{ backgroundColor: 'var(--theme-section-background)' }}>
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-16" style={{ color: 'var(--theme-primary)' }}>
+            Tutoring is powerful—but the process is a black box.
+          </h2>
           
-          <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 relative z-10">
-            <div 
-              data-animate
-              id="challenge-section"
-              className={`transform transition-all duration-1000 ${
-                isVisible['challenge-section'] ? 'translate-x-0 opacity-100' : '-translate-x-10 opacity-0'
-              }`}
-            >
-              <div className="bg-gradient-to-br from-red-50 to-orange-50 p-8 rounded-2xl shadow-lg border border-red-100">
-                <h2 className="text-3xl font-bold mb-6 text-red-800 flex items-center">
-                  <span className="text-4xl mr-3">⚠️</span>
-                  The Challenge for Tutoring Companies
-                </h2>
-                <ul className="space-y-3">
-                  {[
-                    "Inconsistent feedback collection",
-                    "Hard to track holistic student growth", 
-                    "No early warning for inactive relationships",
-                    "Time-consuming progress reports"
-                  ].map((item, index) => (
-                    <li 
-                      key={index}
-                      className="flex items-center text-gray-700 hover:text-red-600 transition-colors duration-300"
-                      style={{
-                        animationDelay: `${index * 0.1}s`
-                      }}
-                    >
-                      <span className="w-2 h-2 bg-red-400 rounded-full mr-3 flex-shrink-0" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+            {[
+              { stakeholder: "Student", problem: "Sessions feel repetitive → unclear progress.", icon: "🎓" },
+              { stakeholder: "Parent", problem: "Paying without visibility → anxiety and churn.", icon: "👨‍👩‍👧‍👦" },
+              { stakeholder: "Tutor", problem: "Sparse feedback → hard to improve or grow.", icon: "👨‍🏫" },
+              { stakeholder: "Admin", problem: "No session-level signal → blind spots on risk, quality, ROI.", icon: "🏢" }
+            ].map((item, index) => (
+              <div key={index} className="text-center p-6 rounded-lg" style={{ backgroundColor: 'var(--theme-surface)', border: '1px solid var(--theme-border)' }}>
+                <div className="text-4xl mb-4">{item.icon}</div>
+                <h3 className="text-xl font-semibold mb-3" style={{ color: 'var(--theme-primary)' }}>
+                  {item.stakeholder}
+                </h3>
+                <p style={{ color: 'var(--theme-text-dark)' }}>{item.problem}</p>
               </div>
-            </div>
-            
-            <div 
-              data-animate
-              id="solution-section"
-              className={`transform transition-all duration-1000 ${
-                isVisible['solution-section'] ? 'translate-x-0 opacity-100' : 'translate-x-10 opacity-0'
-              }`}
-            >
-              <div className="bg-gradient-to-br from-teal-50 to-blue-50 p-8 rounded-2xl shadow-lg border border-teal-100">
-                <h2 className="text-3xl font-bold mb-6 text-teal-800 flex items-center">
-                  <span className="text-4xl mr-3">✨</span>
-                  The TransparencEd Solution
-                </h2>
-                <ul className="space-y-3">
-                  {[
-                    "Automated biweekly surveys",
-                    "Admin & tutor engagement dashboards",
-                    "Monthly PDF growth reports", 
-                    "Inactivity alerts for quick action"
-                  ].map((item, index) => (
-                    <li 
-                      key={index}
-                      className="flex items-center text-gray-700 hover:text-teal-600 transition-colors duration-300"
-                      style={{
-                        animationDelay: `${index * 0.1}s`
-                      }}
-                    >
-                      <span className="w-2 h-2 bg-teal-400 rounded-full mr-3 flex-shrink-0" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* How It Works */}
-        <section className="py-32 bg-gradient-to-br from-gray-50 to-blue-50 relative overflow-hidden">
-          {/* Animated Background */}
-          <div className="absolute inset-0">
-            <div className="absolute top-0 left-0 w-full h-full opacity-10">
-              <div 
-                className="absolute w-32 h-32 bg-teal-400 rounded-full blur-xl animate-pulse"
-                style={{
-                  top: '20%',
-                  left: '10%',
-                  animationDelay: '0s'
-                }}
-              />
-              <div 
-                className="absolute w-24 h-24 bg-blue-400 rounded-full blur-xl animate-pulse"
-                style={{
-                  top: '60%',
-                  right: '15%',
-                  animationDelay: '1s'
-                }}
-              />
-              <div 
-                className="absolute w-40 h-40 bg-indigo-400 rounded-full blur-xl animate-pulse"
-                style={{
-                  bottom: '20%',
-                  left: '50%',
-                  animationDelay: '2s'
-                }}
-              />
-            </div>
-          </div>
-
-          <div className="max-w-6xl mx-auto px-6 text-center relative z-10">
-            <h2 
-              data-animate
-              id="how-it-works-title"
-              className={`text-4xl font-bold mb-4 bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent transform transition-all duration-1000 ${
-                isVisible['how-it-works-title'] ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-              }`}
-            >
-              How It Works
-            </h2>
-            <p 
-              data-animate
-              id="how-it-works-subtitle"
-              className={`text-lg text-gray-600 mb-12 transform transition-all duration-1000 ${
-                isVisible['how-it-works-subtitle'] ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-              }`}
-            >
-              Three simple steps to transform your tutoring business
-            </p>
-            
-            <div className="grid md:grid-cols-3 gap-8">
-              {[
-                { 
-                  title: "Collect", 
-                  desc: "Surveys from tutors, students, parents",
-                  icon: "📊",
-                  color: "from-teal-500 to-teal-600",
-                  bgColor: "from-teal-50 to-teal-100"
-                },
-                { 
-                  title: "Analyze", 
-                  desc: "Real-time engagement & outcome metrics",
-                  icon: "🔍",
-                  color: "from-blue-500 to-blue-600", 
-                  bgColor: "from-blue-50 to-blue-100"
-                },
-                { 
-                  title: "Report", 
-                  desc: "Automated, branded PDF reports",
-                  icon: "📈",
-                  color: "from-indigo-500 to-indigo-600",
-                  bgColor: "from-indigo-50 to-indigo-100"
-                },
-              ].map((step, i) => (
-                <div
-                  key={i}
-                  data-animate
-                  id={`step-${i}`}
-                  className={`group transform transition-all duration-1000 hover:scale-105 ${
-                    isVisible[`step-${i}`] ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-                  }`}
-                  style={{
-                    animationDelay: `${i * 0.2}s`
-                  }}
-                >
-                  <div className={`bg-gradient-to-br ${step.bgColor} p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-white/50 relative overflow-hidden`}>
-                    {/* Hover Effect Background */}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${step.color} opacity-0 group-hover:opacity-5 transition-opacity duration-300`} />
-                    
-                    {/* Step Number */}
-                    <div className={`text-6xl font-bold bg-gradient-to-r ${step.color} bg-clip-text text-transparent mb-4 relative z-10`}>
-                      {i + 1}
-                    </div>
-                    
-                    {/* Icon */}
-                    <div className="text-4xl mb-4 relative z-10">
-                      {step.icon}
-                    </div>
-                    
-                    {/* Content */}
-                    <h3 className="text-2xl font-bold mb-3 text-gray-800 relative z-10">
-                      {step.title}
-                    </h3>
-                    <p className="text-gray-600 relative z-10">
-                      {step.desc}
-                    </p>
-                    
-                    {/* Connecting Line (except for last item) */}
-                    {i < 2 && (
-                      <div className="hidden md:block absolute top-1/2 -right-4 w-8 h-0.5 bg-gradient-to-r from-teal-400 to-blue-400 transform -translate-y-1/2 z-20" />
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Feature Highlights */}
-        <section className="py-32 bg-white relative overflow-hidden">
-          {/* Background Elements */}
-          <div className="absolute inset-0">
-            <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-teal-100 rounded-full blur-3xl opacity-30 animate-pulse" />
-            <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-blue-100 rounded-full blur-3xl opacity-30 animate-pulse" style={{ animationDelay: '1s' }} />
-          </div>
-
-          <div className="max-w-6xl mx-auto px-6 text-center relative z-10">
-            <h2 
-              data-animate
-              id="features-title"
-              className={`text-4xl font-bold mb-4 bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent transform transition-all duration-1000 ${
-                isVisible['features-title'] ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-              }`}
-            >
-              Platform Highlights
-            </h2>
-            <p 
-              data-animate
-              id="features-subtitle"
-              className={`text-lg text-gray-600 mb-12 transform transition-all duration-1000 ${
-                isVisible['features-subtitle'] ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-              }`}
-            >
-              Powerful features designed for tutoring excellence
-            </p>
-            
-            <div className="grid md:grid-cols-4 gap-8">
-              {[
-                { 
-                  name: "Automated Surveys", 
-                  icon: "📋",
-                  color: "from-teal-500 to-teal-600",
-                  bgColor: "from-teal-50 to-teal-100"
-                },
-                { 
-                  name: "Holistic Metrics", 
-                  icon: "📊",
-                  color: "from-blue-500 to-blue-600",
-                  bgColor: "from-blue-50 to-blue-100"
-                },
-                { 
-                  name: "Performance Tracking", 
-                  icon: "🎯",
-                  color: "from-indigo-500 to-indigo-600",
-                  bgColor: "from-indigo-50 to-indigo-100"
-                },
-                { 
-                  name: "Scalable Reports", 
-                  icon: "📈",
-                  color: "from-purple-500 to-purple-600",
-                  bgColor: "from-purple-50 to-purple-100"
-                },
-              ].map((feature, i) => (
-                <div
-                  key={i}
-                  data-animate
-                  id={`feature-${i}`}
-                  className={`group transform transition-all duration-1000 hover:scale-110 hover:-translate-y-2 ${
-                    isVisible[`feature-${i}`] ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-                  }`}
-                  style={{
-                    animationDelay: `${i * 0.1}s`
-                  }}
-                >
-                  <div className={`bg-gradient-to-br ${feature.bgColor} p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-white/50 relative overflow-hidden`}>
-                    {/* Hover Effect */}
-                    <div className={`absolute inset-0 bg-gradient-to-br ${feature.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
-                    
-                    {/* Icon Container */}
-                    <div className="relative z-10">
-                      <div className={`w-16 h-16 bg-gradient-to-br ${feature.color} rounded-2xl flex items-center justify-center mb-6 mx-auto shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-                        <span className="text-2xl">{feature.icon}</span>
-                      </div>
-                      
-                      <h3 className="text-xl font-bold text-gray-800 group-hover:text-gray-900 transition-colors duration-300">
-                        {feature.name}
-                      </h3>
-                    </div>
-                    
-                    {/* Floating Elements */}
-                    <div className="absolute top-2 right-2 w-2 h-2 bg-white/30 rounded-full animate-ping" />
-                    <div className="absolute bottom-2 left-2 w-1 h-1 bg-white/20 rounded-full animate-pulse" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Call to Action */}
-        <section 
-          className="py-32 bg-gradient-to-br from-teal-500 via-blue-600 to-indigo-700 text-white text-center relative overflow-hidden" 
-          id="contact"
-          style={{
-            background: `radial-gradient(circle at ${mousePosition.x * 0.02}px ${mousePosition.y * 0.02}px, rgba(255,255,255,0.1) 0%, transparent 50%), linear-gradient(135deg, #14b8a6 0%, #2563eb 50%, #4338ca 100%)`
-          }}
-        >
-          {/* Animated Background Elements */}
-          <div className="absolute inset-0 overflow-hidden">
-            <div 
-              className="absolute w-96 h-96 bg-white opacity-5 rounded-full blur-3xl animate-pulse"
-              style={{
-                top: '20%',
-                left: '20%',
-                animationDelay: '0s'
-              }}
-            />
-            <div 
-              className="absolute w-64 h-64 bg-orange-400 opacity-10 rounded-full blur-2xl animate-pulse"
-              style={{
-                bottom: '20%',
-                right: '20%',
-                animationDelay: '2s'
-              }}
-            />
-          </div>
-
-          {/* Floating Elements */}
-          <div className="absolute inset-0">
-            {[...Array(15)].map((_, i) => (
-              <div
-                key={i}
-                className="absolute w-1 h-1 bg-white opacity-30 rounded-full animate-pulse"
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 4}s`,
-                  animationDuration: `${3 + Math.random() * 2}s`
-                }}
-              />
             ))}
           </div>
 
-          <div className="max-w-4xl mx-auto px-6 relative z-10">
-            <h2 
-              data-animate
-              id="cta-title"
-              className={`text-4xl md:text-5xl font-bold mb-6 transform transition-all duration-1000 ${
-                isVisible['cta-title'] ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-              }`}
+          <div className="text-center">
+            <a href="#how-it-works" className="text-lg font-medium hover:underline" style={{ color: 'var(--theme-primary)' }}>
+              See how HealthCards fix this ↓
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 3) How it Works Section */}
+      <section className="py-20 px-6" id="how-it-works" style={{ background: 'var(--theme-hero-background)' }}>
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-16" style={{ color: 'var(--theme-text-primary)' }}>
+            How it Works
+          </h2>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+            {[
+              {
+                step: "Capture",
+                description: "Host or connect your sessions (native room or Zoom). Sessions auto-summarize with highlights, goals, and next steps.",
+                icon: "📹"
+              },
+              {
+                step: "Diagnose (TIE)",
+                description: "AI creates a HealthCard per session: engagement, alignment, continuity risk, parent involvement, operational health.",
+                icon: "🔍"
+              },
+              {
+                step: "Act (TSS)",
+                description: "One-click actions: coach tutors in-flow, send parent updates, trigger retention nudges, request reviews/referrals.",
+                icon: "⚡"
+              },
+              {
+                step: "Measure",
+                description: "Dashboards tie actions to outcomes—rebooking, retention, referrals, and student milestones.",
+                icon: "📊"
+              }
+            ].map((feature, index) => (
+              <div key={index} className="text-center p-6 rounded-lg" style={{ backgroundColor: 'var(--theme-surface)', border: '1px solid var(--theme-border)' }}>
+                <div className="text-4xl mb-4">{feature.icon}</div>
+                <h3 className="text-xl font-semibold mb-3" style={{ color: 'var(--theme-primary)' }}>
+                  {feature.step}
+                </h3>
+                <p style={{ color: 'var(--theme-text-dark)' }}>{feature.description}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center">
+            <a 
+              href="#pricing"
+              className="px-6 py-3 rounded-lg font-semibold inline-block transition hover:opacity-90"
+              style={{ backgroundColor: 'var(--theme-primary)', color: 'white' }}
             >
-              <span className="bg-gradient-to-r from-white to-orange-200 bg-clip-text text-transparent">
-                Ready to Make Every
-              </span>
-              <br />
-              <span className="text-orange-300 animate-pulse">
-                Tutoring Session Count?
-              </span>
-            </h2>
-            
-            <p 
-              data-animate
-              id="cta-subtitle"
-              className={`text-xl mb-12 text-blue-100 transform transition-all duration-1000 ${
-                isVisible['cta-subtitle'] ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-              }`}
-            >
-              Start tracking student outcomes and tutor performance effortlessly.
+              {persona === 'solo' ? 'Try the Indie plan flow' : 'See admin dashboard'}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 4) Product Tour */}
+      <section className="py-20 px-6" style={{ backgroundColor: 'var(--theme-section-background)' }}>
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-8" style={{ color: 'var(--theme-primary)' }}>
+            A simple system that runs the business while you teach.
+          </h2>
+          
+          {/* Tabs */}
+          <div className="flex justify-center gap-4 mb-8">
+            {['sessions', 'health', 'people'].map(tab => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className="px-6 py-3 rounded-lg font-medium transition capitalize shadow-sm"
+                style={{
+                  backgroundColor: activeTab === tab ? 'var(--theme-primary)' : 'var(--theme-surface)',
+                  color: activeTab === tab ? 'white' : 'var(--theme-text-dark)',
+                  border: `1px solid ${activeTab === tab ? 'var(--theme-primary)' : 'var(--theme-border)'}`
+                }}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          {/* Tab Content */}
+          <div className="max-w-3xl mx-auto p-8 rounded-lg" style={{ backgroundColor: 'var(--theme-surface)', border: '1px solid var(--theme-border)' }}>
+            {activeTab === 'sessions' && (
+              <ul className="space-y-4" style={{ color: 'var(--theme-text-dark)' }}>
+                <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Auto summaries & highlights after each session</li>
+                <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Continuity checks & next-session prompts</li>
+                <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Template library: goals, lesson plans, parent notes</li>
+              </ul>
+            )}
+            {activeTab === 'health' && (
+              <ul className="space-y-4" style={{ color: 'var(--theme-text-dark)' }}>
+                <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> HealthCards with confidence scores</li>
+                <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Risk radar (churn signals, stalled progress)</li>
+                <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Smart nudges: retention, referrals, pricing power</li>
+              </ul>
+            )}
+            {activeTab === 'people' && (
+              <ul className="space-y-4" style={{ color: 'var(--theme-text-dark)' }}>
+                <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Parent portal with clear, timely updates</li>
+                <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Tutor coaching: micro-training at the right moment</li>
+                <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Admin views: pipeline, utilization, outcomes</li>
+              </ul>
+            )}
+          </div>
+
+          <p className="text-center mt-6 text-sm" style={{ color: 'var(--theme-text-light)' }}>
+            2-min video: HealthCard → action → outcome
+          </p>
+        </div>
+      </section>
+
+      {/* 5) Tailored Value */}
+      <section className="py-20 px-6" style={{ background: 'var(--theme-hero-background)' }}>
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
+          {/* Solo Tutors Panel */}
+          <div className="p-8 rounded-lg" style={{ backgroundColor: 'var(--theme-surface)', border: '2px solid var(--theme-border)' }}>
+            <h3 className="text-2xl font-bold mb-4" style={{ color: 'var(--theme-primary)' }}>
+              Look pro. Earn more. Stay solo—or grow.
+            </h3>
+            <ul className="space-y-3 mb-6" style={{ color: 'var(--theme-text-dark)' }}>
+              <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Automate admin (scheduling, payments, updates)</li>
+              <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Win trust with parent-friendly progress views</li>
+              <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Built-in referral engine (reviews, testimonials, offers)</li>
+            </ul>
+            <div className="p-4 mb-6 rounded" style={{ backgroundColor: 'var(--theme-section-background)' }}>
+              <p className="text-sm" style={{ color: 'var(--theme-text-dark)' }}>
+                <strong>Mini-ROI:</strong> +1 retained family and +1 referral per month can 2–3× your take-home.
+              </p>
+            </div>
+            <a href="#lead-magnet" className="px-6 py-3 rounded-lg font-semibold inline-block transition hover:opacity-90" style={{ backgroundColor: 'var(--theme-primary)', color: 'white' }}>
+              Start with the free Consultant Kit
+            </a>
+            <p className="text-xs mt-4" style={{ color: 'var(--theme-text-light)' }}>
+              Indie plan is for solo tutors only. Add tutors anytime by upgrading to SMB.
             </p>
-            
-            <div 
-              data-animate
-              id="cta-buttons"
-              className={`flex flex-col sm:flex-row gap-6 justify-center items-center transform transition-all duration-1000 ${
-                isVisible['cta-buttons'] ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-              }`}
-            >
-              <a
-                href="mailto:info@transparenced.com"
-                className="group bg-white text-teal-600 font-bold py-4 px-8 rounded-xl shadow-2xl hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 hover:shadow-3xl relative overflow-hidden text-lg"
-              >
-                <span className="relative z-10 flex items-center">
-                  <span className="mr-2">🚀</span>
-                  Request a Demo
-                </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-teal-500 to-blue-500 opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
-              </a>
-              
-              <a
-                href="#features"
-                className="group border-2 border-white text-white font-bold py-4 px-8 rounded-xl hover:bg-white hover:text-teal-600 transition-all duration-300 transform hover:scale-105 relative overflow-hidden text-lg"
-              >
-                <span className="relative z-10 flex items-center">
-                  <span className="mr-2">📚</span>
-                  Learn More
-                </span>
-                <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          </div>
+
+          {/* Tutoring Companies Panel */}
+          <div className="p-8 rounded-lg" style={{ backgroundColor: 'var(--theme-surface)', border: '2px solid var(--theme-border)' }}>
+            <h3 className="text-2xl font-bold mb-4" style={{ color: 'var(--theme-primary)' }}>
+              Visibility and velocity for growing firms.
+            </h3>
+            <ul className="space-y-3 mb-6" style={{ color: 'var(--theme-text-dark)' }}>
+              <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Session-level signal across all tutors & branches</li>
+              <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Coach consistency with in-workflow micro-training</li>
+              <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Increase retention and pricing with proof your market understands</li>
+            </ul>
+            <div className="p-4 mb-6 rounded" style={{ backgroundColor: 'var(--theme-section-background)' }}>
+              <p className="text-sm" style={{ color: 'var(--theme-text-dark)' }}>
+                <strong>Example:</strong> 5 tutors × 5 students each → +2 retained families, +1 referral/month, admin time saved → &lt;30-day payback
+              </p>
+            </div>
+            <a href="#contact" className="px-6 py-3 rounded-lg font-semibold inline-block transition hover:opacity-90" style={{ backgroundColor: 'var(--theme-primary)', color: 'white' }}>
+              Book a demo
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 6) Proof */}
+      <section className="py-20 px-6" style={{ backgroundColor: 'var(--theme-section-background)' }}>
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-16" style={{ color: 'var(--theme-primary)' }}>
+            Progress you can see. Results you can feel.
+          </h2>
+          
+          <div className="grid md:grid-cols-3 gap-8 mb-8">
+            <div className="p-6 rounded-lg text-center" style={{ backgroundColor: 'var(--theme-surface)', border: '1px solid var(--theme-border)' }}>
+              <p className="text-4xl font-bold mb-2" style={{ color: 'var(--theme-primary)' }}>+25%</p>
+              <p style={{ color: 'var(--theme-text-dark)' }}>Retention increase</p>
+            </div>
+            <div className="p-6 rounded-lg text-center" style={{ backgroundColor: 'var(--theme-surface)', border: '1px solid var(--theme-border)' }}>
+              <p className="text-4xl font-bold mb-2" style={{ color: 'var(--theme-primary)' }}>3x</p>
+              <p style={{ color: 'var(--theme-text-dark)' }}>Referral rate</p>
+            </div>
+            <div className="p-6 rounded-lg text-center" style={{ backgroundColor: 'var(--theme-surface)', border: '1px solid var(--theme-border)' }}>
+              <p className="text-4xl font-bold mb-2" style={{ color: 'var(--theme-primary)' }}>-5 hrs</p>
+              <p style={{ color: 'var(--theme-text-dark)' }}>Admin time saved/week</p>
+            </div>
+          </div>
+
+          <div className="text-center">
+            <a href="#" className="text-lg font-medium hover:underline" style={{ color: 'var(--theme-primary)' }}>
+              Read case studies
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 7) Pricing */}
+      <section className="py-20 px-6" id="pricing" style={{ background: 'var(--theme-hero-background)' }}>
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-16" style={{ color: 'var(--theme-text-primary)' }}>
+            Start free, grow when you're ready.
+          </h2>
+          
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {/* Indie Plan */}
+            <div className="p-8 rounded-lg" style={{ backgroundColor: 'var(--theme-surface)', border: '2px solid var(--theme-border)' }}>
+              <h3 className="text-2xl font-bold mb-2" style={{ color: 'var(--theme-primary)' }}>Indie (Solo)</h3>
+              <p className="mb-6" style={{ color: 'var(--theme-text-dark)' }}>Essentials to operate like a pro.</p>
+              <ul className="space-y-2 mb-6 text-sm" style={{ color: 'var(--theme-text-dark)' }}>
+                <li className="flex items-start gap-2"><span style={{ color: 'var(--theme-primary)' }}>✓</span> 1 tutor seat</li>
+                <li className="flex items-start gap-2"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Sessions & summaries</li>
+                <li className="flex items-start gap-2"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Parent updates</li>
+                <li className="flex items-start gap-2"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Referral tools</li>
+              </ul>
+              <a href="#lead-magnet" className="block w-full text-center px-6 py-3 rounded-lg font-semibold transition hover:opacity-90" style={{ backgroundColor: 'var(--theme-primary)', color: 'white' }}>
+                Get the free Kit →
               </a>
             </div>
 
-            {/* Trust Indicators */}
-            <div 
-              data-animate
-              id="trust-indicators"
-              className={`mt-16 flex flex-wrap justify-center items-center gap-8 text-blue-200 transform transition-all duration-1000 ${
-                isVisible['trust-indicators'] ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-              }`}
-            >
-              <div className="flex items-center">
-                <span className="text-2xl mr-2">🔒</span>
-                <span>Secure & Private</span>
-              </div>
-              <div className="flex items-center">
-                <span className="text-2xl mr-2">⚡</span>
-                <span>Real-time Insights</span>
-              </div>
-              <div className="flex items-center">
-                <span className="text-2xl mr-2">📊</span>
-                <span>Automated Reports</span>
-              </div>
+            {/* SMB Plan */}
+            <div className="p-8 rounded-lg" style={{ backgroundColor: 'var(--theme-surface)', border: '2px solid var(--theme-border)' }}>
+              <h3 className="text-2xl font-bold mb-2" style={{ color: 'var(--theme-primary)' }}>SMB (Team)</h3>
+              <p className="mb-6" style={{ color: 'var(--theme-text-dark)' }}>Visibility, coaching, and growth for teams.</p>
+              <ul className="space-y-2 mb-6 text-sm" style={{ color: 'var(--theme-text-dark)' }}>
+                <li className="flex items-start gap-2"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Multi-tutor</li>
+                <li className="flex items-start gap-2"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Health dashboards</li>
+                <li className="flex items-start gap-2"><span style={{ color: 'var(--theme-primary)' }}>✓</span> TSS actions</li>
+                <li className="flex items-start gap-2"><span style={{ color: 'var(--theme-primary)' }}>✓</span> Admin tools</li>
+              </ul>
+              <a href="#contact" className="block w-full text-center px-6 py-3 rounded-lg font-semibold transition hover:opacity-90" style={{ backgroundColor: 'var(--theme-primary)', color: 'white' }}>
+                Book a demo
+              </a>
             </div>
           </div>
-        </section>
-      </div>
+
+          <p className="text-center mt-8 text-sm" style={{ color: 'var(--theme-text-primary)' }}>
+            <a href="#" className="hover:underline font-medium" style={{ color: 'var(--theme-text-primary)', textDecoration: 'underline' }}>See full pricing</a> • Indie = strictly solo; upgrade path to SMB available anytime
+          </p>
+        </div>
+      </section>
+
+      {/* 8) Lead Magnet */}
+      <section className="py-20 px-6" id="lead-magnet" style={{ backgroundColor: 'var(--theme-section-background)' }}>
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-4" style={{ color: 'var(--theme-primary)' }}>
+            Free: The Tutoring Consultant Kit
+          </h2>
+          <p className="text-center mb-12 text-lg" style={{ color: 'var(--theme-text-dark)' }}>
+            Six years distilled into a clean, simple playbook: niche selection, LLC, pricing, scripts, lead gen, referrals, sales, hiring, and scaling—from solo to multi-tutor.
+          </p>
+
+          <div className="grid md:grid-cols-3 gap-8 mb-12">
+            <div className="text-center">
+              <div className="text-4xl mb-3">🎥</div>
+              <h3 className="font-semibold mb-2" style={{ color: 'var(--theme-primary)' }}>8 short modules</h3>
+              <p className="text-sm" style={{ color: 'var(--theme-text-dark)' }}>5–12 min each</p>
+            </div>
+            <div className="text-center">
+              <div className="text-4xl mb-3">📦</div>
+              <h3 className="font-semibold mb-2" style={{ color: 'var(--theme-primary)' }}>Download pack</h3>
+              <p className="text-sm" style={{ color: 'var(--theme-text-dark)' }}>Contracts, scripts, calculators</p>
+            </div>
+            <div className="text-center">
+              <div className="text-4xl mb-3">✅</div>
+              <h3 className="font-semibold mb-2" style={{ color: 'var(--theme-primary)' }}>Interactive checklists</h3>
+              <p className="text-sm" style={{ color: 'var(--theme-text-dark)' }}>Know exactly what to do next</p>
+            </div>
+          </div>
+
+          {/* Lead Form */}
+          <form className="max-w-md mx-auto p-8 rounded-lg" style={{ backgroundColor: 'var(--theme-surface)', border: '1px solid var(--theme-border)' }}>
+            <input 
+              type="text" 
+              placeholder="Name" 
+              className="w-full p-3 mb-4 rounded border"
+              style={{ borderColor: 'var(--theme-border)', color: 'var(--theme-text-dark)' }}
+            />
+            <input 
+              type="email" 
+              placeholder="Email" 
+              className="w-full p-3 mb-4 rounded border"
+              style={{ borderColor: 'var(--theme-border)', color: 'var(--theme-text-dark)' }}
+            />
+            <select className="w-full p-3 mb-4 rounded border" style={{ borderColor: 'var(--theme-border)', color: 'var(--theme-text-dark)' }}>
+              <option>I'm a solo tutor</option>
+              <option>I run a tutoring company</option>
+            </select>
+            <button 
+              type="submit" 
+              className="w-full px-6 py-3 rounded-lg font-semibold transition hover:opacity-90"
+              style={{ backgroundColor: 'var(--theme-primary)', color: 'white' }}
+            >
+              Get the Kit
+            </button>
+            <p className="text-xs text-center mt-4" style={{ color: 'var(--theme-text-light)' }}>
+              We'll also send practical tips. No spam. Unsubscribe anytime.
+            </p>
+          </form>
+        </div>
+      </section>
+
+      {/* 9) Security & Privacy */}
+      <section className="py-20 px-6" style={{ background: 'var(--theme-hero-background)' }}>
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl md:text-4xl font-bold mb-8" style={{ color: 'var(--theme-text-primary)' }}>
+            Built for trust.
+          </h2>
+          <ul className="grid md:grid-cols-2 gap-4 mb-8 text-left" style={{ color: 'var(--theme-text-primary)' }}>
+            <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-accent)' }}>✓</span> FERPA-aligned workflows</li>
+            <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-accent)' }}>✓</span> Role-based permissions</li>
+            <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-accent)' }}>✓</span> Audit logs</li>
+            <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-accent)' }}>✓</span> Parental access controls</li>
+            <li className="flex items-start gap-3"><span style={{ color: 'var(--theme-accent)' }}>✓</span> Export/retention policies</li>
+          </ul>
+          <a href="#" className="text-lg font-medium hover:underline" style={{ color: 'var(--theme-text-primary)' }}>
+            Read our Security & Privacy
+          </a>
+        </div>
+      </section>
+
+      {/* 10) FAQ */}
+      <section className="py-20 px-6" style={{ backgroundColor: 'var(--theme-section-background)' }}>
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-12" style={{ color: 'var(--theme-primary)' }}>
+            FAQ
+          </h2>
+          
+          <div className="space-y-4">
+            {faqs.map((faq, index) => (
+              <div key={index} className="rounded-lg overflow-hidden" style={{ backgroundColor: 'var(--theme-surface)', border: '1px solid var(--theme-border)' }}>
+                <button
+                  onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
+                  className="w-full p-4 text-left flex justify-between items-center"
+                >
+                  <span className="font-semibold" style={{ color: 'var(--theme-primary)' }}>{faq.question}</span>
+                  <span style={{ color: 'var(--theme-primary)' }}>{expandedFaq === index ? '−' : '+'}</span>
+                </button>
+                {expandedFaq === index && (
+                  <div className="px-4 pb-4" style={{ color: 'var(--theme-text-dark)' }}>
+                    {faq.answer}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 11) Final CTA */}
+      <section className="py-20 px-6 text-center" id="contact" style={{ background: 'var(--theme-hero-background)' }}>
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold mb-8" style={{ color: 'var(--theme-text-primary)' }}>
+            Ready to Make Every Tutoring Session Count?
+          </h2>
+          <p className="text-xl mb-8" style={{ color: 'var(--theme-text-primary)' }}>
+            Start tracking student outcomes and tutor performance effortlessly.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a
+              href="mailto:info@transparenced.com"
+              className="px-8 py-4 rounded-lg font-semibold transition hover:opacity-90"
+              style={{ backgroundColor: 'white', color: 'var(--theme-primary)' }}
+            >
+              Request a Demo
+            </a>
+            <a
+              href="#lead-magnet"
+              className="px-8 py-4 rounded-lg font-semibold border-2 transition hover:opacity-80"
+              style={{ borderColor: 'white', color: 'white', backgroundColor: 'transparent' }}
+            >
+              Get the Free Kit
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
     </>
   );
 }
+

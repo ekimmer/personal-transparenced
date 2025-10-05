@@ -3,17 +3,103 @@ export const publicRoutes = {
         to: '/',
         label: 'Home'
     },
-    // about: {
-    //     to: '/about',
-    //     label: 'About'
-    // },
+    'Solutions': {
+        to: '#',
+        label: 'Solutions',
+        dropdown: {
+            'Solo Tutors': {
+                to: '/solutions/solo-tutors',
+                label: 'For Solo Tutors'
+            },
+            'Tutoring Companies': {
+                to: '/solutions/tutoring-companies',
+                label: 'For Tutoring Companies'
+            }
+        }
+    },
+    'Product': {
+        to: '#',
+        label: 'Product',
+        dropdown: {
+            'Overview': {
+                to: '/product/overview',
+                label: 'Overview'
+            },
+            'Sessions': {
+                to: '/product/sessions',
+                label: 'Sessions'
+            },
+            'Health': {
+                to: '/product/health',
+                label: 'Health'
+            },
+            'People': {
+                to: '/product/people',
+                label: 'People'
+            },
+            'Pricing': {
+                to: '/product/pricing',
+                label: 'Pricing'
+            }
+        }
+    },
+    'Resources': {
+        to: '#',
+        label: 'Resources',
+        dropdown: {
+            'Consultant Kit': {
+                to: '/resources/tutoring-consultant-kit',
+                label: 'Tutoring Consultant Kit'
+            },
+            'Templates': {
+                to: '/resources/templates-scripts',
+                label: 'Templates & Scripts'
+            },
+            'Case Studies': {
+                to: '/resources/case-studies',
+                label: 'Case Studies'
+            },
+            'Blog': {
+                to: '/resources/blog',
+                label: 'Blog & Guides'
+            }
+        }
+    },
+    'Partners': {
+        to: '#',
+        label: 'Partners',
+        dropdown: {
+            'Affiliates': {
+                to: '/partners/affiliates',
+                label: 'Affiliates & Referrals'
+            }
+        }
+    },
+    'Company': {
+        to: '#',
+        label: 'Company',
+        dropdown: {
+            'About': {
+                to: '/comopany/about',
+                label: 'About'
+            },
+            'Security': {
+                to: '/comopany/security-privacy',
+                label: 'Security & Privacy'
+            },
+            'Contact': {
+                to: '/comopany/contact',
+                label: 'Contact'
+            }
+        }
+    },
     'Login': {
         to: '/login',
         label: 'Login'
     },
     'Signup': {
         to: '/signup',
-        label: 'Signup'
+        label: 'Get Started'
     },
 }
 
