@@ -105,7 +105,6 @@ export default function CustomCalendar({ role, events = [] }) {
   };
 
   const selectSlot = (slot) => {
-    console.log(slot)
     if(view==='day') {
         setSelectedSlot(slot);
     } else {
@@ -151,7 +150,7 @@ export default function CustomCalendar({ role, events = [] }) {
         {selectedSlot && (
             <EventAdder
                 slot={selectedSlot}
-                onSave={console.log('save')}
+                onSave={() => setSelectedSlot(null)}
                 onCancel={() => setSelectedSlot(null)}
             />
         )}
