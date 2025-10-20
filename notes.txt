@@ -1,0 +1,90 @@
+Two-factor authentication for first longin, also expires
+    Identifiable data fed into models needs to become deidentified
+
+CRM::
+Tutor CRM should just be checklist when someone comes in, customizable by tutroing company
+    - they need x things done in certain order / timeline AFTER job assignment
+
+Admin side CRM - can see overview of the tutor CRMS, also prospect CRMS (identify stages)
+    - sorted order of tuturs least completed to most completed
+    - grid, tutor, student, parent, bar with slots to see what percent they are along
+::
+
+Hosting Capabilities (session recordings)::
+All hosting is in-house (google or zoom integration)
+Transcriptions of session
+    - run sentiment analysis on transcription (with user1 user2 student tutor see cadence, tonality, % contribution)
+    - summary is own output, sent to parents (in a graphic way, not all words, like pie chart and shit)
+    - sentiment analysis, summary fed into the health cards
+recording as an output too (don't ai on this one yet) - need to be able to go back and look
+::
+
+Billing::
+Stripe integration
+    - section A. need to have interface to pay the tutors PAYROLL
+    - section B. Parents need to pay to admins
+    - Admin sees 100$/hour charge, parent pays 102.9$
+    - Admin pays tutor -> $53 -> $50
+    - Rather 2-step payment, have option to split automatically (tutor / admin), x1y1 + x1y2
+    - Opportunities for credits in package purchase - parent buys 5 pack, hosted there so that when the parent pays
+    - Refund opportunities and features
+        103 -> $100 ooops 103 -> 53$ from tutor + 50$ from admin
+::
+
+Health Cards::
+recordings
+    -Session Summaries, sentimient analysis -> from markes create an overall score (5 bin combination)
+    -Of the bins use relativity (within the student's timeline of sessions)
+    -Factor in the student surveys, parent surveys, tutor surveys
+    -Questions that are free response (sent analysis) as well as scaled
+    -How fast did student / tutor / parent respond to messages pertaining to a job, sentiment
+    -Parent reviews testimonial or parent updates (beyond questionairre), byweekly / one weekly review customizable by admin
+
+    -Master health card across all sessions to get a broader business understanding
+    -Micro level health card pertaining to an individual job
+    -Toggle top right to see health card as cool UI/UX design glowing bar and other shit sleek modern
+    -Other toggle is grid mode - dataframe, name of job, student tutor, data points, filters
+::
+
+Hosting Documents::
+On our end, fundamental modules for each stakeholder, tutor can provide own details
+    -host contracts - would need esign
+::
+
+Calendar::
+    cut and dry, schedule events
+::
+
+In-house comms::
+Students tutors parents all communicating here to capture insights
+    - go throu platform (maybe output is in text form)
+::
+
+Notification Sysmte::
+Emails, nudges, reminders, etc
+    -non-rescheduled session
+    -abscence period
+    -largely negative sentiments
+    -Urgency Built in -> fed into good / bad notifications
+    -Feeds into top right icons that animate / enlarge on interaction
+    -Green bordered yellow after 3+ notifications here
+    -urgent notifcations animates the logo to have red (strecth goal)
+    -click on notification should have its own interface (dashboard) to see details
+::
+
+General Features::
+    -Health card (everythign else too) pops up tiny circle with question mark that explains 
+::
+
+Core-product features::
+    -Settings
+    -Need to learn more click and it takes you to FAQ / blog discussion with snippet tutorials
+    -first time login and new feature should have a navigation video/animation overlay
+::
+
+mapping for protection
+amber -> xxyyzz
+james -> ab312034
+
+xxyyzz -> amber
+ab312034 -> james

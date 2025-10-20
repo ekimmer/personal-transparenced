@@ -1,9 +1,6 @@
 import { useEffect } from 'react'
 import { useUser } from './contexts/UserContext'
 import AppRouter from './routes/Router'
-import ConnectionStatus from './components/ConnectionStatus'
-import DevConnectionHelper from './components/DevConnectionHelper'
-
 const VERSION = '1.0.0'
 
 function App() {
@@ -26,8 +23,6 @@ function App() {
 
   return (
     <>
-      {/* <ConnectionStatus />
-      <DevConnectionHelper /> */}
       <AppRouter />
     </>
   )

@@ -12,6 +12,7 @@ CREATE TABLE profiles (
     status TEXT DEFAULT 'pending' CHECK (status IN ('active', 'pending', 'suspended', 'inactive')),
     phone TEXT,
     time_zone TEXT DEFAULT 'America/Chicago',
+    bio TEXT, -- for tutors and students
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     last_login TIMESTAMP WITH TIME ZONE,
@@ -21,8 +22,42 @@ CREATE TABLE profiles (
     experience TEXT, -- for tutors
     education TEXT, -- for tutors
     grade_level INTEGER, -- for students
+    school TEXT, -- for students
+    learning_style TEXT, -- for students: 'visual', 'auditory', 'kinesthetic', 'reading'
+    study_time_preference TEXT, -- for students: 'morning', 'afternoon', 'evening', 'night'
+    session_length_preference INTEGER, -- for students: in minutes (30, 45, 60, 90, 120)
     parent_id UUID REFERENCES profiles(id), -- for students
     department TEXT -- for admins
+);
+
+-- User Preferences and Notification Settings
+CREATE TABLE user_preferences (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id UUID REFERENCES profiles(id) ON DELETE CASCADE UNIQUE,
+    -- Notification preferences
+    email_notifications BOOLEAN DEFAULT true,
+    session_reminders BOOLEAN DEFAULT true,
+    assignment_alerts BOOLEAN DEFAULT true,
+    progress_updates BOOLEAN DEFAULT true,
+    marketing_emails BOOLEAN DEFAULT false,
+    student_messages BOOLEAN DEFAULT true,
+    billing_alerts BOOLEAN DEFAULT true,
+    system_alerts BOOLEAN DEFAULT true,
+    user_approvals BOOLEAN DEFAULT true,
+    security_alerts BOOLEAN DEFAULT true,
+    -- Privacy preferences
+    profile_visibility TEXT DEFAULT 'private' CHECK (profile_visibility IN ('private', 'limited', 'public')),
+    show_progress BOOLEAN DEFAULT true,
+    allow_messages BOOLEAN DEFAULT true,
+    two_factor_enabled BOOLEAN DEFAULT false,
+    -- System preferences
+    maintenance_mode BOOLEAN DEFAULT false, -- admins only
+    auto_backup BOOLEAN DEFAULT true, -- admins only
+    session_timeout INTEGER DEFAULT 30, -- admins only, in minutes
+    max_users INTEGER DEFAULT 1000, -- admins only
+    -- Timestamps
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 -- Resources and Handbooks
@@ -272,6 +307,7 @@ CREATE TABLE audit_logs (
 -- Indexes for performance
 CREATE INDEX idx_profiles_role ON profiles(role);
 CREATE INDEX idx_profiles_status ON profiles(status);
+CREATE INDEX idx_user_preferences_user_id ON user_preferences(user_id);
 CREATE INDEX idx_resources_audience ON resources USING GIN(audience);
 CREATE INDEX idx_resources_type ON resources(type);
 CREATE INDEX idx_sessions_tutor_id ON sessions(tutor_id);
@@ -284,8 +320,21 @@ CREATE INDEX idx_notes_author_id ON notes(author_id);
 CREATE INDEX idx_notes_student_id ON notes(student_id);
 CREATE INDEX idx_notes_type ON notes(type);
 
+-- Helper functions (must be created BEFORE policies that use them)
+-- Function to check if current user is admin (bypasses RLS)
+CREATE OR REPLACE FUNCTION is_admin()
+RETURNS BOOLEAN AS $$
+BEGIN
+    RETURN EXISTS (
+        SELECT 1 FROM profiles 
+        WHERE id = auth.uid() AND role = 'admin'
+    );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
 -- Row Level Security (RLS) policies
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_preferences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE resources ENABLE ROW LEVEL SECURITY;
 ALTER TABLE resource_completions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contracts ENABLE ROW LEVEL SECURITY;
@@ -303,17 +352,23 @@ ALTER TABLE guide_completions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_permissions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
 
--- Example RLS policies (TODO: Implement comprehensive policies)
--- Profiles can view their own data and admins can view all
+-- Example RLS policies (Fixed - no infinite recursion)
+-- Profiles: Users can view their own data, admins handled by SECURITY DEFINER function
 CREATE POLICY "Users can view own profile" ON profiles
-    FOR SELECT USING (auth.uid() = id OR 
-                     EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+    FOR SELECT USING (auth.uid() = id);
+
+CREATE POLICY "Admins can view all profiles" ON profiles
+    FOR SELECT USING (is_admin());
+
+-- Allow users to update their own profile
+CREATE POLICY "Users can update own profile" ON profiles
+    FOR UPDATE USING (auth.uid() = id);
 
 -- Resources are visible based on audience
 CREATE POLICY "Resources visible by audience" ON resources
     FOR SELECT USING (
-        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = ANY(audience)) OR
-        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+        is_admin() OR
+        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = ANY(audience))
     );
 
 -- Sessions are visible to tutors and their students
@@ -321,15 +376,20 @@ CREATE POLICY "Sessions visible to participants" ON sessions
     FOR SELECT USING (
         tutor_id = auth.uid() OR
         student_id IN (SELECT id FROM students WHERE assigned_tutor_id = auth.uid()) OR
-        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+        is_admin()
     );
 
 -- Messages are visible to sender and recipient
 CREATE POLICY "Messages visible to participants" ON messages
     FOR SELECT USING (
-        from_id = auth.uid() OR to_id = auth.uid() OR
-        EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+        from_id = auth.uid() OR 
+        to_id = auth.uid() OR 
+        is_admin()
     );
+
+-- User preferences are only accessible to the owner
+CREATE POLICY "Users can manage own preferences" ON user_preferences
+    FOR ALL USING (auth.uid() = user_id);
 
 -- Functions for common operations
 CREATE OR REPLACE FUNCTION update_updated_at_column()
@@ -342,6 +402,9 @@ $$ language 'plpgsql';
 
 -- Triggers to automatically update updated_at
 CREATE TRIGGER update_profiles_updated_at BEFORE UPDATE ON profiles
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_user_preferences_updated_at BEFORE UPDATE ON user_preferences
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 CREATE TRIGGER update_notes_updated_at BEFORE UPDATE ON notes

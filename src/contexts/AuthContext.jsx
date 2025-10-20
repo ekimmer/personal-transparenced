@@ -225,6 +225,31 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
+  const signInWithGoogle = async () => {
+    try {
+      const redirectUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+        ? 'http://localhost:5173/confirm-email'
+        : `${import.meta.env.VITE_APP_URL || 'http://localhost:5173'}/confirm-email`
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: redirectUrl
+        }
+      })
+
+      if (error) {
+        const errorInfo = handleSupabaseError(error, 'googleSignIn')
+        throw new Error(errorInfo.userMessage)
+      }
+
+      return data
+    } catch (err) {
+      const errorInfo = handleSupabaseError(err, 'googleSignIn')
+      throw new Error(errorInfo.userMessage)
+    }
+  }
+
   // Clear connection error
   const clearConnectionError = () => {
     setConnectionError(null)
@@ -239,7 +264,8 @@ export const AuthProvider = ({ children }) => {
       loading, 
       role, 
       connectionError,
-      clearConnectionError 
+      clearConnectionError,
+      signInWithGoogle
     }}>
       {children}
     </AuthContext.Provider>

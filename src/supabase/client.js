@@ -8,10 +8,12 @@ const isDevelopment = window.location.hostname === 'transparenced.com'
 let supabaseUrl, supabaseAnonKey
 
 if (isLocalhost) {
-  // Local development
-  supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-  supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-  console.log('🔧 Using LOCAL Supabase configuration')
+  // Local development - prefer PROD if VITE_SUPABASE_URL is not set
+  supabaseUrl = import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_PROD_SUPABASE_URL
+  supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_PROD_SUPABASE_ANON_KEY
+  console.log('🔧 Using Supabase configuration for localhost')
+  console.log('📍 URL:', supabaseUrl)
+  console.log('🔑 Key starts with:', supabaseAnonKey?.substring(0, 20) + '...')
 } else if (isDevelopment) {
   // Production development domain
   supabaseUrl = import.meta.env.VITE_PROD_SUPABASE_URL

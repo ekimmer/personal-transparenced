@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../../contexts/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../../../contexts/UserContext'
+import TwoFactorVerification from '../../../components/TwoFactorVerification'
+import { check2FAStatus } from '../../../services/twoFactorService'
 
 const Login = () => {
   const { login, role: authRole } = useAuth()
@@ -12,6 +14,10 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false)
   const { role: userRole } = useUser()
   const navigate = useNavigate()
+  
+  // 2FA state
+  const [show2FA, setShow2FA] = useState(false)
+  const [tempUserId, setTempUserId] = useState(null)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -20,9 +26,29 @@ const Login = () => {
 
     try {
       console.log('Logging in...')
-      await login({ email, password })
+      const loginData = await login({ email, password })
+      
+      // Check if user has 2FA enabled
+      const twoFactorStatus = await check2FAStatus(loginData.user.id)
+      
+      if (twoFactorStatus.enabled && twoFactorStatus.verified) {
+        // User has 2FA enabled - show verification screen
+        // Temporarily sign out until 2FA is verified
+        setTempUserId(loginData.user.id)
+        setShow2FA(true)
+        setIsLoading(false)
+        return
+      }
+      
+      // No 2FA or not verified yet - proceed to dashboard
       console.log(userRole, authRole)
-      navigate(userRole === 'unsigned' ? '/' : `/${userRole}/dashboard`)
+      
+      // Check if user needs to set up 2FA
+      if (twoFactorStatus.requireSetup && !twoFactorStatus.verified) {
+        navigate('/setup-2fa')
+      } else {
+        navigate(userRole === 'unsigned' ? '/' : `/${userRole}/dashboard`)
+      }
     } catch (err) {
       // Check if it's a pending approval error
       if (err.message.includes('pending approval')) {
@@ -30,9 +56,35 @@ const Login = () => {
       } else {
         setError(err.message)
       }
-    } finally {
       setIsLoading(false)
     }
+  }
+  
+  const handle2FAVerified = () => {
+    // 2FA verified - proceed to dashboard
+    console.log('2FA verified, navigating to dashboard')
+    navigate(userRole === 'unsigned' ? '/' : `/${userRole}/dashboard`)
+  }
+  
+  const handle2FACancel = () => {
+    // Cancel 2FA verification - return to login
+    setShow2FA(false)
+    setTempUserId(null)
+    setEmail('')
+    setPassword('')
+    setError(null)
+  }
+  
+  // Show 2FA verification screen if needed
+  if (show2FA && tempUserId) {
+    return (
+      <TwoFactorVerification
+        userId={tempUserId}
+        userEmail={email}
+        onVerified={handle2FAVerified}
+        onCancel={handle2FACancel}
+      />
+    )
   }
 
   return (

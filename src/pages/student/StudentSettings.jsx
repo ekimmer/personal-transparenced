@@ -21,6 +21,7 @@ import {
   CheckCircle,
   AlertCircle
 } from 'lucide-react';
+import TwoFactorSettings from '../../components/TwoFactorSettings';
 
 const StudentSettings = () => {
   const { user, role } = useUser();
@@ -428,8 +429,7 @@ const StudentSettings = () => {
                       <div className="space-y-4">
                         {[
                           { key: 'showProgress', label: 'Show Progress to Tutors', description: 'Allow tutors to see your learning progress' },
-                          { key: 'allowMessages', label: 'Allow Direct Messages', description: 'Let tutors and other students message you' },
-                          { key: 'twoFactorAuth', label: 'Two-Factor Authentication', description: 'Add extra security to your account' }
+                          { key: 'allowMessages', label: 'Allow Direct Messages', description: 'Let tutors and other students message you' }
                         ].map(setting => (
                           <div key={setting.key} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                             <div>
@@ -458,6 +458,11 @@ const StudentSettings = () => {
                         <Save className="h-4 w-4 mr-2" />
                         {isLoading ? 'Saving...' : 'Save Privacy Settings'}
                       </button>
+                    </div>
+                    
+                    {/* Two-Factor Authentication Section */}
+                    <div className="mt-8 pt-8 border-t border-gray-200">
+                      <TwoFactorSettings />
                     </div>
                   </div>
                 )}

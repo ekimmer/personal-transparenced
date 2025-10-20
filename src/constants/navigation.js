@@ -80,15 +80,15 @@ export const publicRoutes = {
         label: 'Company',
         dropdown: {
             'About': {
-                to: '/comopany/about',
+                to: '/company/about',
                 label: 'About'
             },
             'Security': {
-                to: '/comopany/security-privacy',
+                to: '/company/security-privacy',
                 label: 'Security & Privacy'
             },
             'Contact': {
-                to: '/comopany/contact',
+                to: '/company/contact',
                 label: 'Contact'
             }
         }

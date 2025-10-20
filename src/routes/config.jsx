@@ -60,6 +60,17 @@ export const ROUTE_CONFIG = {
         requiresAuth: false
       }
     },
+    setup2FA: {
+      path: '/setup-2fa',
+      name: 'Setup Two-Factor Authentication',
+      component: lazy(() => import('../pages/public/utility/Setup2FA.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Setup 2FA - TransparencEd',
+        description: 'Set up two-factor authentication for your account',
+        requiresAuth: true
+      }
+    },
     permissionDenied: {
       path: '/permission-denied',
       name: 'Permission Denied',
@@ -208,9 +219,9 @@ export const ROUTE_CONFIG = {
     },
     // Company
     about: {
-      path: '/comopany/about',
+      path: '/company/about',
       name: 'About',
-      component: lazy(() => import('../pages/public/comopany/About.jsx')),
+      component: lazy(() => import('../pages/public/company/About.jsx')),
       layout: lazy(() => import('../layouts/PublicLayout.jsx')),
       meta: {
         title: 'About Us - TransparencEd',
@@ -219,9 +230,9 @@ export const ROUTE_CONFIG = {
       }
     },
     securityPrivacy: {
-      path: '/comopany/security-privacy',
+      path: '/company/security-privacy',
       name: 'Security & Privacy',
-      component: lazy(() => import('../pages/public/comopany/SecurityPrivacy.jsx')),
+      component: lazy(() => import('../pages/public/company/SecurityPrivacy.jsx')),
       layout: lazy(() => import('../layouts/PublicLayout.jsx')),
       meta: {
         title: 'Security & Privacy - TransparencEd',
@@ -230,9 +241,9 @@ export const ROUTE_CONFIG = {
       }
     },
     contact: {
-      path: '/comopany/contact',
+      path: '/company/contact',
       name: 'Contact',
-      component: lazy(() => import('../pages/public/comopany/Contact.jsx')),
+      component: lazy(() => import('../pages/public/company/Contact.jsx')),
       layout: lazy(() => import('../layouts/PublicLayout.jsx')),
       meta: {
         title: 'Contact Us - TransparencEd',

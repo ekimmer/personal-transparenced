@@ -9,7 +9,12 @@ export const Header = ({ title, issues }) => {
     useEffect(() => {
         const display_name = user?.user_metadata?.display_name;
         try {
-            setInitials(display_name.split(" ")[0][0] + display_name.split(" ")[1][0])
+            const split = display_name.split(" ")
+            if(split.length > 1) {
+                setInitials(split[0][0] + split[1][0])
+            } else {
+                setInitials(split[0][0])
+            }
         } catch (error) {
             console.log(error)
         }

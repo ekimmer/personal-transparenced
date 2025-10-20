@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LandingGraphic from "../../components/LandingGraphic";
 
 export default function PublicLanding() {
   const [persona, setPersona] = useState('solo');
@@ -54,6 +55,9 @@ export default function PublicLanding() {
         }
       `}</style>
       <div className="font-sans min-h-screen select-none">
+        {/* Landing Graphic */}
+        <LandingGraphic />
+        
         {/* 1) Hero Section */}
       <section className="py-20 px-6" style={{ background: 'var(--theme-hero-background)' }}>
         <div className="max-w-5xl mx-auto text-center">

@@ -1,48 +1,130 @@
-import React, { useState } from 'react';
-import { useUser } from '../../contexts/UserContext';
-import { User, Bell, Shield, Settings, Save, CheckCircle, AlertCircle, Server, Users } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { useUserSettings } from '../../hooks/useUserSettings';
+import { User, Bell, Shield, Settings, Save, CheckCircle, AlertCircle, Server, Users, Loader2 } from 'lucide-react';
+import TwoFactorSettings from '../../components/TwoFactorSettings';
 
 const AdminSettings = () => {
-  const { user } = useUser();
+  const {
+    profile,
+    preferences,
+    loading,
+    saving,
+    error,
+    successMessage,
+    updateProfileField,
+    updatePreferencesField,
+    saveChanges,
+    changePassword,
+    clearMessages,
+    isReady
+  } = useUserSettings();
+
   const [activeTab, setActiveTab] = useState('profile');
-  const [formData, setFormData] = useState({
-    firstName: user?.first_name || '',
-    lastName: user?.last_name || '',
-    email: user?.email || '',
-    phone: '',
-    timezone: 'America/Chicago',
-    emailNotifications: true,
-    systemAlerts: true,
-    userApprovals: true,
-    billingAlerts: true,
-    securityAlerts: true,
-    maintenanceMode: false,
-    autoBackup: true,
-    sessionTimeout: '30',
-    maxUsers: '1000',
+  const [localFormData, setLocalFormData] = useState({
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
   });
-  
-  const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState({ type: '', text: '' });
 
-  const handleInputChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+  // Initialize form data when profile/preferences load
+  useEffect(() => {
+    if (profile && preferences) {
+      // Profile and preferences are already managed by the hook
+      // We only need local state for password fields
+    }
+  }, [profile, preferences]);
+
+  const handleProfileChange = (field, value) => {
+    updateProfileField(field, value);
   };
 
-  const handleSave = async (section) => {
-    setIsLoading(true);
-    setMessage({ type: '', text: '' });
-    
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      setMessage({ type: 'success', text: `${section} settings saved successfully!` });
-    } catch (error) {
-      setMessage({ type: 'error', text: 'Failed to save settings. Please try again.' });
-    } finally {
-      setIsLoading(false);
+  const handlePreferenceChange = (field, value) => {
+    updatePreferencesField(field, value);
+  };
+
+  const handleLocalChange = (field, value) => {
+    setLocalFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSaveProfile = async () => {
+    const result = await saveChanges({
+      profile: {
+        first_name: profile.first_name,
+        last_name: profile.last_name,
+        email: profile.email,
+        phone: profile.phone,
+        time_zone: profile.time_zone
+      }
+    });
+
+    if (!result.success) {
+      console.error('Failed to save profile:', result.error);
+    }
+  };
+
+  const handleSaveSystem = async () => {
+    const result = await saveChanges({
+      preferences: {
+        maintenance_mode: preferences.maintenance_mode,
+        auto_backup: preferences.auto_backup,
+        session_timeout: preferences.session_timeout,
+        max_users: preferences.max_users
+      }
+    });
+
+    if (!result.success) {
+      console.error('Failed to save system settings:', result.error);
+    }
+  };
+
+  const handleSaveNotifications = async () => {
+    const result = await saveChanges({
+      preferences: {
+        email_notifications: preferences.email_notifications,
+        system_alerts: preferences.system_alerts,
+        user_approvals: preferences.user_approvals,
+        billing_alerts: preferences.billing_alerts,
+        security_alerts: preferences.security_alerts
+      }
+    });
+
+    if (!result.success) {
+      console.error('Failed to save notification settings:', result.error);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    clearMessages();
+
+    // Validation
+    if (!localFormData.currentPassword || !localFormData.newPassword || !localFormData.confirmPassword) {
+      console.log('❌ Password validation failed: missing fields');
+      return;
+    }
+
+    if (localFormData.newPassword !== localFormData.confirmPassword) {
+      console.log('❌ Password validation failed: passwords do not match');
+      return;
+    }
+
+    if (localFormData.newPassword.length < 6) {
+      console.log('❌ Password validation failed: too short');
+      return;
+    }
+
+    console.log('🔐 Attempting to change password...');
+    const result = await changePassword(localFormData.newPassword);
+    console.log('🔐 Password change result:', result);
+
+    if (result.success) {
+      console.log('✅ Password changed successfully, clearing form');
+      setLocalFormData({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+      });
+    } else {
+      console.error('❌ Password change failed:', result.error);
     }
   };
 
@@ -55,6 +137,28 @@ const AdminSettings = () => {
     { id: 'account', label: 'Account', icon: Settings }
   ];
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600 mx-auto mb-4" />
+          <p className="text-gray-600">Loading settings...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isReady) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <AlertCircle className="h-8 w-8 text-red-600 mx-auto mb-4" />
+          <p className="text-gray-600">Failed to load settings. Please try refreshing the page.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -63,16 +167,16 @@ const AdminSettings = () => {
           <p className="text-gray-600">Manage system configuration and admin preferences</p>
         </div>
 
-        {message.text && (
+        {(error || successMessage) && (
           <div className={`mb-6 p-4 rounded-lg flex items-center ${
-            message.type === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'
+            error ? 'bg-red-50 text-red-800' : 'bg-green-50 text-green-800'
           }`}>
-            {message.type === 'success' ? (
-              <CheckCircle className="h-5 w-5 mr-2" />
-            ) : (
+            {error ? (
               <AlertCircle className="h-5 w-5 mr-2" />
+            ) : (
+              <CheckCircle className="h-5 w-5 mr-2" />
             )}
-            {message.text}
+            {error || successMessage}
           </div>
         )}
 
@@ -112,8 +216,8 @@ const AdminSettings = () => {
                         <label className="block text-sm font-medium text-gray-700 mb-2">First Name</label>
                         <input
                           type="text"
-                          value={formData.firstName}
-                          onChange={(e) => handleInputChange('firstName', e.target.value)}
+                          value={profile?.first_name || ''}
+                          onChange={(e) => handleProfileChange('first_name', e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
                         />
                       </div>
@@ -121,8 +225,8 @@ const AdminSettings = () => {
                         <label className="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
                         <input
                           type="text"
-                          value={formData.lastName}
-                          onChange={(e) => handleInputChange('lastName', e.target.value)}
+                          value={profile?.last_name || ''}
+                          onChange={(e) => handleProfileChange('last_name', e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
                         />
                       </div>
@@ -130,25 +234,27 @@ const AdminSettings = () => {
                         <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
                         <input
                           type="email"
-                          value={formData.email}
-                          onChange={(e) => handleInputChange('email', e.target.value)}
+                          value={profile?.email || ''}
+                          onChange={(e) => handleProfileChange('email', e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                          disabled
                         />
+                        <p className="text-xs text-gray-500 mt-1">Email changes require verification</p>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">Phone</label>
                         <input
                           type="tel"
-                          value={formData.phone}
-                          onChange={(e) => handleInputChange('phone', e.target.value)}
+                          value={profile?.phone || ''}
+                          onChange={(e) => handleProfileChange('phone', e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
                         />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">Timezone</label>
                         <select
-                          value={formData.timezone}
-                          onChange={(e) => handleInputChange('timezone', e.target.value)}
+                          value={profile?.time_zone || 'America/Chicago'}
+                          onChange={(e) => handleProfileChange('time_zone', e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
                         >
                           <option value="America/Chicago">Central Time</option>
@@ -160,12 +266,16 @@ const AdminSettings = () => {
                     </div>
                     <div className="mt-6">
                       <button
-                        onClick={() => handleSave('Profile')}
-                        disabled={isLoading}
+                        onClick={handleSaveProfile}
+                        disabled={saving}
                         className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 flex items-center"
                       >
-                        <Save className="h-4 w-4 mr-2" />
-                        {isLoading ? 'Saving...' : 'Save Profile'}
+                        {saving ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Save className="h-4 w-4 mr-2" />
+                        )}
+                        {saving ? 'Saving...' : 'Save Profile'}
                       </button>
                     </div>
                   </div>
@@ -180,8 +290,8 @@ const AdminSettings = () => {
                           <label className="block text-sm font-medium text-gray-700 mb-2">Session Timeout (minutes)</label>
                           <input
                             type="number"
-                            value={formData.sessionTimeout}
-                            onChange={(e) => handleInputChange('sessionTimeout', e.target.value)}
+                            value={preferences?.session_timeout || 30}
+                            onChange={(e) => handlePreferenceChange('session_timeout', parseInt(e.target.value))}
                             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
                           />
                         </div>
@@ -189,8 +299,8 @@ const AdminSettings = () => {
                           <label className="block text-sm font-medium text-gray-700 mb-2">Max Users</label>
                           <input
                             type="number"
-                            value={formData.maxUsers}
-                            onChange={(e) => handleInputChange('maxUsers', e.target.value)}
+                            value={preferences?.max_users || 1000}
+                            onChange={(e) => handlePreferenceChange('max_users', parseInt(e.target.value))}
                             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
                           />
                         </div>
@@ -198,8 +308,8 @@ const AdminSettings = () => {
 
                       <div className="space-y-4">
                         {[
-                          { key: 'maintenanceMode', label: 'Maintenance Mode', description: 'Put the system in maintenance mode' },
-                          { key: 'autoBackup', label: 'Auto Backup', description: 'Automatically backup system data daily' }
+                          { key: 'maintenance_mode', label: 'Maintenance Mode', description: 'Put the system in maintenance mode' },
+                          { key: 'auto_backup', label: 'Auto Backup', description: 'Automatically backup system data daily' }
                         ].map(setting => (
                           <div key={setting.key} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                             <div>
@@ -209,8 +319,8 @@ const AdminSettings = () => {
                             <label className="relative inline-flex items-center cursor-pointer">
                               <input
                                 type="checkbox"
-                                checked={formData[setting.key]}
-                                onChange={(e) => handleInputChange(setting.key, e.target.checked)}
+                                checked={preferences?.[setting.key] || false}
+                                onChange={(e) => handlePreferenceChange(setting.key, e.target.checked)}
                                 className="sr-only peer"
                               />
                               <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
@@ -221,12 +331,16 @@ const AdminSettings = () => {
                     </div>
                     <div className="mt-6">
                       <button
-                        onClick={() => handleSave('System configuration')}
-                        disabled={isLoading}
+                        onClick={handleSaveSystem}
+                        disabled={saving}
                         className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 flex items-center"
                       >
-                        <Save className="h-4 w-4 mr-2" />
-                        {isLoading ? 'Saving...' : 'Save System Settings'}
+                        {saving ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Save className="h-4 w-4 mr-2" />
+                        )}
+                        {saving ? 'Saving...' : 'Save System Settings'}
                       </button>
                     </div>
                   </div>
@@ -237,11 +351,11 @@ const AdminSettings = () => {
                     <h2 className="text-xl font-semibold text-gray-900 mb-6">Admin Notifications</h2>
                     <div className="space-y-4">
                       {[
-                        { key: 'emailNotifications', label: 'Email Notifications', description: 'Receive general email updates' },
-                        { key: 'systemAlerts', label: 'System Alerts', description: 'Critical system notifications' },
-                        { key: 'userApprovals', label: 'User Approvals', description: 'New user registration alerts' },
-                        { key: 'billingAlerts', label: 'Billing Alerts', description: 'Payment and billing notifications' },
-                        { key: 'securityAlerts', label: 'Security Alerts', description: 'Security-related notifications' }
+                        { key: 'email_notifications', label: 'Email Notifications', description: 'Receive general email updates' },
+                        { key: 'system_alerts', label: 'System Alerts', description: 'Critical system notifications' },
+                        { key: 'user_approvals', label: 'User Approvals', description: 'New user registration alerts' },
+                        { key: 'billing_alerts', label: 'Billing Alerts', description: 'Payment and billing notifications' },
+                        { key: 'security_alerts', label: 'Security Alerts', description: 'Security-related notifications' }
                       ].map(notification => (
                         <div key={notification.key} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                           <div>
@@ -251,8 +365,8 @@ const AdminSettings = () => {
                           <label className="relative inline-flex items-center cursor-pointer">
                             <input
                               type="checkbox"
-                              checked={formData[notification.key]}
-                              onChange={(e) => handleInputChange(notification.key, e.target.checked)}
+                              checked={preferences?.[notification.key] || false}
+                              onChange={(e) => handlePreferenceChange(notification.key, e.target.checked)}
                               className="sr-only peer"
                             />
                             <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
@@ -262,12 +376,16 @@ const AdminSettings = () => {
                     </div>
                     <div className="mt-6">
                       <button
-                        onClick={() => handleSave('Notification preferences')}
-                        disabled={isLoading}
+                        onClick={handleSaveNotifications}
+                        disabled={saving}
                         className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 flex items-center"
                       >
-                        <Save className="h-4 w-4 mr-2" />
-                        {isLoading ? 'Saving...' : 'Save Notifications'}
+                        {saving ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Save className="h-4 w-4 mr-2" />
+                        )}
+                        {saving ? 'Saving...' : 'Save Notifications'}
                       </button>
                     </div>
                   </div>
@@ -286,10 +404,7 @@ const AdminSettings = () => {
                 {activeTab === 'security' && (
                   <div>
                     <h2 className="text-xl font-semibold text-gray-900 mb-6">Security Settings</h2>
-                    <div className="text-center py-8">
-                      <Shield className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                      <p className="text-gray-600">Security configuration coming soon</p>
-                    </div>
+                    <TwoFactorSettings />
                   </div>
                 )}
 
@@ -301,38 +416,49 @@ const AdminSettings = () => {
                         <label className="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
                         <input
                           type="password"
-                          value={formData.currentPassword}
-                          onChange={(e) => handleInputChange('currentPassword', e.target.value)}
+                          value={localFormData.currentPassword}
+                          onChange={(e) => handleLocalChange('currentPassword', e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                          placeholder="Enter current password"
                         />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">New Password</label>
                         <input
                           type="password"
-                          value={formData.newPassword}
-                          onChange={(e) => handleInputChange('newPassword', e.target.value)}
+                          value={localFormData.newPassword}
+                          onChange={(e) => handleLocalChange('newPassword', e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                          placeholder="Enter new password"
                         />
+                        <p className="text-xs text-gray-500 mt-1">Must be at least 6 characters</p>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">Confirm New Password</label>
                         <input
                           type="password"
-                          value={formData.confirmPassword}
-                          onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
+                          value={localFormData.confirmPassword}
+                          onChange={(e) => handleLocalChange('confirmPassword', e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                          placeholder="Confirm new password"
                         />
                       </div>
+                      {localFormData.newPassword && localFormData.confirmPassword && localFormData.newPassword !== localFormData.confirmPassword && (
+                        <p className="text-sm text-red-600">Passwords do not match</p>
+                      )}
                     </div>
                     <div className="mt-6">
                       <button
-                        onClick={() => handleSave('Password')}
-                        disabled={isLoading}
+                        onClick={handleChangePassword}
+                        disabled={saving || !localFormData.newPassword || !localFormData.confirmPassword || localFormData.newPassword !== localFormData.confirmPassword}
                         className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 flex items-center"
                       >
-                        <Save className="h-4 w-4 mr-2" />
-                        {isLoading ? 'Saving...' : 'Update Password'}
+                        {saving ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Save className="h-4 w-4 mr-2" />
+                        )}
+                        {saving ? 'Updating...' : 'Update Password'}
                       </button>
                     </div>
                   </div>

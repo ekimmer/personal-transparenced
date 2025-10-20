@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useUser } from '../../contexts/UserContext';
 import { User, Bell, Shield, Settings, Save, CheckCircle, AlertCircle } from 'lucide-react';
+import TwoFactorSettings from '../../components/TwoFactorSettings';
 
 const TutorSettings = () => {
   const { user } = useUser();
@@ -273,11 +274,8 @@ const TutorSettings = () => {
 
                 {activeTab === 'privacy' && (
                   <div>
-                    <h2 className="text-xl font-semibold text-gray-900 mb-6">Privacy & Visibility</h2>
-                    <div className="text-center py-8">
-                      <Shield className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                      <p className="text-gray-600">Privacy settings coming soon</p>
-                    </div>
+                    <h2 className="text-xl font-semibold text-gray-900 mb-6">Privacy & Security</h2>
+                    <TwoFactorSettings />
                   </div>
                 )}
               </div>
