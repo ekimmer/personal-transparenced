@@ -155,11 +155,15 @@ export default function ConfirmEmail() {
             </p>
           </div>
           
-          <div className="rounded-xl p-6" style={{ backgroundColor: 'var(--theme-section-background)', border: '1px solid var(--theme-border)' }}>
+          <div className="rounded-xl p-6 mb-6" style={{ backgroundColor: 'var(--theme-section-background)', border: '1px solid var(--theme-border)' }}>
             <h3 className="text-xl font-semibold mb-3" style={{ color: 'var(--theme-primary)' }}>
               What's Next?
             </h3>
             <ul className="text-left space-y-2" style={{ color: 'var(--theme-text-dark)' }}>
+              <li className="flex items-center">
+                <span className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: 'var(--theme-primary)' }}></span>
+                Set up two-factor authentication for security
+              </li>
               <li className="flex items-center">
                 <span className="w-2 h-2 rounded-full mr-3" style={{ backgroundColor: 'var(--theme-primary)' }}></span>
                 Wait for administrator approval
@@ -173,6 +177,19 @@ export default function ConfirmEmail() {
                 Start using TransparencEd features
               </li>
             </ul>
+          </div>
+
+          <div className="text-center">
+            <a
+              href="/setup-2fa"
+              className="inline-flex items-center px-8 py-4 text-lg font-semibold rounded-lg transition hover:opacity-90"
+              style={{ backgroundColor: 'var(--theme-primary)', color: 'white' }}
+            >
+              Set Up 2FA Security
+              <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </a>
           </div>
           </div>
         </div>

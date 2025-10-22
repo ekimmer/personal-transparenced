@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../../../contexts/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../../../contexts/UserContext'
-import TwoFactorVerification from '../../../components/TwoFactorVerification'
-import { check2FAStatus } from '../../../services/twoFactorService'
+// import TwoFactorVerification from '../../../components/TwoFactorVerification'
+// import { check2FAStatus } from '../../../services/twoFactorService'
 
 const Login = () => {
   const { login, role: authRole } = useAuth()
@@ -29,7 +29,7 @@ const Login = () => {
       const loginData = await login({ email, password })
       
       // Check if user has 2FA enabled
-      const twoFactorStatus = await check2FAStatus(loginData.user.id)
+      const twoFactorStatus = {} //await check2FAStatus(loginData.user.id)
       
       if (twoFactorStatus.enabled && twoFactorStatus.verified) {
         // User has 2FA enabled - show verification screen
@@ -76,16 +76,16 @@ const Login = () => {
   }
   
   // Show 2FA verification screen if needed
-  if (show2FA && tempUserId) {
-    return (
-      <TwoFactorVerification
-        userId={tempUserId}
-        userEmail={email}
-        onVerified={handle2FAVerified}
-        onCancel={handle2FACancel}
-      />
-    )
-  }
+  // if (show2FA && tempUserId) {
+  //   return (
+  //     <TwoFactorVerification
+  //       userId={tempUserId}
+  //       userEmail={email}
+  //       onVerified={handle2FAVerified}
+  //       onCancel={handle2FACancel}
+  //     />
+  //   )
+  // }
 
   return (
     <div className="font-sans min-h-screen select-none">

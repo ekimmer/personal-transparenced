@@ -1,129 +1,144 @@
 import { createClient } from '@supabase/supabase-js'
 
-// Detect environment based on domain
-const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-const isDevelopment = window.location.hostname === 'transparenced.com'
+/**
+ * Supabase Client Configuration
+ * Automatically detects and connects to:
+ * 1. Local Docker (http://localhost:54321) - for development
+ * 2. Production Supabase - for deployed environments
+ */
 
-// Set configuration based on environment
+// Check if running locally
+const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+
+// Local Docker Supabase defaults (from `npx supabase start`)
+const LOCAL_SUPABASE_URL = 'http://localhost:54321'
+const LOCAL_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0'
+
+// Determine Supabase URL and Key
 let supabaseUrl, supabaseAnonKey
 
 if (isLocalhost) {
-  // Local development - prefer PROD if VITE_SUPABASE_URL is not set
-  supabaseUrl = import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_PROD_SUPABASE_URL
-  supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_PROD_SUPABASE_ANON_KEY
-  console.log('🔧 Using Supabase configuration for localhost')
-  console.log('📍 URL:', supabaseUrl)
-  console.log('🔑 Key starts with:', supabaseAnonKey?.substring(0, 20) + '...')
-} else if (isDevelopment) {
-  // Production development domain
-  supabaseUrl = import.meta.env.VITE_PROD_SUPABASE_URL
-  supabaseAnonKey = import.meta.env.VITE_PROD_SUPABASE_ANON_KEY
-  console.log('🚀 Using DEVELOPMENT Supabase configuration (transparenced.com)')
+  // Try to use local Docker Supabase first, fallback to production
+  supabaseUrl = import.meta.env.VITE_SUPABASE_URL || LOCAL_SUPABASE_URL
+  supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || LOCAL_SUPABASE_ANON_KEY
+  
+  console.log('🔧 Local development mode')
+  console.log('📍 Supabase URL:', supabaseUrl)
+  
+  if (supabaseUrl === LOCAL_SUPABASE_URL) {
+    console.log('🐳 Using local Docker Supabase')
+    console.log('💡 Make sure Docker is running: npx supabase start')
+  } else {
+    console.log('☁️  Using production Supabase (set VITE_SUPABASE_URL for local Docker)')
+  }
 } else {
-  // Production (any other domain)
+  // Production environment
   supabaseUrl = import.meta.env.VITE_PROD_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL
   supabaseAnonKey = import.meta.env.VITE_PROD_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY
-  console.log('🚀 Using PRODUCTION Supabase configuration')
+  console.log('🚀 Production mode')
 }
 
 // Validate configuration
-if (!supabaseUrl) {
-  console.error('❌ Supabase URL is missing! Check your environment configuration.')
-  throw new Error('Supabase URL is required')
+if (!supabaseUrl || !supabaseAnonKey) {
+  console.error('❌ Supabase configuration missing!')
+  console.error('URL:', supabaseUrl)
+  console.error('Key:', supabaseAnonKey ? 'Present' : 'Missing')
+  throw new Error('Supabase URL and Key are required')
 }
 
-if (!supabaseAnonKey) {
-  console.error('❌ Supabase Anon Key is missing! Check your environment configuration.')
-  throw new Error('Supabase Anon Key is required')
-}
-
-// Create Supabase client with enhanced configuration
+// Create Supabase client with clean configuration
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    // Auto refresh tokens
     autoRefreshToken: true,
-    // Persist session in localStorage
     persistSession: true,
-    // Detect session in URL
     detectSessionInUrl: true,
-    // Flow type for auth
-    flowType: 'pkce'
+    storage: window.localStorage,
   },
-  // Global configuration
   global: {
     headers: {
-      'X-Client-Info': 'tutor-insight-engine'
+      'X-Client-Info': 'tutor-insight-engine',
     }
+  },
+  db: {
+    schema: 'public'
   }
 })
 
-// Simple connection test function
+/**
+ * Test Supabase connection
+ * @returns {Promise<{connected: boolean, error: string|null}>}
+ */
 export const checkSupabaseConnection = async () => {
   try {
-    // Simple test: try to get the current session
-    const { data, error } = await supabase.auth.getSession()
+    const { error } = await supabase.auth.getSession()
     
     if (error) {
       console.warn('⚠️ Supabase connection issue:', error.message)
       return { connected: false, error: error.message }
     }
     
-    // Connection is healthy whether user is signed in or not
-    // data.session will be null if not signed in, which is perfectly fine
+    console.log('✅ Supabase connected')
     return { connected: true, error: null }
   } catch (error) {
-    console.warn('⚠️ Supabase connection failed:', error.message)
+    console.error('❌ Supabase connection failed:', error.message)
+    
+    if (supabaseUrl === LOCAL_SUPABASE_URL) {
+      console.error('💡 Start local Supabase: npx supabase start')
+    }
+    
     return { connected: false, error: error.message }
   }
 }
 
-// Enhanced error handler for Supabase operations
+/**
+ * Enhanced error handler for Supabase operations
+ */
 export const handleSupabaseError = (error, operation = 'operation') => {
   console.error(`❌ Supabase ${operation} failed:`, error)
   
-  // Common error patterns and user-friendly messages
+  // Connection errors
   if (error.message?.includes('connection refused') || error.message?.includes('ERR_CONNECTION_REFUSED')) {
-    console.error('🚨 Supabase server is not running! Please start your local Supabase instance with: npx supabase start')
+    if (supabaseUrl === LOCAL_SUPABASE_URL) {
+      return {
+        userMessage: 'Local database not running. Start it with: npx supabase start',
+        technicalMessage: 'Connection refused - Local Supabase not running',
+        shouldRetry: true
+      }
+    }
     return {
-      userMessage: 'Database connection failed. Please ensure the database server is running.',
-      technicalMessage: 'Connection refused - Supabase server not running',
+      userMessage: 'Database connection failed. Please check your internet connection.',
+      technicalMessage: 'Connection refused',
       shouldRetry: true
     }
   }
   
-  if (error.message?.includes('Failed to fetch')) {
-    console.error('🚨 Network error - check your internet connection and Supabase server status')
+  // Network errors
+  if (error.message?.includes('Failed to fetch') || error.message?.includes('fetch')) {
     return {
-      userMessage: 'Network connection failed. Please check your internet connection.',
-      technicalMessage: 'Network fetch failed',
+      userMessage: 'Network error. Please check your connection.',
+      technicalMessage: 'Fetch failed',
       shouldRetry: true
     }
   }
   
-  if (error.message?.includes('JWT')) {
-    console.error('🚨 Authentication token issue')
+  // Auth errors
+  if (error.message?.includes('JWT') || error.message?.includes('token')) {
     return {
-      userMessage: 'Authentication failed. Please try logging in again.',
-      technicalMessage: 'JWT token error',
+      userMessage: 'Session expired. Please log in again.',
+      technicalMessage: 'JWT/Token error',
       shouldRetry: false
     }
   }
   
-  // Default error handling
+  // Default error
   return {
-    userMessage: 'An unexpected error occurred. Please try again.',
+    userMessage: error.message || 'An unexpected error occurred',
     technicalMessage: error.message || 'Unknown error',
     shouldRetry: false
   }
 }
 
-// Optional: Initialize connection check on module load (only in development)
-if (isLocalhost && import.meta.env.VITE_ENABLE_CONNECTION_CHECK === 'true') {
-  // Only run health check if explicitly enabled
-  checkSupabaseConnection().then(result => {
-    if (!result.connected) {
-      console.warn('⚠️ Supabase connection issues detected. Some features may not work properly.')
-      console.warn('💡 To fix: Run "npx supabase start" in your terminal')
-    }
-  })
+// Log connection status on load (development only)
+if (isLocalhost) {
+  checkSupabaseConnection()
 }

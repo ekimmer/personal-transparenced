@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useUser } from '../../contexts/UserContext';
+import { useAuth } from '../../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import { 
   User, 
   Bell, 
@@ -19,12 +21,15 @@ import {
   Eye,
   EyeOff,
   CheckCircle,
-  AlertCircle
+  AlertCircle,
+  LogOut
 } from 'lucide-react';
 import TwoFactorSettings from '../../components/TwoFactorSettings';
 
 const StudentSettings = () => {
   const { user, role } = useUser();
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('profile');
   const [formData, setFormData] = useState({
     // Profile
@@ -523,6 +528,34 @@ const StudentSettings = () => {
                       >
                         <Save className="h-4 w-4 mr-2" />
                         {isLoading ? 'Saving...' : 'Update Password'}
+                      </button>
+                    </div>
+
+                    {/* Sign Out Section */}
+                    <div className="mt-8 pt-8 border-t border-gray-200">
+                      <h3 className="text-lg font-semibold text-gray-900 mb-4">Sign Out</h3>
+                      <p className="text-sm text-gray-600 mb-4">
+                        Sign out of your account on this device.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={async (e) => {
+                          e.preventDefault();
+                          console.log('Sign out button clicked');
+                          try {
+                            console.log('Calling logout...');
+                            await logout();
+                            console.log('Logout successful, navigating to login...');
+                            navigate('/login');
+                          } catch (error) {
+                            console.error('Logout error:', error);
+                            alert('Failed to sign out. Please try again.');
+                          }
+                        }}
+                        className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 flex items-center cursor-pointer"
+                      >
+                        <LogOut className="h-4 w-4 mr-2" />
+                        Sign Out
                       </button>
                     </div>
                   </div>

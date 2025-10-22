@@ -173,11 +173,18 @@ export const AuthProvider = ({ children }) => {
       const { error } = await supabase.auth.signOut()
       if (error) {
         const errorInfo = handleSupabaseError(error, 'logout')
-        throw new Error(errorInfo.userMessage)
+        console.error('Logout error:', errorInfo.technicalMessage)
       }
+      
+      // Clear local state
+      setUser(null)
+      setRole('unsigned')
     } catch (err) {
-      const errorInfo = handleSupabaseError(err, 'logout')
-      throw new Error(errorInfo.userMessage)
+      console.error('Logout error:', err)
+      // Even if there's an error, clear local state
+      setUser(null)
+      setRole('unsigned')
+      throw err
     }
   }
 
