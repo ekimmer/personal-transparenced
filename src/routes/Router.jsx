@@ -188,7 +188,8 @@ const InnerRouter = () => {
       <Routes>
         {buildRoutes()}
       </Routes>
-      {isDevops && <RoleSwitcher />}
+      {/* {isDevops && <RoleSwitcher />} */}
+      <RoleSwitcher />
     </>
   );
 };
