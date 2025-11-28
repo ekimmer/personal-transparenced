@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { supabase } from '../supabase/client'
+import apiClient from '../services/apiClient'
 
 const AuthContext = createContext()
 
@@ -13,266 +13,144 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const getSession = async () => {
       try {
-        const { data, error } = await supabase.auth.getSession()
+        const { session, user: sessionUser, error } = await apiClient.auth.getSession()
+        // Handle connection errors gracefully
+        if (error?.connectionError) {
+          console.warn('API server not running:', error.message)
+          setConnectionError('API server is not running. Please start it with: cd api && npm start')
+          setUser(null)
+          setRole('unsigned')
+          setLoading(false)
+          return
+        }
         
         if (error) {
-          console.error('Session error:', error.message)
-          setConnectionError(error.message)
-        }
-
-        const sessionUser = data?.session?.user ?? null
-        setUser(sessionUser)
-        setLoading(false)
-
-        if (sessionUser) {
-          try {
-            const { data: profile, error: profileError } = await supabase
-              .from('profiles')
-              .select('role')
-              .eq("id", sessionUser.id)
-              .single();
-
-            if (profileError) {
-              console.error("Error fetching profile:", profileError.message);
-              // If profile doesn't exist yet (user hasn't confirmed email), set role to pending
-              if (profileError.code === 'PGRST116') {
-                setRole('pending');
-              }
-            } else {
-              setRole(profile.role)
-            }
-          } catch (profileErr) {
-            console.error("Profile fetch failed:", profileErr.message)
+          // For auth errors (401), user is just not logged in - this is normal
+          if (error.status === 401) {
+            setUser(null)
             setRole('unsigned')
+            setLoading(false)
+            setConnectionError(null) // Clear any connection errors
+            return
           }
+          // For other errors, log but don't crash
+          console.warn('Session fetch error:', error.message)
+          setConnectionError(error.message)
+          setUser(null)
+          setRole('unsigned')
+          setLoading(false)
+          return
         }
+        
+        if (!sessionUser) {
+          setUser(null)
+          setRole('unsigned')
+          setLoading(false)
+          return
+        }
+
+        setUser(sessionUser)
+        
+        // Extract role from user object (API returns role in user object)
+        // Check if email is verified - if not, user is pending
+        const userRole = sessionUser.role || (!sessionUser.isEmailVerified ? 'pending' : 'unsigned')
+        setRole(userRole || 'unsigned')
+        setLoading(false)
+        setConnectionError(null) // Clear any previous connection errors
       } catch (err) {
         console.error('Session initialization failed:', err.message)
         setConnectionError(err.message)
+        setUser(null)
+        setRole('unsigned')
         setLoading(false)
       }
     }
 
     getSession()
 
-    // Listen for auth state changes (login, logout, etc)
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        try {
-          const sessionUser = session?.user ?? null
-          setUser(sessionUser)
+    // Poll for session changes periodically (since we don't have real-time subscriptions)
+    const pollInterval = setInterval(() => {
+      getSession()
+    }, 60000) // Check every minute
 
-          // If user logs in, fetch their profile
-          if (sessionUser && event === 'SIGNED_IN') {
-            try {
-              // Add a small delay to ensure the profile is created after email confirmation
-              await new Promise(resolve => setTimeout(resolve, 1000));
-              
-              const { data: profile, error: profileError } = await supabase
-                .from('profiles')
-                .select('role')
-                .eq("id", sessionUser.id)
-                .single();
-
-              if (profileError) {
-                console.error("Error fetching profile:", profileError.message);
-                // If profile doesn't exist yet (user hasn't confirmed email), set role to pending
-                if (profileError.code === 'PGRST116') {
-                  setRole('pending');
-                }
-              } else {
-                setRole(profile.role)
-              }
-            } catch (profileErr) {
-              console.error("Profile fetch failed:", profileErr.message)
-              setRole('unsigned')
-            }
-          } else if (!sessionUser) {
-            // User logged out, reset role
-            setRole('unsigned');
-          }
-        } catch (err) {
-          console.error('Auth state change error:', err.message)
-        }
-      }
-    )
-    // manualLogout()
     return () => {
-      listener.subscription.unsubscribe()
+      clearInterval(pollInterval)
     }
   }, [])
 
   const login = async ({ email, password }) => {
     try {
-      // Use Supabase client for authentication
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+      // Use API client for authentication
+      const { user: loggedInUser, session } = await apiClient.auth.signInWithPassword({ 
+        email, 
+        password 
+      })
       
-      if (error) {
-        throw new Error(error.message)
+      if (!loggedInUser) {
+        throw new Error('Login failed')
       }
 
-      // Check user's role in the profiles table
-      if (data.user && data.user.id) {
-        try {
-          const { data: profileData, error: profileError } = await supabase
-            .from('profiles')
-            .select('role, status')
-            .eq('id', data.user.id)
-            .single()
-
-          if (profileError) {
-            console.error('Error fetching profile:', profileError.message)
-            // If profile doesn't exist, allow login (user might be new)
-            return data
-          }
-
-          console.log("profileData", profileData)
-          
-          if (profileData) {
-            // Check if user is pending approval
-            if (profileData.role === 'pending' || profileData.status === 'pending') {
-              // Log out the user immediately since they shouldn't be logged in
-              await supabase.auth.signOut()
-              throw new Error('Your account is pending approval. Please wait for an administrator to approve your account before logging in.')
-            }
-          }
-        } catch (profileErr) {
-          console.error('Profile fetch failed during login:', profileErr.message)
-          // Allow login to continue even if profile fetch fails
-        }
+      // Check user's role/status
+      const userRole = loggedInUser.role || 'unsigned'
+      const isEmailVerified = loggedInUser.isEmailVerified || false
+      
+      // Check if user is pending (not verified)
+      if (!isEmailVerified || userRole === 'pending') {
+        // Log out the user immediately since they shouldn't be logged in
+        await apiClient.auth.signOut()
+        throw new Error('Your account is pending approval. Please wait for an administrator to approve your account before logging in.')
       }
 
-      return data
+      // Update local state
+      setUser(loggedInUser)
+      setRole(userRole)
+
+      return { user: loggedInUser, session }
     } catch (err) {
       throw new Error(err.message)
     }
   }
 
-  // Manual logout that bypasses Supabase client
-  const manualLogout = () => {
-    console.log("🔄 Performing manual logout...")
-    try {
-      // Clear all Supabase-related localStorage
-      const keysToRemove = Object.keys(localStorage).filter(key => 
-        key.includes('supabase') || key.includes('auth') || key.includes('sb-')
-      )
-      
-      console.log("Clearing localStorage keys:", keysToRemove)
-      keysToRemove.forEach(key => {
-        localStorage.removeItem(key)
-        console.log(`Removed: ${key}`)
-      })
-      
-      // Clear local state
-      setUser(null)
-      setRole('unsigned')
-      
-      console.log("✅ Manual logout completed")
-      return true
-    } catch (err) {
-      console.error("Manual logout failed:", err)
-      return false
-    }
-  }
-
   const logout = async () => {
-    console.log("logout")
     try {
-      console.log(1)
-      
-      // Check current session first
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
-      console.log("Current session:", sessionData)
-      console.log("Session error:", sessionError)
-      
-      // If no session, just clear local state
-      if (!sessionData?.session) {
-        console.log("No active session found, clearing local state only")
-        setUser(null)
-        setRole('unsigned')
-        return
-      }
-      
-      // Try Supabase logout with timeout
-      console.log("Attempting Supabase logout...")
-      const signOutPromise = supabase.auth.signOut()
-      const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Logout timeout after 3 seconds')), 3000)
-      )
-      
+      // Try API logout
       try {
-        const { error } = await Promise.race([signOutPromise, timeoutPromise])
-        console.log(2)
-        
-        if (error) {
-          console.error('Supabase logout error:', error.message)
-        } else {
-          console.log('Supabase logout successful')
-        }
-      } catch (timeoutErr) {
-        console.log('Supabase logout timed out, using manual logout')
-        manualLogout()
-        return // Don't throw error if manual logout worked
+        await apiClient.auth.signOut()
+      } catch (err) {
+        console.error('API logout error:', err.message)
+        // Continue to clear local state even if API call fails
       }
       
-      // Clear local state
+      // Always clear local state
       setUser(null)
       setRole('unsigned')
     } catch (err) {
       console.error('Logout error:', err)
-      
       // Always clear local state, even on error
       setUser(null)
       setRole('unsigned')
-      
-      // Try manual logout as fallback
-      console.log('Attempting manual logout as fallback...')
-      manualLogout()
     }
   }
 
   const signup = async ({ fullName, email, password }) => {
     try {
-      // Use Supabase client for signup
-      const redirectUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://localhost:5173/confirm-email'
-        : `${import.meta.env.VITE_APP_URL || 'http://localhost:5173'}/confirm-email`
-
-      const { data: signupData, error: signupError } = await supabase.auth.signUp(
-        {
-          email,
-          password,
-          options: {
-            data: { display_name: fullName },
-            emailRedirectTo: redirectUrl
-          }
-        }
-      )
+      // Use API client for signup
+      const { user: newUser, session } = await apiClient.auth.signUp({
+        email,
+        password,
+        fullName
+      })
       
-      if (signupError) {
-        throw new Error(signupError.message)
+      if (!newUser) {
+        throw new Error('Signup failed')
       }
 
-      // Insert audit log (non-blocking)
-      if (signupData.user) {
-        try {
-          const { error: auditError } = await supabase.from("audit_logs").insert({
-            user_id: signupData.user.id,
-            action: "USER_SIGNUP",
-            description: `User signed up with email ${email}`
-          })
-          
-          if (auditError) {
-            console.warn('Audit log insertion failed, but continuing with signup:', auditError.message)
-          } else {
-            console.log('Audit log inserted successfully')
-          }
-        } catch (auditErr) {
-          console.warn('Audit log insertion failed, but continuing with signup:', auditErr.message)
-        }
-      }
+      // Update local state
+      setUser(newUser)
+      const userRole = newUser.role || 'pending'
+      setRole(userRole)
 
-      return signupData
+      return { user: newUser, session }
     } catch (err) {
       throw new Error(err.message)
     }
@@ -284,18 +162,16 @@ export const AuthProvider = ({ children }) => {
         ? 'http://localhost:5173/confirm-email'
         : `${import.meta.env.VITE_APP_URL || 'http://localhost:5173'}/confirm-email`
 
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      // This will redirect to the OAuth provider
+      await apiClient.auth.signInWithOAuth({
         provider: 'google',
         options: {
           redirectTo: redirectUrl
         }
       })
 
-      if (error) {
-        throw new Error(error.message)
-      }
-
-      return data
+      // This won't return as it redirects
+      return { data: null, error: null }
     } catch (err) {
       throw new Error(err.message)
     }

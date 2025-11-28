@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { supabase } from '../../supabase/client'
+import apiClient from '../../services/apiClient'
 
 const UserApprovals = () => {
   const [pendingUsers, setPendingUsers] = useState([])
@@ -14,14 +14,31 @@ const UserApprovals = () => {
   const fetchPendingUsers = async () => {
     try {
       setLoading(true)
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('status', 'pending')
-        .order('created_at', { ascending: false })
+      // TODO: Create admin endpoint /api/admin/users/pending
+      // For now, using a placeholder - this endpoint needs to be created in the API
+      const { data, error } = await apiClient.request('/api/admin/users/pending', {
+        method: 'GET',
+      })
 
-      if (error) throw error
-      setPendingUsers(data || [])
+      if (error) {
+        // If endpoint doesn't exist yet, show helpful message
+        if (error.status === 404) {
+          setError('Admin endpoints not yet implemented. Please create /api/admin/users/pending endpoint in the API.')
+        } else {
+          throw new Error(error.message)
+        }
+        return
+      }
+
+      // Map API response to expected format
+      const users = Array.isArray(data) ? data : (data?.users || [])
+      setPendingUsers(users.map(user => ({
+        ...user,
+        id: user._id || user.id,
+        full_name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email,
+        tier: user.role || 'user',
+        created_at: user.createdAt || user.created_at
+      })))
     } catch (err) {
       setError(err.message)
     } finally {
@@ -33,29 +50,23 @@ const UserApprovals = () => {
     try {
       setActionLoading(userId)
       
-      const updates = {
-        status: action === 'approve' ? 'active' : 'rejected',
-        updated_at: new Date().toISOString()
-      }
+      // TODO: Create admin endpoint /api/admin/users/:id/approve or /api/admin/users/:id/reject
+      const endpoint = `/api/admin/users/${userId}/${action === 'approve' ? 'approve' : 'reject'}`
+      const body = action === 'approve' && newRole ? { role: newRole } : {}
 
-      // If approving, set the role
-      if (action === 'approve' && newRole) {
-        updates.role = newRole
-      }
-
-      const { error } = await supabase
-        .from('profiles')
-        .update(updates)
-        .eq('id', userId)
-
-      if (error) throw error
-
-      // Log the action
-      await supabase.from('audit_logs').insert({
-        user_id: userId,
-        action: `USER_${action.toUpperCase()}`,
-        description: `User ${action}d by admin`
+      const { data, error } = await apiClient.request(endpoint, {
+        method: 'POST',
+        body: JSON.stringify(body),
       })
+
+      if (error) {
+        if (error.status === 404) {
+          setError('Admin endpoints not yet implemented. Please create admin user management endpoints in the API.')
+        } else {
+          throw new Error(error.message)
+        }
+        return
+      }
 
       // Refresh the list
       await fetchPendingUsers()
@@ -132,15 +143,15 @@ const UserApprovals = () => {
                       <div className="ml-4">
                         <div className="flex items-center">
                           <h3 className="text-sm font-medium text-gray-900">
-                            {user.full_name || 'No name provided'}
+                            {user.full_name || user.email || 'No name provided'}
                           </h3>
                           <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                            {user.tier}
+                            {user.tier || user.role || 'user'}
                           </span>
                         </div>
                         <p className="text-sm text-gray-500">{user.email}</p>
                         <p className="text-xs text-gray-400">
-                          Signed up: {new Date(user.created_at).toLocaleDateString()}
+                          Signed up: {user.created_at ? new Date(user.created_at).toLocaleDateString() : 'Unknown'}
                         </p>
                       </div>
                     </div>

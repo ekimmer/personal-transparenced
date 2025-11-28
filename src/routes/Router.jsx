@@ -4,7 +4,6 @@ import { useUser } from '../contexts/UserContext.jsx';
 import { ROUTE_CONFIG, getRouteByPath, isRouteAccessible } from './config.jsx';
 import { RouteGuard } from './middleware.jsx';
 import RoleSwitcher from '../components/RoleSwitcher.jsx';
-import TestSwitcher from '../components/TestSwitcher.jsx';
 import PageNotFound from '../pages/templates/PageNotFound.jsx';
 
 // Loading component
@@ -70,56 +69,6 @@ const InnerRouter = () => {
 
     // Always include public routes
     Object.values(ROUTE_CONFIG.public).forEach(route => {
-      // Create the component element with proper wrapping
-      const componentElement = (
-        <ErrorBoundary>
-          <RouteGuard 
-            middleware={route.middleware}
-            user={user}
-            userRole={userRole}
-            location={location}
-            requiresAuth={route.meta?.requiresAuth}
-          >
-            <Suspense fallback={<div>Loading component...</div>}>
-              <route.component />
-            </Suspense>
-          </RouteGuard>
-        </ErrorBoundary>
-      );
-
-      // If route has a layout, create a nested route structure
-      if (route.layout) {
-        routes.push(
-          <Route
-            key={route.path}
-            path={route.path}
-            element={
-              <ErrorBoundary>
-                <Suspense fallback={<div>Loading layout...</div>}>
-                  <route.layout />
-                </Suspense>
-              </ErrorBoundary>
-            }
-          >
-            <Route
-              index
-              element={componentElement}
-            />
-          </Route>
-        );
-      } else {
-        routes.push(
-          <Route
-            key={route.path}
-            path={route.path}
-            element={componentElement}
-          />
-        );
-      }
-    });
-
-    // Always include testing routes
-    Object.values(ROUTE_CONFIG.testing).forEach(route => {
       // Create the component element with proper wrapping
       const componentElement = (
         <ErrorBoundary>
@@ -241,7 +190,6 @@ const InnerRouter = () => {
       </Routes>
       {/* {isDevops && <RoleSwitcher />} */}
       <RoleSwitcher />
-      <TestSwitcher />
     </>
   );
 };

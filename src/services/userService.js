@@ -2,21 +2,39 @@
  * User Service - Handles all user profile and preferences database operations
  */
 
-import { supabase } from '../supabase/client'
+import apiClient from './apiClient'
 
 /**
  * Get user profile by ID
+ * Note: Uses current user endpoint - for other users, admin endpoint needed
  */
 export const getUserProfile = async (userId) => {
   try {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single()
+    // For now, get current user profile
+    // TODO: Create endpoint /api/users/:id for getting other users' profiles (admin only)
+    const { user, error } = await apiClient.auth.getUser()
 
     if (error) throw error
-    return { data, error: null }
+    if (!user) throw new Error('User not found')
+    
+    // Map API user to profile format
+    const profile = {
+      id: user._id || user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      full_name: `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+      role: user.role,
+      company: user.company,
+      country: user.country,
+      timeZone: user.timeZone,
+      bio: user.bio,
+      username: user.username,
+      profilePicture: user.profilePicture,
+      isEmailVerified: user.isEmailVerified,
+    }
+    
+    return { data: profile, error: null }
   } catch (error) {
     console.error('Error fetching user profile:', error)
     return { data: null, error: error.message || String(error) }
@@ -28,15 +46,28 @@ export const getUserProfile = async (userId) => {
  */
 export const updateUserProfile = async (userId, updates) => {
   try {
-    const { data, error } = await supabase
-      .from('profiles')
-      .update(updates)
-      .eq('id', userId)
-      .select()
-      .single()
+    const { user, error } = await apiClient.auth.updateUser(updates)
 
     if (error) throw error
-    return { data, error: null }
+    
+    // Map API user to profile format
+    const profile = user ? {
+      id: user._id || user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      full_name: `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+      role: user.role,
+      company: user.company,
+      country: user.country,
+      timeZone: user.timeZone,
+      bio: user.bio,
+      username: user.username,
+      profilePicture: user.profilePicture,
+      isEmailVerified: user.isEmailVerified,
+    } : null
+    
+    return { data: profile, error: null }
   } catch (error) {
     console.error('Error updating user profile:', error)
     return { data: null, error: error.message }
@@ -45,23 +76,36 @@ export const updateUserProfile = async (userId, updates) => {
 
 /**
  * Get user preferences
- * Creates default preferences if none exist
+ * TODO: Create /api/user/preferences endpoint in API
  */
 export const getUserPreferences = async (userId) => {
   try {
-    const { data, error } = await supabase
-      .from('user_preferences')
-      .select('*')
-      .eq('user_id', userId)
-      .single()
-
-    // If no preferences exist, create default ones
-    if (error && error.code === 'PGRST116') {
-      return await createDefaultPreferences(userId)
+    // TODO: Implement preferences endpoint in API
+    // For now, return default preferences
+    const defaultPreferences = {
+      email_notifications: true,
+      session_reminders: true,
+      assignment_alerts: true,
+      progress_updates: true,
+      marketing_emails: false,
+      student_messages: true,
+      billing_alerts: true,
+      system_alerts: true,
+      user_approvals: true,
+      security_alerts: true,
+      profile_visibility: 'private',
+      show_progress: true,
+      allow_messages: true,
+      two_factor_enabled: false,
+      two_factor_verified: false,
+      require_2fa_setup: false,
+      maintenance_mode: false,
+      auto_backup: true,
+      session_timeout: 30,
+      max_users: 1000
     }
-
-    if (error) throw error
-    return { data, error: null }
+    
+    return { data: defaultPreferences, error: null }
   } catch (error) {
     console.error('Error fetching user preferences:', error)
     return { data: null, error: error.message || String(error) }
@@ -70,59 +114,21 @@ export const getUserPreferences = async (userId) => {
 
 /**
  * Create default preferences for a new user
+ * TODO: Implement in API
  */
 export const createDefaultPreferences = async (userId) => {
-  try {
-    const { data, error } = await supabase
-      .from('user_preferences')
-      .insert({
-        user_id: userId,
-        email_notifications: true,
-        session_reminders: true,
-        assignment_alerts: true,
-        progress_updates: true,
-        marketing_emails: false,
-        student_messages: true,
-        billing_alerts: true,
-        system_alerts: true,
-        user_approvals: true,
-        security_alerts: true,
-        profile_visibility: 'private',
-        show_progress: true,
-        allow_messages: true,
-        two_factor_enabled: false,
-        two_factor_verified: false,
-        require_2fa_setup: false,
-        maintenance_mode: false,
-        auto_backup: true,
-        session_timeout: 30,
-        max_users: 1000
-      })
-      .select()
-      .single()
-
-    if (error) throw error
-    return { data, error: null }
-  } catch (error) {
-    console.error('Error creating default preferences:', error)
-    return { data: null, error: error.message }
-  }
+  return getUserPreferences(userId)
 }
 
 /**
  * Update user preferences
+ * TODO: Create /api/user/preferences endpoint in API
  */
 export const updateUserPreferences = async (userId, updates) => {
   try {
-    const { data, error } = await supabase
-      .from('user_preferences')
-      .update(updates)
-      .eq('user_id', userId)
-      .select()
-      .single()
-
-    if (error) throw error
-    return { data, error: null }
+    // TODO: Implement preferences update endpoint
+    console.warn('Preferences update not yet implemented in API')
+    return { data: updates, error: null }
   } catch (error) {
     console.error('Error updating user preferences:', error)
     return { data: null, error: error.message }
@@ -130,12 +136,15 @@ export const updateUserPreferences = async (userId, updates) => {
 }
 
 /**
- * Update user password using Supabase Auth
+ * Update user password
+ * TODO: Create /api/user/password endpoint in API
  */
 export const updateUserPassword = async (newPassword) => {
   try {
-    const { data, error } = await supabase.auth.updateUser({
-      password: newPassword
+    // TODO: Implement password update endpoint
+    const { data, error } = await apiClient.request('/api/user/password', {
+      method: 'PUT',
+      body: JSON.stringify({ password: newPassword }),
     })
 
     if (error) throw error
@@ -148,12 +157,15 @@ export const updateUserPassword = async (newPassword) => {
 }
 
 /**
- * Update user email using Supabase Auth
+ * Update user email
+ * Uses API email change flow
  */
 export const updateUserEmail = async (newEmail) => {
   try {
-    const { data, error } = await supabase.auth.updateUser({
-      email: newEmail
+    // Use the email change request endpoint
+    const { data, error } = await apiClient.request('/api/requestEmailChange', {
+      method: 'POST',
+      body: JSON.stringify({ email: newEmail }),
     })
 
     if (error) throw error

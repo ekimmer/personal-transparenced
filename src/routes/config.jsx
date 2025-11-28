@@ -3,15 +3,6 @@ import { createRoleChain, createPermissionChain } from './middleware.jsx';
 
 // Route metadata and configuration
 export const ROUTE_CONFIG = {
-  // Public routes (no authentication required)
-  testing: {
-    utilityFunctions: {
-      path: '/testing/utility-functions',
-      name: 'Utility Functions',
-      component: lazy(() => import('../pages/testing/UtilityFunctions.jsx')),
-      // layout: lazy(() => import('../layouts/PublicLayout.jsx')),
-    }
-  },
   public: {
     landing: {
       path: '/',

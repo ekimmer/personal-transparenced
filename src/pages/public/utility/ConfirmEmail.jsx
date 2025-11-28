@@ -1,6 +1,6 @@
 // ConfirmEmail.jsx
 import { useState, useEffect } from "react";
-import { supabase } from '../../../supabase/client'
+import apiClient from '../../../services/apiClient'
 
 export default function ConfirmEmail() {
   const [confirmed, setConfirmed] = useState(null);
@@ -10,21 +10,18 @@ export default function ConfirmEmail() {
 
   useEffect(() => {
     const confirmUser = async () => {
-      const hashParams = new URLSearchParams(window.location.hash.substring(1))
-      const accessToken = hashParams.get("access_token");
-      const refreshToken = hashParams.get("refresh_token");
+      // Check for token in URL query params (API uses query params, not hash)
+      const urlParams = new URLSearchParams(window.location.search);
+      const token = urlParams.get("token");
+      const error = urlParams.get("error");
 
-      const paramerror = hashParams.get("error");
-      const paramerrorCode = hashParams.get("error_code");
-      const paramerrorDescription = hashParams.get("error_description");
-
-      if (paramerror || paramerrorCode || paramerrorDescription) {
-        setUsed(true)
+      if (error) {
+        setUsed(true);
         setLoading(false);
         return;
       }
 
-      if (!accessToken) {
+      if (!token) {
         setLoading(false);
         return;
       }
@@ -32,55 +29,32 @@ export default function ConfirmEmail() {
       // Add a small delay to ensure the page is fully loaded
       await new Promise(resolve => setTimeout(resolve, 500));
 
-      // Retry logic for session establishment
+      // Retry logic for email verification
       let retryCount = 0;
       const maxRetries = 3;
-      let sessionEstablished = false;
+      let verificationSuccessful = false;
 
-      while (retryCount < maxRetries && !sessionEstablished) {
+      while (retryCount < maxRetries && !verificationSuccessful) {
         try {
-          const { data, error } = await supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken
-          });
+          // Verify email with token
+          const result = await apiClient.auth.verifyEmail({ token });
           
-          if (error) {
-            console.error(`Error setting session (attempt ${retryCount + 1}):`, error);
-            retryCount++;
-            if (retryCount < maxRetries) {
-              await new Promise(resolve => setTimeout(resolve, 1000));
-              continue;
-            } else {
-              setUsed(true);
+          if (result) {
+            // Get the user session after verification
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            const { user } = await apiClient.auth.getSession();
+            
+            if (user) {
+              console.log("User confirmed:", user);
+              setEmail(user.email);
+              setConfirmed(true);
               setLoading(false);
-              return;
+              verificationSuccessful = true;
+            } else {
+              throw new Error("Failed to get user session after verification");
             }
           }
-
-          // Now the user is logged in
-          const user = data.user;
-          console.log("User confirmed:", user);
-
-          // Wait a bit more to ensure the session is fully established
-          await new Promise(resolve => setTimeout(resolve, 1000));
-
-          // Profile should already exist from database trigger, no need to upsert
-          // Notify CEO about new user signup
-          try {
-            await fetch("/functions/v1/notify-ceo", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ user_id: user.id })
-            });
-          } catch (error) {
-            console.error("Failed to notify CEO:", error);
-            // Don't fail the email confirmation if CEO notification fails
-          }
-
-          setEmail(user.email)
-          setConfirmed(true);
-          setLoading(false);
-          sessionEstablished = true;
         } catch (err) {
           console.error(`Confirmation error (attempt ${retryCount + 1}):`, err);
           retryCount++;
