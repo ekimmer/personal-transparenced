@@ -10,8 +10,9 @@ enable_signup = true
 
 # Email configuration for local development
 [auth.email]
-# Enable email confirmation
+# Enable signup but disable email confirmation for local development
 enable_signup = true
+enable_confirmations = false
 
 # Email templates
 [auth.email.template.invite]
@@ -46,3 +47,11 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/send-email/deno.json"
 entrypoint = "./functions/send-email/index.ts"
+
+[auth.email.smtp]
+host = "mailpit"
+port = 1025
+user = "test@example.com"
+pass = "dummy"
+admin_email = "admin@example.com"
+sender_name = "Tutor Insight Engine"

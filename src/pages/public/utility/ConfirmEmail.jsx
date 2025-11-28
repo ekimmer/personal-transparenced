@@ -20,6 +20,8 @@ export default function ConfirmEmail() {
 
       if (paramerror || paramerrorCode || paramerrorDescription) {
         setUsed(true)
+        setLoading(false);
+        return;
       }
 
       if (!accessToken) {
@@ -27,35 +29,69 @@ export default function ConfirmEmail() {
         return;
       }
 
-      const { data, error } = await supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken
-      });
-      if (error) {
-        console.error("Error setting session:", error);
-        return;
+      // Add a small delay to ensure the page is fully loaded
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      // Retry logic for session establishment
+      let retryCount = 0;
+      const maxRetries = 3;
+      let sessionEstablished = false;
+
+      while (retryCount < maxRetries && !sessionEstablished) {
+        try {
+          const { data, error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
+          
+          if (error) {
+            console.error(`Error setting session (attempt ${retryCount + 1}):`, error);
+            retryCount++;
+            if (retryCount < maxRetries) {
+              await new Promise(resolve => setTimeout(resolve, 1000));
+              continue;
+            } else {
+              setUsed(true);
+              setLoading(false);
+              return;
+            }
+          }
+
+          // Now the user is logged in
+          const user = data.user;
+          console.log("User confirmed:", user);
+
+          // Wait a bit more to ensure the session is fully established
+          await new Promise(resolve => setTimeout(resolve, 1000));
+
+          // Profile should already exist from database trigger, no need to upsert
+          // Notify CEO about new user signup
+          try {
+            await fetch("/functions/v1/notify-ceo", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ user_id: user.id })
+            });
+          } catch (error) {
+            console.error("Failed to notify CEO:", error);
+            // Don't fail the email confirmation if CEO notification fails
+          }
+
+          setEmail(user.email)
+          setConfirmed(true);
+          setLoading(false);
+          sessionEstablished = true;
+        } catch (err) {
+          console.error(`Confirmation error (attempt ${retryCount + 1}):`, err);
+          retryCount++;
+          if (retryCount < maxRetries) {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          } else {
+            setUsed(true);
+            setLoading(false);
+          }
+        }
       }
-
-      // Now the user is logged in
-      const user = data.user;
-      console.log("User confirmed:", user);
-
-      // Profile should already exist from database trigger, no need to upsert
-      // Notify CEO about new user signup
-      try {
-        await fetch("/functions/v1/notify-ceo", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user_id: user.id })
-        });
-      } catch (error) {
-        console.error("Failed to notify CEO:", error);
-        // Don't fail the email confirmation if CEO notification fails
-      }
-
-      setEmail(user.email)
-      setConfirmed(true);
-      setLoading(false);
     };
 
     confirmUser();

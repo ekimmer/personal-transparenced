@@ -88,7 +88,7 @@ export default function SignUpForm() {
 
     // For testing - simulate success
     try {
-      // await signup({ fullName, email, password }) // Commented out for testing
+      await signup({ fullName, email, password }) // Commented out for testing
       setNotificationType('success')
       setNotificationTitle('Account Created!')
       setNotificationMessage('Your account has been created successfully.')
