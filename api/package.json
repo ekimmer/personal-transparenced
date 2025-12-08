@@ -8,7 +8,7 @@
     "test": "cypress run",
     "start": "npx nodemon src/server.js --exec babel-node",
     "babel-start": "babel-node src/server.js",
-    "build": "node ./node_modules/@babel/cli/bin/babel.js src --out-dir dist",
+    "build": "node ./node_modules/@babel/cli/bin/babel.js src --out-dir dist --config-file ./babel.config.js",
     "build:dev": "npm ci --include=dev && npm run build",
     "prod": "node dist/server.js"
   },
