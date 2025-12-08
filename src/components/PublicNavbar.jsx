@@ -58,7 +58,7 @@ const PublicNavbar = () => {
 
   return (
     <nav 
-      className="bg-white border-b-2 border-gray-100 px-6 select-none"
+      className="bg-white border-b-2 border-gray-100 px-6 select-none relative z-50"
       style={{ height: '80px', minHeight: '80px', maxHeight: '80px' }}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between h-full">
@@ -107,7 +107,7 @@ const PublicNavbar = () => {
                   
                   {/* Dropdown Menu */}
                   <div 
-                    className={`absolute left-0 mt-2 w-64 rounded-lg shadow-xl overflow-hidden transition-all duration-200 ${
+                    className={`absolute left-0 mt-2 w-64 rounded-lg shadow-xl overflow-hidden transition-all duration-200 z-50 ${
                       openDropdown === key 
                         ? 'opacity-100 visible translate-y-0' 
                         : 'opacity-0 invisible -translate-y-2'

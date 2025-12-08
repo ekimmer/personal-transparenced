@@ -14,7 +14,7 @@
   },
   "license": "MIT",
   "engines": {
-    "node": "20.x"
+    "node": "22.x"
   },
   "nodemonConfig": {
     "signal": "SIGHUP",
@@ -47,6 +47,7 @@
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.24.1",
+    "@babel/plugin-transform-export-namespace-from": "^7.24.1",
     "cypress": "^13.9.0",
     "eslint": "^8.57.0",
     "eslint-config-airbnb": "^19.0.4",
