@@ -9,7 +9,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   optimizeDeps: {
-    include: ['@supabase/supabase-js', 'react-router-dom', 'lucide-react', 'react-big-calendar'],
+    include: ['react-router-dom', 'lucide-react', 'react-big-calendar'],
   },
   build: {
     outDir: 'dist',
