@@ -12,7 +12,9 @@ import {
   validateConfig,
   auth,
   users,
+  payments,
 } from './index.js';
+import express from 'express';
 
 /**
  * Main server initialization
@@ -56,6 +58,22 @@ async function main() {
     // Create and mount user routes
     const userRouter = users.createRoutes({ UserModel: users.UserModel });
     app.use('/api', userRouter);
+
+    // Stripe webhook needs raw body for signature verification
+    // Mount webhook route before other payment routes with raw body parser
+    app.use(
+      '/api/payments/webhook',
+      express.raw({ type: 'application/json' }),
+      async (req, res, next) => {
+        // Store raw body for webhook verification
+        req.rawBody = req.body;
+        next();
+      }
+    );
+
+    // Create and mount payment routes
+    const paymentRouter = payments.createRoutes({ UserModel: users.UserModel });
+    app.use('/api', paymentRouter);
 
     // Root route
     app.get('/api', (req, res) => {

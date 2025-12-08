@@ -26,6 +26,7 @@
     "@babel/node": "^7.23.9",
     "@babel/preset-env": "^7.24.3",
     "@sendgrid/mail": "^8.1.4",
+    "@stripe/react-stripe-js": "^5.4.1",
     "axios": "^1.8.1",
     "bcryptjs": "^2.4.3",
     "body-parser": "^1.20.2",
@@ -41,16 +42,17 @@
     "morgan": "^1.10.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
-    "passport-local": "^1.0.0"
+    "passport-local": "^1.0.0",
+    "stripe": "^20.0.0"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.24.1",
+    "cypress": "^13.9.0",
     "eslint": "^8.57.0",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-plugin-import": "^2.29.1",
     "eslint-plugin-jsx-a11y": "^6.8.0",
     "eslint-plugin-react": "^7.34.1",
-    "nodemon": "^3.1.0",
-    "cypress": "^13.9.0"
+    "nodemon": "^3.1.0"
   }
 }
