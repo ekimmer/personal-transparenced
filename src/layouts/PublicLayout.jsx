@@ -1,8 +1,9 @@
 // src/layouts/PublicLayout.jsx
 import { useEffect } from 'react'
-import PublicNavbar from '../components/PublicNavbar'
+import PublicNavbar from '../pages/public/components/PublicNavbar'
 import { Outlet } from "react-router-dom"
 import { useLocation } from "react-router-dom"
+import Footer from '../pages/public/components/landing/Footer'
 
 const utility_routes = [
   '/login',
@@ -22,6 +23,7 @@ export default function PublicLayout() {
       <main className="">
         <Outlet />
       </main>
+      <Footer />
     </>
   )
 }

@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import offerImage1 from "../../assets/images/offer_image_1.png";
-import offerImage2 from "../../assets/images/offer_image_2.png";
-import offerImage3 from "../../assets/images/offer_image_3.png";
-import offerImage4 from "../../assets/images/offer_image_4.png";
+import offerImage1 from "../../../../assets/images/offer_image_1.png";
+import offerImage2 from "../../../../assets/images/offer_image_2.png";
+import offerImage3 from "../../../../assets/images/offer_image_3.png";
+import offerImage4 from "../../../../assets/images/offer_image_4.png";
 
 export default function OfferSection() {
   const offerImages = [offerImage1, offerImage2, offerImage3, offerImage4];

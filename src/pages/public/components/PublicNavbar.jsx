@@ -1,35 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { publicRoutes } from '../constants/navigation';
-import logoHeader from '../assets/logoheader.jpg';
-
-// Icon mappings for dropdown items
-const dropdownIcons = {
-  // Solutions
-  'For Solo Tutors': '👨‍🏫',
-  'For Tutoring Companies': '🏢',
-  
-  // Product
-  'Overview': '🎯',
-  'Sessions': '📹',
-  'Health': '🏥',
-  'People': '👥',
-  'Pricing': '💰',
-  
-  // Resources
-  'Tutoring Consultant Kit': '📦',
-  'Templates & Scripts': '📝',
-  'Case Studies': '📊',
-  'Blog & Guides': '📚',
-  
-  // Partners
-  'Affiliates & Referrals': '🤝',
-  
-  // Company
-  'About': '🏛️',
-  'Security & Privacy': '🔒',
-  'Contact': '✉️'
-};
+import { publicRoutes } from '../../../constants/navigation';
+import logoHeader from '../../../assets/logoheader.jpg';
 
 const PublicNavbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -89,9 +61,12 @@ const PublicNavbar = () => {
                   onMouseLeave={() => setOpenDropdown(null)}
                 >
                   <button
-                    className="flex items-center gap-2 text-gray-700 font-medium text-base hover:text-gray-900 transition-colors"
+                    className="relative flex items-center gap-2 text-gray-700 font-medium text-base transition-all duration-200 hover:text-[#2287AF] group"
                   >
-                    {route.label}
+                    <span className="relative">
+                      {route.label}
+                      <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#2287AF] transition-all duration-200 group-hover:w-full"></span>
+                    </span>
                     <svg 
                       className={`w-4 h-4 transition-transform duration-200 ${
                         openDropdown === key ? 'rotate-180' : ''
@@ -123,23 +98,13 @@ const PublicNavbar = () => {
                         <NavLink
                           key={subKey}
                           to={subRoute.to}
-                          className="group/item flex items-center gap-3 px-4 py-3 transition-all duration-200 hover:translate-x-1"
+                          className="group/item relative flex items-center px-4 py-3 transition-all duration-200 hover:translate-x-1 hover:bg-[#F5FBFF]"
                           style={{ 
                             color: '#111827',
                           }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = '#f9fafb';
-                            e.currentTarget.style.borderLeft = '3px solid #14b8a6';
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor = 'transparent';
-                            e.currentTarget.style.borderLeft = '3px solid transparent';
-                          }}
                         >
-                          <span className="text-xl flex-shrink-0 transition-transform duration-200 group-hover/item:scale-110">
-                            {dropdownIcons[subRoute.label] || '•'}
-                          </span>
-                          <span className="font-medium text-sm">{subRoute.label}</span>
+                          <span className="absolute left-0 top-0 bottom-0 w-0 bg-[#2287AF] transition-all duration-200 group-hover/item:w-1"></span>
+                          <span className="font-medium text-sm relative z-10">{subRoute.label}</span>
                         </NavLink>
                       ))}
                     </div>
@@ -152,9 +117,12 @@ const PublicNavbar = () => {
               <NavLink
                 key={key}
                 to={route.to}
-                className="text-gray-700 font-medium text-base hover:text-gray-900 transition-colors"
+                className="relative text-gray-700 font-medium text-base transition-all duration-200 hover:text-[#2287AF] group"
               >
-                {route.label}
+                <span className="relative">
+                  {route.label}
+                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#2287AF] transition-all duration-200 group-hover:w-full"></span>
+                </span>
               </NavLink>
             );
           })}
@@ -164,13 +132,16 @@ const PublicNavbar = () => {
         <div className="flex items-center gap-10">
           <Link 
             to="/login" 
-            className="hidden md:block text-gray-700 font-medium text-base hover:text-gray-900 transition-colors"
+            className="hidden md:block relative text-gray-700 font-medium text-base transition-all duration-200 hover:text-[#2287AF] group"
           >
-            Log in
+            <span className="relative">
+              Log in
+              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#2287AF] transition-all duration-200 group-hover:w-full"></span>
+            </span>
           </Link>
           <Link 
             to="/signup"
-            className="hidden md:block px-6 py-3 rounded-full bg-[#2287AF] text-white font-semibold text-base hover:bg-[#0d9488] transition-colors"
+            className="hidden md:block px-6 py-3 rounded-full bg-[#2287AF] text-white font-semibold text-base hover:bg-[#658EA9] transition-colors"
           >
             Get started
           </Link>
@@ -235,10 +206,10 @@ const PublicNavbar = () => {
                             <NavLink
                               to={subRoute.to}
                               onClick={() => setIsMobileMenuOpen(false)}
-                              className="flex items-center gap-3 py-2 px-4 rounded-lg transition-all duration-300 text-gray-700 hover:bg-white"
+                              className="relative flex items-center py-2 px-4 rounded-lg transition-all duration-300 text-gray-700 hover:bg-[#F5FBFF] hover:text-[#2287AF] group"
                             >
-                              <span className="text-xl">{dropdownIcons[subRoute.label] || '•'}</span>
-                              <span>{subRoute.label}</span>
+                              <span className="absolute left-0 top-0 bottom-0 w-0 bg-[#2287AF] rounded-l-lg transition-all duration-300 group-hover:w-1"></span>
+                              <span className="relative z-10">{subRoute.label}</span>
                             </NavLink>
                           </li>
                         ))}
@@ -253,9 +224,10 @@ const PublicNavbar = () => {
                   <NavLink
                     to={route.to}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="block py-3 px-4 rounded-lg transition-all duration-300 text-gray-900 font-medium hover:bg-white"
+                    className="relative block py-3 px-4 rounded-lg transition-all duration-300 text-gray-900 font-medium hover:bg-[#F5FBFF] hover:text-[#2287AF] group"
                   >
-                    {route.label}
+                    <span className="absolute left-0 top-0 bottom-0 w-0 bg-[#2287AF] rounded-l-lg transition-all duration-300 group-hover:w-1"></span>
+                    <span className="relative z-10">{route.label}</span>
                   </NavLink>
                 </li>
               );
@@ -264,16 +236,17 @@ const PublicNavbar = () => {
               <Link
                 to="/login"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="block py-3 px-4 rounded-lg transition-all duration-300 text-gray-900 font-medium hover:bg-white"
+                className="relative block py-3 px-4 rounded-lg transition-all duration-300 text-gray-900 font-medium hover:bg-[#F5FBFF] hover:text-[#2287AF] group"
               >
-                Log in
+                <span className="absolute left-0 top-0 bottom-0 w-0 bg-[#2287AF] rounded-l-lg transition-all duration-300 group-hover:w-1"></span>
+                <span className="relative z-10">Log in</span>
               </Link>
             </li>
             <li>
               <Link
                 to="/signup"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="block py-3 px-4 rounded-lg bg-[#14b8a6] text-white font-semibold text-center hover:bg-[#0d9488] transition-colors"
+                className="block py-3 px-4 rounded-lg bg-[#14b8a6] text-white font-semibold text-center hover:bg-[#658EA9] transition-colors"
               >
                 Get started
               </Link>

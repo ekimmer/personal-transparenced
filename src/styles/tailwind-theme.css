@@ -1,0 +1,280 @@
+/**
+ * Tailwind CSS v4 Theme Configuration
+ * Custom fonts, sizes, and spacing from Figma design system
+ * 
+ * Usage examples:
+ * - font-tie (Inter font family)
+ * - text-tie-h1-medium, text-tie-h1-semibold (Header 1 variants)
+ * - text-tie-body1-regular, text-tie-body1-medium, text-tie-body1-semibold (Body 1 variants)
+ * - text-tie-detail1-regular, text-tie-detail1-medium, text-tie-detail1-semibold (Detail 1 variants)
+ */
+
+@theme {
+  /* ============================================
+     CUSTOM FONT FAMILIES
+     ============================================ */
+  
+  /* Inter Font Family (Primary) */
+  --font-family-tie: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  /* Monospace Font (for code, technical content) */
+  --font-family-tie-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+
+  /* ============================================
+     FONT WEIGHTS
+     ============================================ */
+  --font-weight-tie-regular: 400;
+  --font-weight-tie-medium: 500;
+  --font-weight-tie-semibold: 600;
+
+  /* ============================================
+     LETTER SPACING (from Figma)
+     ============================================ */
+  --letter-spacing-tie-4: -0.04em;  /* -4% */
+  --letter-spacing-tie-3: -0.03em;  /* -3% */
+  --letter-spacing-tie-2: -0.02em;  /* -2% */
+  
+  /* Tailwind letter-spacing utilities (tracking-*) */
+  --tracking-tie-4: -0.04em;  /* -4% */
+  --tracking-tie-3: -0.03em;  /* -3% */
+  --tracking-tie-2: -0.02em;  /* -2% */
+
+  /* ============================================
+     CUSTOM SPACING (from Figma)
+     ============================================ */
+  
+  /* Spacing Scale */
+  --spacing-tie-0: 0;
+  --spacing-tie-1: 0.25rem;    /* 4px */
+  --spacing-tie-2: 0.5rem;     /* 8px */
+  --spacing-tie-3: 0.75rem;    /* 12px */
+  --spacing-tie-4: 1rem;       /* 16px */
+  --spacing-tie-5: 1.25rem;    /* 20px */
+  --spacing-tie-6: 1.5rem;     /* 24px */
+  --spacing-tie-8: 2rem;       /* 32px */
+  --spacing-tie-10: 2.5rem;    /* 40px */
+  --spacing-tie-12: 3rem;      /* 48px */
+  --spacing-tie-16: 4rem;      /* 64px */
+  --spacing-tie-20: 5rem;      /* 80px */
+  --spacing-tie-24: 6rem;      /* 96px */
+  --spacing-tie-32: 8rem;      /* 128px */
+}
+
+/* ============================================
+   CUSTOM UTILITY CLASSES
+   ============================================ */
+
+/* Font Family Classes */
+.font-tie {
+  font-family: var(--font-family-tie);
+}
+
+.font-tie-mono {
+  font-family: var(--font-family-tie-mono);
+}
+
+/* ============================================
+   HEADER STYLES (from Figma)
+   ============================================ */
+
+/* Header 1 - 64px */
+.text-tie-h1-medium {
+  font-family: var(--font-family-tie);
+  font-size: 4rem; /* 64px */
+  font-weight: var(--font-weight-tie-medium);
+  letter-spacing: var(--letter-spacing-tie-4); /* -4% */
+}
+
+.text-tie-h1-semibold {
+  font-family: var(--font-family-tie);
+  font-size: 4rem; /* 64px */
+  font-weight: var(--font-weight-tie-semibold);
+  letter-spacing: var(--letter-spacing-tie-3); /* -3% */
+}
+
+/* Header 2 - 42px */
+.text-tie-h2-medium {
+  font-family: var(--font-family-tie);
+  font-size: 2.625rem; /* 42px */
+  font-weight: var(--font-weight-tie-medium);
+  letter-spacing: var(--letter-spacing-tie-4); /* -4% */
+}
+
+.text-tie-h2-semibold {
+  font-family: var(--font-family-tie);
+  font-size: 2.625rem; /* 42px */
+  font-weight: var(--font-weight-tie-semibold);
+  letter-spacing: var(--letter-spacing-tie-3); /* -3% */
+}
+
+/* Header 3 - 36px */
+.text-tie-h3-medium {
+  font-family: var(--font-family-tie);
+  font-size: 2.25rem; /* 36px */
+  font-weight: var(--font-weight-tie-medium);
+  letter-spacing: var(--letter-spacing-tie-4); /* -4% */
+}
+
+.text-tie-h3-semibold {
+  font-family: var(--font-family-tie);
+  font-size: 2.25rem; /* 36px */
+  font-weight: var(--font-weight-tie-semibold);
+  letter-spacing: var(--letter-spacing-tie-3); /* -3% */
+}
+
+/* Header 4 - 32px */
+.text-tie-h4-medium {
+  font-family: var(--font-family-tie);
+  font-size: 2rem; /* 32px */
+  font-weight: var(--font-weight-tie-medium);
+  letter-spacing: var(--letter-spacing-tie-4); /* -4% */
+}
+
+.text-tie-h4-semibold {
+  font-family: var(--font-family-tie);
+  font-size: 2rem; /* 32px */
+  font-weight: var(--font-weight-tie-semibold);
+  letter-spacing: var(--letter-spacing-tie-3); /* -3% */
+}
+
+/* Header 5 - 24px */
+.text-tie-h5-regular {
+  font-family: var(--font-family-tie);
+  font-size: 1.5rem; /* 24px */
+  font-weight: var(--font-weight-tie-regular);
+  letter-spacing: var(--letter-spacing-tie-4); /* -4% */
+}
+
+.text-tie-h5-medium {
+  font-family: var(--font-family-tie);
+  font-size: 1.5rem; /* 24px */
+  font-weight: var(--font-weight-tie-medium);
+  letter-spacing: var(--letter-spacing-tie-3); /* -3% */
+}
+
+/* ============================================
+   BODY STYLES (from Figma)
+   ============================================ */
+
+/* Body 1 - 18px */
+.text-tie-body1-regular {
+  font-family: var(--font-family-tie);
+  font-size: 1.125rem; /* 18px */
+  font-weight: var(--font-weight-tie-regular);
+  letter-spacing: var(--letter-spacing-tie-4); /* -4% */
+}
+
+.text-tie-body1-medium {
+  font-family: var(--font-family-tie);
+  font-size: 1.125rem; /* 18px */
+  font-weight: var(--font-weight-tie-medium);
+  letter-spacing: var(--letter-spacing-tie-3); /* -3% */
+}
+
+.text-tie-body1-semibold {
+  font-family: var(--font-family-tie);
+  font-size: 1.125rem; /* 18px */
+  font-weight: var(--font-weight-tie-semibold);
+  letter-spacing: var(--letter-spacing-tie-2); /* -2% */
+}
+
+/* Body 2 - 16px */
+.text-tie-body2-regular {
+  font-family: var(--font-family-tie);
+  font-size: 1rem; /* 16px */
+  font-weight: var(--font-weight-tie-regular);
+  letter-spacing: var(--letter-spacing-tie-4); /* -4% */
+}
+
+.text-tie-body2-medium {
+  font-family: var(--font-family-tie);
+  font-size: 1rem; /* 16px */
+  font-weight: var(--font-weight-tie-medium);
+  letter-spacing: var(--letter-spacing-tie-3); /* -3% */
+}
+
+.text-tie-body2-semibold {
+  font-family: var(--font-family-tie);
+  font-size: 1rem; /* 16px */
+  font-weight: var(--font-weight-tie-semibold);
+  letter-spacing: var(--letter-spacing-tie-2); /* -2% */
+}
+
+/* ============================================
+   DETAIL STYLES (from Figma)
+   ============================================ */
+
+/* Detail 1 - 14px */
+.text-tie-detail1-regular {
+  font-family: var(--font-family-tie);
+  font-size: 0.875rem; /* 14px */
+  font-weight: var(--font-weight-tie-regular);
+  letter-spacing: var(--letter-spacing-tie-4); /* -4% */
+}
+
+.text-tie-detail1-medium {
+  font-family: var(--font-family-tie);
+  font-size: 0.875rem; /* 14px */
+  font-weight: var(--font-weight-tie-medium);
+  letter-spacing: var(--letter-spacing-tie-3); /* -3% */
+}
+
+.text-tie-detail1-semibold {
+  font-family: var(--font-family-tie);
+  font-size: 0.875rem; /* 14px */
+  font-weight: var(--font-weight-tie-semibold);
+  letter-spacing: var(--letter-spacing-tie-2); /* -2% */
+}
+
+/* ============================================
+   RESPONSIVE TYPOGRAPHY
+   ============================================ */
+
+@media (max-width: 768px) {
+  .text-tie-h1-medium,
+  .text-tie-h1-semibold {
+    font-size: 2.5rem; /* 40px on mobile */
+  }
+  
+  .text-tie-h2-medium,
+  .text-tie-h2-semibold {
+    font-size: 2rem; /* 32px on mobile */
+  }
+  
+  .text-tie-h3-medium,
+  .text-tie-h3-semibold {
+    font-size: 1.75rem; /* 28px on mobile */
+  }
+  
+  .text-tie-h4-medium,
+  .text-tie-h4-semibold {
+    font-size: 1.5rem; /* 24px on mobile */
+  }
+}
+
+/* ============================================
+   LETTER SPACING UTILITIES (Tailwind tracking-*)
+   ============================================ */
+
+/* Custom letter-spacing utilities matching Figma */
+.tracking-tie-4 {
+  letter-spacing: var(--letter-spacing-tie-4); /* -4% */
+}
+
+.tracking-tie-3 {
+  letter-spacing: var(--letter-spacing-tie-3); /* -3% */
+}
+
+.tracking-tie-2 {
+  letter-spacing: var(--letter-spacing-tie-2); /* -2% */
+}
+
+/* Tailwind's built-in letter-spacing utilities also work:
+   - tracking-tighter: -0.05em
+   - tracking-tight: -0.025em
+   - tracking-normal: 0em
+   - tracking-wide: 0.025em
+   - tracking-wider: 0.05em
+   - tracking-widest: 0.1em
+*/
+

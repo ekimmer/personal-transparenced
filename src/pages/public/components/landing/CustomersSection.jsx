@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import elev8Logo from "../../assets/images/elev8_tutor.png";
+import elev8_tutor from "../../../../assets/images/elev8_tutor.png";
 
 export default function CustomersSection() {
   const testimonials = [
@@ -50,7 +50,7 @@ export default function CustomersSection() {
               {/* Logo */}
               <div className="mb-6 flex items-center justify-center">
                 <img 
-                  src={elev8Logo} 
+                  src={elev8_tutor} 
                   alt="Elev8 Tutoring Logo" 
                   className="h-20 w-auto object-contain"
                 />

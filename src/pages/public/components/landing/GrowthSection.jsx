@@ -5,18 +5,16 @@ export default function GrowthSection() {
     <section className="relative z-10 py-12 px-6 sm:py-16 sm:px-8 md:py-20 md:px-12 bg-[#F5FBFF]">
       <div className="max-w-7xl mx-auto">
         <div className="rounded-lg p-2 sm:p-4 md:p-6">
-          {/* Subtitle */}
-          <div className="text-xs sm:text-sm uppercase tracking-wide text-gray-400 font-medium mb-3 sm:mb-4">
+          <div className="text-xs letter-spacing-.04em sm:text-sm uppercase tracking-wide text-[#8498A5] font-medium mb-3 sm:mb-4">
             WHAT WE CAN CREATE TOGETHER
           </div>
 
-          {/* Main Title */}
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4 sm:mb-6">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-[#0A2C43] mb-4 sm:mb-6">
             Ready to grow with TransparencEd?
           </h2>
 
           {/* Description */}
-          <p className="text-gray-600 text-sm sm:text-base md:text-lg mb-6 sm:mb-8 max-w-3xl">
+          <p className="text-[#0A2C43] text-sm sm:text-base md:text-lg mb-6 sm:mb-8 max-w-3xl">
             Managing tutors, tracking progress, and juggling schedules can quickly become overwhelming. Our all-in-one dashboard turns session data into clear, real-time insights—so you can support your team, spot what's working, and grow your business without the busywork.
           </p>
 
