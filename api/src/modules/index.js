@@ -4,6 +4,11 @@
  * @module modules
  */
 
-export * as auth from './auth/index.js';
-export * as users from './users/index.js';
+import * as authModule from './auth/index.js';
+import * as usersModule from './users/index.js';
+import * as paymentsModule from './payments/index.js';
+
+export const auth = authModule;
+export const users = usersModule;
+export const payments = paymentsModule;
 

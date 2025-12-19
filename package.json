@@ -20,6 +20,7 @@
     "test:reset": "npm run test:users:cleanup && npm run test:users:create"
   },
   "dependencies": {
+    "@stripe/stripe-js": "^8.5.3",
     "@tailwindcss/vite": "^4.1.12",
     "crypto-js": "^4.2.0",
     "lucide-react": "^0.468.0",

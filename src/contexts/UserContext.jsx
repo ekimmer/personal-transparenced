@@ -1,6 +1,7 @@
 // import { useAuth } from '@tutor/frontend'
 import { useAuth } from './AuthContext'
 import { createContext, useContext, useEffect, useState } from 'react'
+import { calculateROI } from '../utils/calculations/roi'
 
 const UserContext = createContext();
 
@@ -13,6 +14,19 @@ export const UserProvider = ({ children }) => {
     const isDevops = authRole === 'devops' || isLocal
 
     useEffect(() => {
+        // console.log(calculateROI({
+        //     sub_price: 399,
+        //     num_tut: 5,
+        //     std_per_tut: 5,
+        //     sess_per_wk_per_std: 2,
+        //     prc_per_sess: 50,
+        //     admin_rate: 25,
+        //     admin_hours_saved_per_wk: 1,
+        //     families_retained_per_mth: 1,
+        //     ref_interval: .3,
+        //     prc_inc_per_sess: 5,
+        //     tutor_pay_per_sess: 0,
+        // }))
         if(!user) {
             setLoading(false);
             return;

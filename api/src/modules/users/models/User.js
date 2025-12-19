@@ -86,6 +86,8 @@ const UserSchema = new Schema(
 
     // External service references
     stripeCustomerId: { type: String, select: false, unique: true, sparse: true },
+    stripeConnectAccountId: { type: String, select: false }, // For Stripe Connect (tutors/admins)
+    sessionCredits: { type: Number, default: 0 }, // Session credits from package purchases
     referredBy: { type: String, select: false },
 
     // Password and email tracking

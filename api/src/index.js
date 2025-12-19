@@ -67,8 +67,13 @@ export {
 export { default as config, validateConfig, get as getConfig } from './shared/config/index.js';
 
 // Modules
-export * as auth from './modules/auth/index.js';
-export * as users from './modules/users/index.js';
+import * as authModule from './modules/auth/index.js';
+import * as usersModule from './modules/users/index.js';
+import * as paymentsModule from './modules/payments/index.js';
+
+export const auth = authModule;
+export const users = usersModule;
+export const payments = paymentsModule;
 
 // Re-export commonly used items at top level for convenience
 export { UserModel } from './modules/users/models/index.js';

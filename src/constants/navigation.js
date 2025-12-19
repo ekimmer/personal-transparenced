@@ -9,11 +9,11 @@ export const publicRoutes = {
         dropdown: {
             'Solo Tutors': {
                 to: '/solutions/solo-tutors',
-                label: 'For Solo Tutors'
+                label: 'Indie Tutors'
             },
             'Tutoring Companies': {
                 to: '/solutions/tutoring-companies',
-                label: 'For Tutoring Companies'
+                label: 'Tutoring Companies'
             }
         }
     },
@@ -23,15 +23,7 @@ export const publicRoutes = {
         dropdown: {
             'Overview': {
                 to: '/product/overview',
-                label: 'Overview'
-            },
-            'Sessions': {
-                to: '/product/sessions',
-                label: 'Sessions'
-            },
-            'Health': {
-                to: '/product/health',
-                label: 'Health'
+                label: 'Features'
             },
             'People': {
                 to: '/product/people',
@@ -65,31 +57,17 @@ export const publicRoutes = {
             }
         }
     },
-    'Partners': {
-        to: '#',
-        label: 'Partners',
-        dropdown: {
-            'Affiliates': {
-                to: '/partners/affiliates',
-                label: 'Affiliates & Referrals'
-            }
-        }
-    },
     'Company': {
         to: '#',
         label: 'Company',
         dropdown: {
             'About': {
                 to: '/company/about',
-                label: 'About'
-            },
-            'Security': {
-                to: '/company/security-privacy',
-                label: 'Security & Privacy'
+                label: 'Our Story'
             },
             'Contact': {
                 to: '/company/contact',
-                label: 'Contact'
+                label: 'Contact Us'
             }
         }
     },

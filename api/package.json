@@ -8,13 +8,13 @@
     "test": "cypress run",
     "start": "npx nodemon src/server.js --exec babel-node",
     "babel-start": "babel-node src/server.js",
-    "build": "node ./node_modules/@babel/cli/bin/babel.js src --out-dir dist",
+    "build": "node ./node_modules/@babel/cli/bin/babel.js src --out-dir dist --config-file ./babel.config.js",
     "build:dev": "npm ci --include=dev && npm run build",
     "prod": "node dist/server.js"
   },
   "license": "MIT",
   "engines": {
-    "node": "20.x"
+    "node": "22.x"
   },
   "nodemonConfig": {
     "signal": "SIGHUP",
@@ -24,8 +24,10 @@
     "@babel/cli": "^7.26.4",
     "@babel/core": "^7.26.0",
     "@babel/node": "^7.23.9",
+    "@babel/plugin-transform-export-namespace-from": "^7.26.0",
     "@babel/preset-env": "^7.24.3",
     "@sendgrid/mail": "^8.1.4",
+    "@stripe/react-stripe-js": "^5.4.1",
     "axios": "^1.8.1",
     "bcryptjs": "^2.4.3",
     "body-parser": "^1.20.2",
@@ -41,16 +43,17 @@
     "morgan": "^1.10.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
-    "passport-local": "^1.0.0"
+    "passport-local": "^1.0.0",
+    "stripe": "^20.0.0"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.24.1",
+    "cypress": "^13.9.0",
     "eslint": "^8.57.0",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-plugin-import": "^2.29.1",
     "eslint-plugin-jsx-a11y": "^6.8.0",
     "eslint-plugin-react": "^7.34.1",
-    "nodemon": "^3.1.0",
-    "cypress": "^13.9.0"
+    "nodemon": "^3.1.0"
   }
 }
