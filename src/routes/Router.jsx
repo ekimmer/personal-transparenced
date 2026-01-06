@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useMemo } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useUser } from '../contexts/UserContext.jsx';
 import { ROUTE_CONFIG, getRouteByPath, isRouteAccessible } from './config.jsx';
@@ -63,9 +63,10 @@ const InnerRouter = () => {
     return <LoadingSpinner />;
   }
 
-  // Build routes based on user role
-  const buildRoutes = () => {
-    const routes = [];
+  // Build ALL routes upfront - middleware will handle access control
+  // This fixes refresh issues where routes don't exist until role loads
+  const routes = useMemo(() => {
+    const routeElements = [];
 
     // Always include public routes
     Object.values(ROUTE_CONFIG.public).forEach(route => {
@@ -88,7 +89,7 @@ const InnerRouter = () => {
 
       // If route has a layout, create a nested route structure
       if (route.layout) {
-        routes.push(
+        routeElements.push(
           <Route
             key={route.path}
             path={route.path}
@@ -107,7 +108,7 @@ const InnerRouter = () => {
           </Route>
         );
       } else {
-        routes.push(
+        routeElements.push(
           <Route
             key={route.path}
             path={route.path}
@@ -117,9 +118,11 @@ const InnerRouter = () => {
       }
     });
 
-    // Add role-specific routes
-    if (userRole && userRole !== 'unsigned') {
-      const roleRoutes = ROUTE_CONFIG[userRole];
+    // Build ALL role-specific routes (not just current role)
+    // Middleware will handle access control - this fixes refresh issues
+    const allRoles = ['admin', 'parent', 'tutor', 'student'];
+    allRoles.forEach(role => {
+      const roleRoutes = ROUTE_CONFIG[role];
       if (roleRoutes) {
         Object.values(roleRoutes).forEach(route => {
           const componentElement = (
@@ -140,7 +143,7 @@ const InnerRouter = () => {
 
           // If route has a layout, create a nested route structure
           if (route.layout) {
-            routes.push(
+            routeElements.push(
               <Route
                 key={route.path}
                 path={route.path}
@@ -159,7 +162,7 @@ const InnerRouter = () => {
               </Route>
             );
           } else {
-            routes.push(
+            routeElements.push(
               <Route
                 key={route.path}
                 path={route.path}
@@ -169,24 +172,24 @@ const InnerRouter = () => {
           }
         });
       }
-    }
+    });
 
     // Add catch-all route only for truly invalid routes
     // This should only match routes that don't match any of the specific routes above
-    routes.push(
+    routeElements.push(
       <Route
         key="catch-all"
         path="*"
         element={<PageNotFound userRole={userRole} />}
       />
     );
-    return routes;
-  };
+    return routeElements;
+  }, [user, userRole, location]); // All dependencies used in useMemo
 
   return (
     <>
       <Routes>
-        {buildRoutes()}
+        {routes}
       </Routes>
       {/* {isDevops && <RoleSwitcher />} */}
       <RoleSwitcher />

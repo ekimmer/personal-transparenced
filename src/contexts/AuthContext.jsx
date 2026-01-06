@@ -1,5 +1,12 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import apiClient from '../services/apiClient'
+import { 
+  getCurrentFakeUser,
+  getFakeUser,
+  isFakeUserModeEnabled,
+  setFakeUserMode,
+  setCurrentFakeUserRole
+} from '../services/fakeUserService'
 
 const AuthContext = createContext()
 
@@ -9,9 +16,56 @@ export const AuthProvider = ({ children }) => {
   const [role, setRole] = useState("unsigned")
   const [connectionError, setConnectionError] = useState(null)
 
+  // Expose setFakeUser for FakeUserSwitcher
+  const setFakeUser = (fakeUser) => {
+    if (fakeUser) {
+      setUser(fakeUser)
+      setRole(fakeUser.role || 'unsigned')
+      setConnectionError(null)
+    } else {
+      setUser(null)
+      setRole('unsigned')
+    }
+  }
+
   // Fetch user session on initial load
   useEffect(() => {
     const getSession = async () => {
+      // In development, automatically load fake user based on saved role
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      if (isLocal || import.meta.env.DEV) {
+        // First, check for role saved by RoleSwitcher (uses 'local' as key in dev)
+        const savedRole = localStorage.getItem('local')
+        
+        // If we have a saved role, load the corresponding fake user
+        if (savedRole && ['admin', 'parent', 'tutor', 'student'].includes(savedRole)) {
+          const fakeUser = getFakeUser(savedRole)
+          if (fakeUser) {
+            // Auto-enable fake user mode and set the role
+            setFakeUserMode(true)
+            setCurrentFakeUserRole(savedRole)
+            
+            setUser(fakeUser)
+            setRole(fakeUser.role || 'unsigned')
+            setLoading(false)
+            setConnectionError(null)
+            return
+          }
+        }
+        
+        // Also check if fake user mode is explicitly enabled via switcher
+        if (isFakeUserModeEnabled()) {
+          const fakeUser = getCurrentFakeUser('local')
+          if (fakeUser) {
+            setUser(fakeUser)
+            setRole(fakeUser.role || 'unsigned')
+            setLoading(false)
+            setConnectionError(null)
+            return
+          }
+        }
+      }
+
       try {
         const { session, user: sessionUser, error } = await apiClient.auth.getSession()
         // Handle connection errors gracefully
@@ -192,7 +246,8 @@ export const AuthProvider = ({ children }) => {
       role, 
       connectionError,
       clearConnectionError,
-      signInWithGoogle
+      signInWithGoogle,
+      setFakeUser // Expose for FakeUserSwitcher
     }}>
       {children}
     </AuthContext.Provider>

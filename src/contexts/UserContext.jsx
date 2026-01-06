@@ -7,6 +7,9 @@ const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
     const { role: authRole, user } = useAuth()
+    
+    // Initialize role from localStorage synchronously if available (fixes refresh issue)
+    // Note: user might not be available on first render, so we'll update in useEffect
     const [role, setRole] = useState(authRole);
     const [loading, setLoading] = useState(true);
 
@@ -14,21 +17,9 @@ export const UserProvider = ({ children }) => {
     const isDevops = authRole === 'devops' || isLocal
 
     useEffect(() => {
-        // console.log(calculateROI({
-        //     sub_price: 399,
-        //     num_tut: 5,
-        //     std_per_tut: 5,
-        //     sess_per_wk_per_std: 2,
-        //     prc_per_sess: 50,
-        //     admin_rate: 25,
-        //     admin_hours_saved_per_wk: 1,
-        //     families_retained_per_mth: 1,
-        //     ref_interval: .3,
-        //     prc_inc_per_sess: 5,
-        //     tutor_pay_per_sess: 0,
-        // }))
         if(!user) {
             setLoading(false);
+            setRole('unsigned');
             return;
         }
 
@@ -51,7 +42,7 @@ export const UserProvider = ({ children }) => {
         if (user && (role || authRole)) {
             setLoading(false);
         }
-    }, [user, authRole, role])
+    }, [user, authRole])
 
     const changeRole = (newRole) => {
         if(!isDevops) return;

@@ -85,116 +85,185 @@ export const footer = {
 
 }
 
+/**
+ * Parent Sidebar Navigation
+ * 
+ * Navigation items support:
+ * - to: Route path (string) - for navigation links
+ * - label: Display text (string)
+ * - icon: Icon filename from assets/layouticons (string, e.g., 'Dashboard.svg')
+ * - onClick: Function handler (function) - for custom actions instead of navigation
+ * 
+ * Example with icon:
+ * 'Dashboard': {
+ *     to: '/parent/dashboard',
+ *     label: 'Dashboard',
+ *     icon: 'Dashboard.svg'  // File must exist in src/assets/layouticons/
+ * }
+ * 
+ * Example with onClick (no route):
+ * 'Custom Action': {
+ *     label: 'Custom Action',
+ *     icon: 'Action.svg',
+ *     onClick: (e) => { console.log('Custom action triggered') }
+ * }
+ */
+/**
+ * Parent Sidebar Navigation
+ * 
+ * Navigation items support:
+ * - to: Route path (string) - for navigation links
+ * - label: Display text (string)
+ * - icon: Icon filename from assets/layouticons (string, e.g., 'Dashboard.svg')
+ * - onClick: Function handler (function) - for custom actions instead of navigation
+ * 
+ * Example with icon:
+ * 'Dashboard': {
+ *     to: '/parent/dashboard',
+ *     label: 'Dashboard',
+ *     icon: 'Dashboard.svg'  // File must exist in src/assets/layouticons/
+ * }
+ * 
+ * Example with onClick (no route):
+ * 'Custom Action': {
+ *     label: 'Custom Action',
+ *     icon: 'Action.svg',
+ *     onClick: (e) => { console.log('Custom action triggered') }
+ * }
+ */
 export const parent_sidebar = {
     'Dashboard': {
         to: '/parent/dashboard',
-        label: 'Dashboard'
+        label: 'Dashboard',
+        icon: 'Home.svg'
     },
     'Students': {
         to: '/parent/students',
-        label: 'My Students'
+        label: 'My Students',
+        icon: 'People.svg'
     },
     'Billings & Packages': {
         to: '/parent/billings',
-        label: 'Billings & Packages'
+        label: 'Billings & Packages',
+        icon: 'Billings.svg'
     },
     'Resources': {
         to: '/parent/resources',
-        label: 'Resources'
+        label: 'Resources',
+        icon: 'Documents.svg'
     },
     'Settings & Account': {
         to: '/parent/settings',
-        label: 'Settings & Account'
+        label: 'Settings & Account',
+        icon: 'Settings.svg'
     },
 }
 
 export const admin_sidebar = {
     'Dashboard': {
         to: '/admin/dashboard',
-        label: 'Dashboard'
+        label: 'Dashboard',
+        icon: 'Home.svg'
     },
-    'User Approvals': {
-        to: '/admin/approvals',
-        label: 'User Approvals'
+    'Calendar': {
+        to: '/admin/calendar',
+        label: 'Calendar',
+        icon: 'Tasks.svg'
+    },
+    'Reports & Analytics': {
+        to: '/admin/reports',
+        label: 'Reports & Analytics',
+        icon: 'Reports.svg'
+    },
+    'Billing': {
+        to: '/admin/billing',
+        label: 'Billing',
+        icon: 'Billings.svg'
     },
     'People': {
         to: '/admin/people',
         label: 'People',
-        dropdown: {
-            'Tutors': {
-                to: '/admin/tutors',
-                label: '/Tutors'
-            },
-            'Students': {
-                to: '/admin/students',
-                label: '/Students'
-            }
-        }
+        icon: 'People.svg',
     },
-    'Reports & Analytics': {
-        to: '/admin/reports',
-        label: 'Reports & Analytics'
+    'Jobs': {
+        to: '/admin/jobs',
+        label: 'Jobs',
+        icon: 'Jobs.svg'
     },
-    'Growth Playbook': {
-        to: '/admin/growthplaybook',
-        label: 'Growth Playbook'
+    'Communication': {
+        to: '/admin/communication',
+        label: 'Communication',
+        icon: 'Communication.svg'
     },
-    'System': {
-        to: '/admin/system',
-        label: 'System'
+    'Documents': {
+        to: '/admin/documents',
+        label: 'Documents',
+        icon: 'Documents.svg'
     },
     'Settings': {
         to: '/admin/settings',
-        label: 'Settings'
+        label: 'Settings',
+        icon: 'Settings.svg'
     }
 }
 
 export const student_sidebar = {
     'Dashboard': {
         to: '/student/dashboard',
-        label: 'Dashboard'
+        label: 'Dashboard',
+        icon: 'Home.svg'
     },
-    // 'Jobs': {
-    //     to: '/jobs',
-    //     label: 'Jobs'
-    // },
+    'Jobs': {
+        to: '/student/jobs',
+        label: 'Jobs',
+        icon: 'Jobs.svg'
+    },
     'Calendar': {
         to: '/student/calendar',
-        label: 'Calendar'
+        label: 'Calendar',
+        icon: 'Tasks.svg'
     },
     'Reports & Progress': {
         to: '/student/reports',
-        label: 'Reports & Progress'
+        label: 'Reports & Progress',
+        icon: 'Reports.svg'
     },
     'Settings': {
         to: '/student/settings',
-        label: 'Settings'
+        label: 'Settings',
+        icon: 'Settings.svg'
     }
 }
 
 export const tutor_sidebar = {
     'Dashboard': {
         to: '/tutor/dashboard',
-        label: 'Dashboard'
+        label: 'Dashboard',
+        icon: 'Home.svg'
     },
     'Calendar': {
         to: '/tutor/calendar',
-        label: 'Calendar'
+        label: 'Calendar',
+        icon: 'Tasks.svg'
     },
     'CRM': {
         to: '/tutor/crm',
-        label: 'CRM'
+        label: 'CRM',
+        icon: 'People.svg'
     },
     'Resources & Handbooks': {
         to: '/tutor/resources',
-        label: 'Resources & Handbooks'
+        label: 'Resources & Handbooks',
+        icon: 'Documents.svg'
     },
     'Reports': {
         to: '/tutor/reports',
-        label: 'Reports'
+        label: 'Reports',
+        icon: 'Reports.svg'
     },
     'Settings': {
         to: '/tutor/settings',
-        label: 'Settings'
+        label: 'Settings',
+        icon: 'Settings.svg'
     }
 }

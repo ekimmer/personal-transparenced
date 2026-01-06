@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import { UserCog, ChevronUp, ChevronDown } from "lucide-react" // icons
 import { useUser } from "../contexts/UserContext"
-import { useNavigate } from "react-router-dom"
+import { ROUTE_CONFIG } from "../routes/config"
 
 const ROLES = {
   'unsigned': 'unsigned',
@@ -14,9 +14,13 @@ const ROLES = {
 export default function RoleSwitcher({}) {
   const [open, setOpen] = useState(false)
   const roles = Object.keys(ROLES)
-  const { role: userRole, changeRole } = useUser();
+  const { role: userRole, changeRole, user, isDevops } = useUser();
   const ref = useRef(null)
-  const navigate = useNavigate()
+
+  // Only show in development/devops mode
+  if (!isDevops) {
+    return null
+  }
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -32,9 +36,36 @@ export default function RoleSwitcher({}) {
   }, [])
 
   const editRole = (role) => {
-    if(role!==userRole) {
+    if(role !== userRole) {
+      // Save role to localStorage (same key that UserContext uses)
+      const userId = user?.id || 'local'
+      localStorage.setItem(userId, role)
+      
+      // Also save for fake user system
+      if (role !== 'unsigned' && ['admin', 'parent', 'tutor', 'student'].includes(role)) {
+        // Enable fake user mode and set role
+        localStorage.setItem('useFakeUsers', 'true')
+        localStorage.setItem('fakeUserRole', role)
+      }
+      
+      // Change role in context
       changeRole(role)
-      navigate(role === 'unsigned' ? '/' : `/${role}/dashboard`)
+      
+      // Get dashboard route for the new role
+      let dashboardPath = '/'
+      if (role !== 'unsigned') {
+        const roleRoutes = ROUTE_CONFIG[role]
+        if (roleRoutes && roleRoutes.dashboard) {
+          dashboardPath = roleRoutes.dashboard.path
+        } else {
+          // Fallback to pattern if route doesn't exist
+          dashboardPath = `/${role}/dashboard`
+        }
+      }
+      
+      // Navigate to dashboard and refresh
+      // This ensures we land on the correct dashboard after refresh
+      window.location.href = dashboardPath
     }
     setOpen(false);
   }

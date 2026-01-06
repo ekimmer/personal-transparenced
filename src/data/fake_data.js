@@ -10,7 +10,10 @@ export const data = {
       email: "alice.admin@example.com",
       created_at: "2025-07-01T15:00:00Z",
       tutors_managed: ["u-tutor-1", "u-tutor-2", "u-tutor-3"],
-      time_zone: "America/Chicago"
+      time_zone: "America/Chicago",
+      preferences: {
+        quick_actions: ["home", "settings"]
+      }
     },
     {
       id: "u-admin-2",
@@ -20,7 +23,10 @@ export const data = {
       email: "brian.admin@example.com",
       created_at: "2025-07-01T16:00:00Z",
       tutors_managed: ["u-tutor-4", "u-tutor-5"],
-      time_zone: "America/Chicago"
+      time_zone: "America/Chicago",
+      preferences: {
+        quick_actions: ["home", "settings"]
+      }
     },
 
     // Tutors
@@ -33,7 +39,10 @@ export const data = {
       subjects: ["Math", "Physics"],
       hourly_rate: 70,
       created_at: "2025-07-05T18:00:00Z",
-      time_zone: "America/Chicago"
+      time_zone: "America/Chicago",
+      preferences: {
+        quick_actions: ["home", "settings"]
+      }
     },
     {
       id: "u-tutor-2",
@@ -44,7 +53,10 @@ export const data = {
       subjects: ["English", "History"],
       hourly_rate: 65,
       created_at: "2025-07-05T18:05:00Z",
-      time_zone: "America/Chicago"
+      time_zone: "America/Chicago",
+      preferences: {
+        quick_actions: ["home", "settings"]
+      }
     },
     {
       id: "u-tutor-3",
@@ -55,7 +67,10 @@ export const data = {
       subjects: ["Chemistry", "Biology"],
       hourly_rate: 75,
       created_at: "2025-07-05T18:10:00Z",
-      time_zone: "America/Chicago"
+      time_zone: "America/Chicago",
+      preferences: {
+        quick_actions: ["home", "settings"]
+      }
     },
     {
       id: "u-tutor-4",
@@ -66,7 +81,10 @@ export const data = {
       subjects: ["Computer Science", "Math"],
       hourly_rate: 80,
       created_at: "2025-07-05T18:15:00Z",
-      time_zone: "America/Chicago"
+      time_zone: "America/Chicago",
+      preferences: {
+        quick_actions: ["home", "settings"]
+      }
     },
 
     // Parents (10)
@@ -99,7 +117,10 @@ export const data = {
       ][i],
       email: `parent${i + 1}@example.com`,
       created_at: "2025-07-10T12:00:00Z",
-      time_zone: "America/Chicago"
+      time_zone: "America/Chicago",
+      preferences: {
+        quick_actions: ["home", "settings"]
+      }
     })),
 
     // Students (10) linked to parents
@@ -135,6 +156,9 @@ export const data = {
       parent_id: `u-parent-${i + 1}`,
       created_at: "2025-07-10T12:05:00Z",
       time_zone: "America/Chicago",
+      preferences: {
+        quick_actions: ["home", "settings"]
+      }
     }))
   ],
 
@@ -374,6 +398,64 @@ export const data = {
     { id: "hlth-1", job_id: "job-1", bucket: "Stable", reasons: ["On cadence"], last_computed_at: "2025-08-22T06:00:00Z", time_to_resolution_days: 0 },
     { id: "hlth-2", job_id: "job-6", bucket: "Volatile", reasons: ["Missed session 2025-08-22"], last_computed_at: "2025-08-23T06:00:00Z", time_to_resolution_days: 3 },
     { id: "hlth-3", job_id: "job-4", bucket: "Stable", reasons: ["Review on time"], last_computed_at: "2025-08-22T06:00:00Z", time_to_resolution_days: 0 }
+  ],
+
+  // ---- STUDENT HEALTH CARDS ----
+  student_health_cards: [
+    { id: "hc-1", student_id: "u-student-1", student_name: "Sophia Chen", class: "Grade 10", status: "Stable", recent_sessions: 3, engagement_score: 85, alerts: 0, health_score: 88, notifications: [], sessions_remaining: 7, tutor_name: "John Martinez", tutor_department: "Math", parent_name: "Jennifer Chen", student_health_score: 88, tutor_health_score: 92, parent_health_score: 85 },
+    { id: "hc-2", student_id: "u-student-2", student_name: "Noah Khan", class: "Grade 11", status: "Volatile", recent_sessions: 2, engagement_score: 65, alerts: 1, health_score: 62, notifications: ["2 missed sessions"], sessions_remaining: 3, tutor_name: "John Martinez", tutor_department: "Physics", parent_name: "Ahmed Khan", student_health_score: 62, tutor_health_score: 75, parent_health_score: 68 },
+    { id: "hc-3", student_id: "u-student-3", student_name: "Liam Diaz", class: "Grade 9", status: "Stable", recent_sessions: 4, engagement_score: 92, alerts: 0, health_score: 94, notifications: [], sessions_remaining: 10, tutor_name: "Lena Park", tutor_department: "English", parent_name: "Maria Diaz", student_health_score: 94, tutor_health_score: 89, parent_health_score: 91 },
+    { id: "hc-4", student_id: "u-student-4", student_name: "Emma Miller", class: "Grade 8", status: "At-Risk", recent_sessions: 1, engagement_score: 45, alerts: 2, health_score: 38, notifications: ["3 missed sessions", "Missing assignment X"], sessions_remaining: 1, tutor_name: "Lena Park", tutor_department: "History", parent_name: "Robert Miller", student_health_score: 38, tutor_health_score: 55, parent_health_score: 42 },
+    { id: "hc-5", student_id: "u-student-5", student_name: "Olivia Alami", class: "Grade 12", status: "Stable", recent_sessions: 5, engagement_score: 88, alerts: 0, health_score: 91, notifications: [], sessions_remaining: 12, tutor_name: "Omar Hassan", tutor_department: "Biology", parent_name: "Fatima Alami", student_health_score: 91, tutor_health_score: 87, parent_health_score: 88 },
+    { id: "hc-6", student_id: "u-student-6", student_name: "Mason Rodgers", class: "Grade 10", status: "Volatile", recent_sessions: 2, engagement_score: 58, alerts: 1, health_score: 55, notifications: ["Missing assignment Y"], sessions_remaining: 4, tutor_name: "Omar Hassan", tutor_department: "Chemistry", parent_name: "Sarah Rodgers", student_health_score: 55, tutor_health_score: 72, parent_health_score: 61 },
+    { id: "hc-7", student_id: "u-student-7", student_name: "Ava Bauer", class: "Grade 7", status: "Stable", recent_sessions: 3, engagement_score: 90, alerts: 0, health_score: 93, notifications: [], sessions_remaining: 8, tutor_name: "Priya Raman", tutor_department: "Computer Science", parent_name: "Michael Bauer", student_health_score: 93, tutor_health_score: 90, parent_health_score: 89 },
+    { id: "hc-8", student_id: "u-student-8", student_name: "Ethan Le", class: "Grade 9", status: "Stable", recent_sessions: 4, engagement_score: 82, alerts: 0, health_score: 85, notifications: ["1 missed session"], sessions_remaining: 6, tutor_name: "Priya Raman", tutor_department: "Math", parent_name: "Lisa Le", student_health_score: 85, tutor_health_score: 88, parent_health_score: 83 }
+  ],
+
+  // ---- CRITICAL ACTIONS ----
+  critical_actions: [
+    { id: "ca-1", label: "Larry M. has missed 2 sessions", type: "student", target_id: "u-student-9", action_type: "Communication", action_label: "Message tutor", urgency: "high", tutor_name: "John Martinez", overview_type: "Student", name: "Larry M.", risk_description: "Missed 2 Sessions", suggested_action: "Message tutor" },
+    { id: "ca-2", label: "Marina has not submitted post-session report", type: "tutor", target_id: "u-tutor-1", action_type: "Communication", action_label: "Nudge Marina", urgency: "medium", tutor_name: "Marina", overview_type: "Tutor", name: "Marina", risk_description: "Not submitted post-session report", suggested_action: "Nudge Marina" },
+    { id: "ca-3", label: "3 new tutor applications", type: "page", target_id: "/admin/applications", action_type: "Tasks", action_label: "Review Applications", urgency: "low", tutor_name: null, overview_type: "Task", name: "Applications", risk_description: "3 new applications", suggested_action: "Review Applications" },
+    { id: "ca-4", label: "Sarah Chen needs immediate attention", type: "student", target_id: "u-student-10", action_type: "Communication", action_label: "Contact parent", urgency: "high", tutor_name: "Lena Park", overview_type: "Student", name: "Sarah Chen", risk_description: "Needs immediate attention", suggested_action: "Contact parent" },
+    { id: "ca-5", label: "Payment overdue for job-7", type: "page", target_id: "/admin/billing", action_type: "Billings", action_label: "Review billing", urgency: "medium", tutor_name: "Omar Hassan", overview_type: "Billing", name: "Job-7", risk_description: "Payment overdue", suggested_action: "Review billing" },
+    { id: "ca-6", label: "Session rescheduled request pending", type: "page", target_id: "/admin/schedule", action_type: "Schedule", action_label: "Review schedule", urgency: "low", tutor_name: "Priya Raman", overview_type: "Schedule", name: "Session Request", risk_description: "Rescheduled request pending", suggested_action: "Review schedule" }
+  ],
+
+  // ---- RECOMMENDED ITEMS ----
+  recommended_items: [
+    { id: "rec-1", label: "Schedule follow-up session", action_type: "Schedule", action_label: "Schedule" },
+    { id: "rec-2", label: "Review student progress report", action_type: "Reports", action_label: "View Report" },
+    { id: "rec-3", label: "Send encouragement message", action_type: "Communication", action_label: "Send Message" }
+  ],
+
+  // ---- POSITIVE TRENDS ----
+  positive_trends: [
+    "Haven't missed a session in 5 weeks",
+    "Engagement score increased by 15% this month",
+    "Consistently submitting assignments on time"
+  ],
+
+  // ---- UPLOADED DOCUMENTS ----
+  uploaded_documents: [
+    { id: "doc-1", name: "Homework 1" },
+    { id: "doc-2", name: "Homework 2" },
+    { id: "doc-3", name: "Homework 3" },
+    { id: "doc-4", name: "Homework 4" }
+  ],
+
+  // ---- RECENT ACTIVITIES ----
+  recent_activities: [
+    { id: "ra-1", description: "New tutor application submitted by Sarah Chen", timestamp: "2025-01-20T14:30:00Z", type: "application" },
+    { id: "ra-2", description: "Session completed: Emma Wilson with Dr. James", timestamp: "2025-01-20T13:15:00Z", type: "session" },
+    { id: "ra-3", description: "Payment processed for job-5", timestamp: "2025-01-20T12:45:00Z", type: "payment" },
+    { id: "ra-4", description: "Tutor profile updated: Michael Brown", timestamp: "2025-01-20T11:20:00Z", type: "profile" },
+    { id: "ra-5", description: "New message from parent: Jennifer Martinez", timestamp: "2025-01-20T10:10:00Z", type: "message" },
+    { id: "ra-6", description: "Session scheduled: Lucas Garcia with Dr. James", timestamp: "2025-01-20T09:30:00Z", type: "session" },
+    { id: "ra-7", description: "Report submitted: Post-session report for job-3", timestamp: "2025-01-20T08:15:00Z", type: "report" },
+    { id: "ra-8", description: "Tutor application approved: David Kim", timestamp: "2025-01-19T16:45:00Z", type: "application" },
+    { id: "ra-9", description: "Billing statement generated for January", timestamp: "2025-01-19T15:00:00Z", type: "billing" },
+    { id: "ra-10", description: "Session cancelled: Olivia Taylor with Dr. James", timestamp: "2025-01-19T14:20:00Z", type: "session" }
   ],
 
   // ---- ALERTS / NUDGES ----
