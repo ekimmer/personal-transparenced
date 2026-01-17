@@ -33,7 +33,7 @@ class ErrorBoundary extends React.Component {
           <div className="text-center">
             <h1 className="text-2xl font-bold text-red-600 mb-4">Something went wrong</h1>
             <p className="text-gray-600 mb-4">We're sorry, but something unexpected happened.</p>
-            <button 
+            <button
               onClick={() => window.location.reload()}
               className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
             >
@@ -62,7 +62,7 @@ const InnerRouter = () => {
     const createRouteElement = (route) => {
       const componentElement = (
         <ErrorBoundary>
-          <RouteGuard 
+          <RouteGuard
             middleware={route.middleware}
             user={user}
             userRole={userRole}
@@ -122,7 +122,8 @@ const InnerRouter = () => {
   return (
     <>
       <Routes>{routes}</Routes>
-      {isDevops && <RoleSwitcher />}
+      {/* {isDevops && <RoleSwitcher />} */}
+      <RoleSwitcher />
     </>
   )
 }
