@@ -18,9 +18,9 @@ export default function RoleSwitcher({}) {
   const ref = useRef(null)
 
   // Only show in development/devops mode
-  if (!isDevops) {
-    return null
-  }
+  // if (!isDevops) {
+  //   return null
+  // }
 
   useEffect(() => {
     function handleClickOutside(event) {
