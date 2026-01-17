@@ -4,8 +4,18 @@ import { createRoleChain, createPermissionChain } from './middleware.jsx';
 // Route metadata and configuration
 export const ROUTE_CONFIG = {
   public: {
-    landing: {
+    home: {
       path: '/',
+      name: 'Home',
+      component: lazy(() => import('../components/HomeRedirect.jsx')),
+      meta: {
+        title: 'TransparencEd',
+        description: 'Transparent education platform',
+        requiresAuth: false
+      }
+    },
+    landing: {
+      path: '/landing',
       name: 'Landing',
       component: lazy(() => import('../pages/public/PublicLanding.jsx')),
       layout: lazy(() => import('../layouts/PublicLayout.jsx')),

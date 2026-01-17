@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react"
+import { useNavigate } from "react-router-dom"
 import { UserCog, ChevronUp, ChevronDown } from "lucide-react" // icons
 import { useUser } from "../contexts/UserContext"
 import { ROUTE_CONFIG } from "../routes/config"
@@ -15,12 +16,13 @@ export default function RoleSwitcher({}) {
   const [open, setOpen] = useState(false)
   const roles = Object.keys(ROLES)
   const { role: userRole, changeRole, user, isDevops } = useUser();
+  const navigate = useNavigate()
   const ref = useRef(null)
 
   // Only show in development/devops mode
-  // if (!isDevops) {
-  //   return null
-  // }
+  if (!isDevops) {
+    return null
+  }
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -48,7 +50,7 @@ export default function RoleSwitcher({}) {
         localStorage.setItem('fakeUserRole', role)
       }
       
-      // Change role in context
+      // Change role in context first (this will update state immediately)
       changeRole(role)
       
       // Get dashboard route for the new role
@@ -63,15 +65,17 @@ export default function RoleSwitcher({}) {
         }
       }
       
-      // Navigate to dashboard and refresh
-      // This ensures we land on the correct dashboard after refresh
-      window.location.href = dashboardPath
+      // Navigate using React Router (no page reload, faster)
+      // Use a small delay to ensure state has updated
+      setTimeout(() => {
+        navigate(dashboardPath, { replace: true })
+      }, 10)
     }
     setOpen(false);
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
+    <div ref={ref} className="fixed bottom-4 right-4 z-50">
       {/* Floating button */}
       <button
         onClick={() => setOpen((prev) => !prev)}
@@ -90,11 +94,10 @@ export default function RoleSwitcher({}) {
           {roles.map((role) => (
             <button
               key={role}
-              onClick={() => {
-                editRole(ROLES[role])
-                setOpen(false)
-              }}
-              className="block w-full px-4 py-2 text-sm text-left hover:bg-gray-100 transition"
+              onClick={() => editRole(ROLES[role])}
+              className={`block w-full px-4 py-2 text-sm text-left hover:bg-gray-100 transition ${
+                userRole === ROLES[role] ? 'bg-blue-50 font-medium' : ''
+              }`}
             >
               {role}
             </button>
