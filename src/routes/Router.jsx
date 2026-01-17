@@ -122,8 +122,7 @@ const InnerRouter = () => {
   return (
     <>
       <Routes>{routes}</Routes>
-      {/* {isDevops && <RoleSwitcher />} */}
-      <RoleSwitcher />
+      {isDevops && <RoleSwitcher />}
     </>
   )
 }

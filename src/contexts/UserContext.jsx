@@ -8,7 +8,10 @@ export const UserProvider = ({ children }) => {
   
   const isLocal = window.location.hostname === 'localhost' || 
                   window.location.hostname === '127.0.0.1'
-  const isDevops = authRole === 'devops' || isLocal
+  const isDevelopment = isLocal || import.meta.env.DEV
+  // Enable devops mode in development OR if user has devops role OR if env var is set
+  const enableDevopsMode = import.meta.env.VITE_ENABLE_DEVOPS_MODE === 'true'
+  const isDevops = authRole === 'devops' || isDevelopment || enableDevopsMode
 
   // Read role from localStorage synchronously on initial render (for RoleSwitcher)
   const getInitialRole = () => {
