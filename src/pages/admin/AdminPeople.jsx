@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { data } from '../../data/fake_data';
 
 // Pre-load all icons from assets/layouticons using Vite's glob import
-const iconModules = import.meta.glob('../../assets/layouticons/*.{png,jpg,jpeg,svg}', { 
+const iconModules = import.meta.glob('../../assets/layouticons/*.{png,jpg,jpeg,svg}', {
   eager: true,
   import: 'default'
 })
@@ -14,12 +14,12 @@ const iconModules = import.meta.glob('../../assets/layouticons/*.{png,jpg,jpeg,s
  */
 const getIconPath = (iconName) => {
   if (!iconName) return null
-  
+
   const iconKey = `../../assets/layouticons/${iconName.trim()}`
   const iconModule = iconModules[iconKey]
-  
+
   if (!iconModule) return null
-  
+
   // Handle both direct URL strings and module objects
   return typeof iconModule === 'string' ? iconModule : (iconModule?.default || iconModule)
 }
@@ -40,7 +40,7 @@ function AdminPeople() {
     today.setHours(0, 0, 0, 0);
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    
+
     const tutorsWithSessionsToday = new Set(
       data.sessions
         .filter(s => {
@@ -51,12 +51,12 @@ function AdminPeople() {
         .map(s => s.tutor_id)
         .filter(Boolean)
     ).size;
-    
+
     const totalTutors = data.users.filter(u => u.role === 'tutor').length;
     setTutorsOnline(tutorsWithSessionsToday || Math.floor(totalTutors * 0.6));
 
     // Calculate currently in session - count sessions with status "active" or "in-progress"
-    const activeSessions = data.sessions.filter(s => 
+    const activeSessions = data.sessions.filter(s =>
       s.status === 'active' || s.status === 'in-progress' || s.status === 'in_progress'
     ).length;
     setCurrentlyInSession(activeSessions);
@@ -190,7 +190,7 @@ function AdminPeople() {
     // Remove duplicates and return with relationship data
     const uniquePeople = [];
     const seenIds = new Set();
-    
+
     people.forEach(person => {
       if (!seenIds.has(person.id)) {
         seenIds.add(person.id);
@@ -216,7 +216,7 @@ function AdminPeople() {
           <h1 className="text-xl font-semibold text-[#59528C]">
             PEOPLE
           </h1>
-          
+
           <div className="flex items-center gap-6 select-none">
             {/* Tutors Online */}
             <div className="flex items-center gap-2">
@@ -225,7 +225,7 @@ function AdminPeople() {
                 <span className="text-[#322C5D] text-sm font-semibold">{tutorsOnline}</span>
               </div>
             </div>
-            
+
             {/* Currently in Session */}
             <div className="flex items-center gap-2">
               <span className="text-[#0D131C] font-medium">Currently in Session</span>
@@ -243,17 +243,16 @@ function AdminPeople() {
               <button
                 key={tab}
                 onClick={() => setSelectedTab(tab)}
-                className={`font-medium transition-colors ${
-                  selectedTab === tab
+                className={`font-medium transition-colors ${selectedTab === tab
                     ? 'text-[#59528C] underline decoration-2 underline-offset-2'
                     : 'text-[#9993C7]'
-                }`}
+                  }`}
               >
                 {tab}
               </button>
             ))}
           </div>
-          
+
           {/* Right section */}
           <div className="flex items-center gap-3">
             {/* Export Data Button */}
@@ -288,9 +287,8 @@ function AdminPeople() {
                       setSelectedStudent('all');
                       setIsStudentDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors rounded-t-lg ${
-                      selectedStudent === 'all' ? 'bg-gray-100 font-medium' : 'font-medium'
-                    }`}
+                    className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors rounded-t-lg ${selectedStudent === 'all' ? 'bg-gray-100 font-medium' : 'font-medium'
+                      }`}
                   >
                     All
                   </button>
@@ -301,11 +299,9 @@ function AdminPeople() {
                         setSelectedStudent(student);
                         setIsStudentDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors ${
-                        index === uniqueStudents.length - 1 ? 'rounded-b-lg' : ''
-                      } ${
-                        selectedStudent === student ? 'bg-gray-100 font-medium' : ''
-                      }`}
+                      className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors ${index === uniqueStudents.length - 1 ? 'rounded-b-lg' : ''
+                        } ${selectedStudent === student ? 'bg-gray-100 font-medium' : ''
+                        }`}
                     >
                       {student}
                     </button>
@@ -333,9 +329,8 @@ function AdminPeople() {
                       setSelectedTutor('all');
                       setIsTutorDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors rounded-t-lg ${
-                      selectedTutor === 'all' ? 'bg-gray-100 font-medium' : 'font-medium'
-                    }`}
+                    className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors rounded-t-lg ${selectedTutor === 'all' ? 'bg-gray-100 font-medium' : 'font-medium'
+                      }`}
                   >
                     All
                   </button>
@@ -346,11 +341,9 @@ function AdminPeople() {
                         setSelectedTutor(tutor);
                         setIsTutorDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors ${
-                        index === uniqueTutors.length - 1 ? 'rounded-b-lg' : ''
-                      } ${
-                        selectedTutor === tutor ? 'bg-gray-100 font-medium' : ''
-                      }`}
+                      className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors ${index === uniqueTutors.length - 1 ? 'rounded-b-lg' : ''
+                        } ${selectedTutor === tutor ? 'bg-gray-100 font-medium' : ''
+                        }`}
                     >
                       {tutor}
                     </button>
