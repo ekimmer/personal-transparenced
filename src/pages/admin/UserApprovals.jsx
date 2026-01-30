@@ -11,6 +11,9 @@ const UserApprovals = () => {
     fetchPendingUsers()
   }, [])
 
+  // ============================================
+  // FAKE API CALL - TO BE REPLACED WITH REAL API
+  // ============================================
   const fetchPendingUsers = async () => {
     try {
       setLoading(true)
@@ -51,6 +54,9 @@ const UserApprovals = () => {
       setActionLoading(userId)
       
       // TODO: Create admin endpoint /api/admin/users/:id/approve or /api/admin/users/:id/reject
+      // ============================================
+      // FAKE API CALL - TO BE REPLACED WITH REAL API
+      // ============================================
       const endpoint = `/api/admin/users/${userId}/${action === 'approve' ? 'approve' : 'reject'}`
       const body = action === 'approve' && newRole ? { role: newRole } : {}
 

@@ -19,7 +19,7 @@ function AdminLayout() {
       routeTitles={routeTitles}
       defaultTitle="Admin Dashboard"
       bgColor="bg-white"
-      maxWidth="max-w-7xl mx-auto"
+    // maxWidth="max-w-7xl mx-auto"
     />
   )
 }

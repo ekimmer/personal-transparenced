@@ -5,12 +5,7 @@ import { ROUTE_CONFIG } from './config.jsx'
 import { RouteGuard } from './middleware.jsx'
 import RoleSwitcher from '../components/RoleSwitcher.jsx'
 import PageNotFound from '../pages/templates/PageNotFound.jsx'
-
-const LoadingSpinner = () => (
-  <div className="flex items-center justify-center h-screen">
-    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-700"></div>
-  </div>
-)
+import LoadingSpinner from '../components/general/LoadingSpinner.jsx'
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -52,7 +47,7 @@ const InnerRouter = () => {
   const location = useLocation()
 
   if (loading) {
-    return <LoadingSpinner />
+    return <LoadingSpinner className="h-screen" size="w-16 h-16" offsetClassName="translate-y-16" />
   }
 
   const routes = useMemo(() => {

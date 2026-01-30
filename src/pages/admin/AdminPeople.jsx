@@ -1,40 +1,75 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { adminStyles, getIconPath } from '../../styles/adminStyles';
+import { useURLState } from '../../hooks/useURLState';
+import { AdminTabs } from '../../components/admin';
+
+// ============================================
+// FAKE DATA IMPORT - TO BE REPLACED WITH REAL API
+// ============================================
+// TODO: Replace this import with actual API service calls
 import { data } from '../../data/fake_data';
-
-// Pre-load all icons from assets/layouticons using Vite's glob import
-const iconModules = import.meta.glob('../../assets/layouticons/*.{png,jpg,jpeg,svg}', {
-  eager: true,
-  import: 'default'
-})
-
-/**
- * Helper function to get icon path
- * @param {string} iconName - Name of the icon file (e.g., 'Home.svg')
- * @returns {string|null} - Path to the icon or null if not found
- */
-const getIconPath = (iconName) => {
-  if (!iconName) return null
-
-  const iconKey = `../../assets/layouticons/${iconName.trim()}`
-  const iconModule = iconModules[iconKey]
-
-  if (!iconModule) return null
-
-  // Handle both direct URL strings and module objects
-  return typeof iconModule === 'string' ? iconModule : (iconModule?.default || iconModule)
-}
+// ============================================
 
 function AdminPeople() {
   const [tutorsOnline, setTutorsOnline] = useState(0);
   const [currentlyInSession, setCurrentlyInSession] = useState(0);
-  const [selectedTab, setSelectedTab] = useState('ALL');
+
+  // ======================================================
+  // URL + localStorage state for the People tab selection
+  // - URL is the source of truth when present (shareable)
+  // - localStorage is a fallback default when URL is absent
+  // ======================================================
+  const STORAGE_KEY = 'admin.people.tab';
+  const [tabParam, setTabParam] = useURLState('tab', null);
+
+  const tabFromStorage = useMemo(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const selectedTab = useMemo(() => {
+    const normalize = (v) => (typeof v === 'string' ? v.trim().toUpperCase() : '');
+    const urlTab = normalize(tabParam);
+    if (['STUDENTS', 'TUTORS', 'PARENTS', 'ALL'].includes(urlTab)) return urlTab;
+
+    const storedTab = normalize(tabFromStorage);
+    if (['STUDENTS', 'TUTORS', 'PARENTS', 'ALL'].includes(storedTab)) return storedTab;
+
+    return 'ALL';
+  }, [tabParam, tabFromStorage]);
+
+  const setSelectedTab = (nextTab) => {
+    const normalized = typeof nextTab === 'string' ? nextTab.trim().toUpperCase() : 'ALL';
+    const safe = ['STUDENTS', 'TUTORS', 'PARENTS', 'ALL'].includes(normalized) ? normalized : 'ALL';
+    setTabParam(safe);
+    try {
+      localStorage.setItem(STORAGE_KEY, safe);
+    } catch {
+      // ignore storage failures (private mode, blocked, etc.)
+    }
+  };
+
+  // If URL doesn't specify a tab, promote the localStorage/default into the URL
+  useEffect(() => {
+    const normalized = typeof tabParam === 'string' ? tabParam.trim().toUpperCase() : '';
+    if (['STUDENTS', 'TUTORS', 'PARENTS', 'ALL'].includes(normalized)) return;
+    setTabParam(selectedTab);
+  }, [tabParam, selectedTab, setTabParam]);
+
   const [isStudentDropdownOpen, setIsStudentDropdownOpen] = useState(false);
   const [isTutorDropdownOpen, setIsTutorDropdownOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState('all');
   const [selectedTutor, setSelectedTutor] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
+  // ============================================
+  // FAKE DATA USAGE - TO BE REPLACED WITH REAL API
+  // ============================================
   useEffect(() => {
+    // TODO: Replace with API call: GET /api/admin/people/stats
     // Calculate tutors online - count unique tutors with sessions today
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -61,6 +96,7 @@ function AdminPeople() {
     ).length;
     setCurrentlyInSession(activeSessions);
   }, []);
+  // ============================================
 
   // Close dropdowns when clicking outside
   useEffect(() => {
@@ -79,7 +115,11 @@ function AdminPeople() {
     }
   }, [isStudentDropdownOpen, isTutorDropdownOpen]);
 
+  // ============================================
+  // FAKE DATA USAGE - TO BE REPLACED WITH REAL API
+  // ============================================
   // Get unique students and tutors for dropdowns
+  // TODO: Replace with API call: GET /api/admin/people/students and GET /api/admin/people/tutors
   const uniqueStudents = useMemo(() => {
     const students = data.users.filter(u => u.role === 'student');
     return students.map(s => `${s.firstName || s.first_name || ''} ${s.lastName || s.last_name || ''}`.trim() || s.email || 'Unknown').filter(Boolean);
@@ -91,6 +131,7 @@ function AdminPeople() {
   }, []);
 
   // Filter and get people to display
+  // TODO: Replace with API call: GET /api/admin/people with filters
   const filteredPeople = useMemo(() => {
     let people = [];
 
@@ -207,30 +248,31 @@ function AdminPeople() {
 
     return uniquePeople;
   }, [selectedTab, selectedStudent, selectedTutor, searchQuery]);
+  // ============================================
 
   return (
-    <div className="min-h-screen bg-white select-none">
-      <div className="max-w-7xl mx-auto px-2 py-8">
+    <div className={adminStyles.pageContainer}>
+      <div className={adminStyles.contentContainer}>
         {/* Header Row */}
         <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-[#59528C]">
+          <h1 className="text-xl font-semibold text-admin-300">
             PEOPLE
           </h1>
 
           <div className="flex items-center gap-6 select-none">
             {/* Tutors Online */}
             <div className="flex items-center gap-2">
-              <span className="text-[#0D131C] font-medium">Tutors Online</span>
-              <div className="w-8 h-8 rounded-full bg-white border-2 border-[#322C5D] flex items-center justify-center">
-                <span className="text-[#322C5D] text-sm font-semibold">{tutorsOnline}</span>
+              <span className="text-main-grey-400 font-medium">Tutors Online</span>
+              <div className="w-8 h-8 rounded-full bg-white border-2 border-admin-400 flex items-center justify-center">
+                <span className="text-admin-400 text-sm font-semibold">{tutorsOnline}</span>
               </div>
             </div>
 
             {/* Currently in Session */}
             <div className="flex items-center gap-2">
-              <span className="text-[#0D131C] font-medium">Currently in Session</span>
-              <div className="w-8 h-8 rounded-full bg-white border-2 border-[#322C5D] flex items-center justify-center">
-                <span className="text-[#322C5D] text-sm font-semibold">{currentlyInSession}</span>
+              <span className="text-main-grey-400 font-medium">Currently in Session</span>
+              <div className="w-8 h-8 rounded-full bg-white border-2 border-admin-400 flex items-center justify-center">
+                <span className="text-admin-400 text-sm font-semibold">{currentlyInSession}</span>
               </div>
             </div>
           </div>
@@ -238,25 +280,16 @@ function AdminPeople() {
 
         {/* Tabs Row */}
         <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            {['STUDENTS', 'TUTORS', 'PARENTS', 'ALL'].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setSelectedTab(tab)}
-                className={`font-medium transition-colors ${selectedTab === tab
-                    ? 'text-[#59528C] underline decoration-2 underline-offset-2'
-                    : 'text-[#9993C7]'
-                  }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
+          <AdminTabs
+            tabs={['STUDENTS', 'TUTORS', 'PARENTS', 'ALL']}
+            selectedTab={selectedTab}
+            onTabChange={setSelectedTab}
+          />
 
           {/* Right section */}
           <div className="flex items-center gap-3">
             {/* Export Data Button */}
-            <button className="flex items-center gap-2 px-4 py-2 bg-[#322C5D] text-white rounded-xl hover:opacity-90 transition-opacity">
+            <button className="flex items-center gap-2 px-4 py-2 bg-admin-400 text-white rounded-xl hover:opacity-90 transition-opacity">
               {getIconPath('Documents.svg') && (
                 <img
                   src={getIconPath('Documents.svg')}
@@ -272,7 +305,7 @@ function AdminPeople() {
             <div className="relative student-dropdown-container">
               <button
                 onClick={() => setIsStudentDropdownOpen(!isStudentDropdownOpen)}
-                className="px-4 py-2 border-2 border-[#C6C6C6] rounded-lg text-sm text-[#858789] font-medium bg-white hover:bg-gray-50 transition-colors flex items-center gap-2 min-w-[200px] max-w-[300px]"
+                className="px-4 py-2 border-2 border-main-grey-200 rounded-lg text-sm text-main-grey-300 font-medium bg-white hover:bg-gray-50 transition-colors flex items-center gap-2 min-w-[200px] max-w-[300px]"
               >
                 <span className="whitespace-nowrap">By student:</span>
                 <span className="flex-1 text-left">{selectedStudent === 'all' ? 'All' : selectedStudent}</span>
@@ -281,13 +314,13 @@ function AdminPeople() {
                 </svg>
               </button>
               {isStudentDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white border-2 border-[#C6C6C6] rounded-lg shadow-lg z-10 overflow-hidden">
+                <div className="absolute right-0 mt-2 w-48 bg-white border-2 border-main-grey-200 rounded-lg shadow-lg z-10 overflow-hidden">
                   <button
                     onClick={() => {
                       setSelectedStudent('all');
                       setIsStudentDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors rounded-t-lg ${selectedStudent === 'all' ? 'bg-gray-100 font-medium' : 'font-medium'
+                    className={`w-full text-left px-4 py-2 text-sm text-main-grey-300 hover:bg-gray-50 transition-colors rounded-t-lg ${selectedStudent === 'all' ? 'bg-gray-100 font-medium' : 'font-medium'
                       }`}
                   >
                     All
@@ -299,7 +332,7 @@ function AdminPeople() {
                         setSelectedStudent(student);
                         setIsStudentDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors ${index === uniqueStudents.length - 1 ? 'rounded-b-lg' : ''
+                      className={`w-full text-left px-4 py-2 text-sm text-main-grey-300 hover:bg-gray-50 transition-colors ${index === uniqueStudents.length - 1 ? 'rounded-b-lg' : ''
                         } ${selectedStudent === student ? 'bg-gray-100 font-medium' : ''
                         }`}
                     >
@@ -314,7 +347,7 @@ function AdminPeople() {
             <div className="relative tutor-dropdown-container">
               <button
                 onClick={() => setIsTutorDropdownOpen(!isTutorDropdownOpen)}
-                className="px-4 py-2 border-2 border-[#C6C6C6] rounded-lg text-sm text-[#858789] font-medium bg-white hover:bg-gray-50 transition-colors flex items-center gap-2 min-w-[200px] max-w-[300px]"
+                className="px-4 py-2 border-2 border-main-grey-200 rounded-lg text-sm text-main-grey-300 font-medium bg-white hover:bg-gray-50 transition-colors flex items-center gap-2 min-w-[200px] max-w-[300px]"
               >
                 <span className="whitespace-nowrap">By tutor:</span>
                 <span className="flex-1 text-left">{selectedTutor === 'all' ? 'All' : selectedTutor}</span>
@@ -323,13 +356,13 @@ function AdminPeople() {
                 </svg>
               </button>
               {isTutorDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white border-2 border-[#C6C6C6] rounded-lg shadow-lg z-10 overflow-hidden">
+                <div className="absolute right-0 mt-2 w-48 bg-white border-2 border-main-grey-200 rounded-lg shadow-lg z-10 overflow-hidden">
                   <button
                     onClick={() => {
                       setSelectedTutor('all');
                       setIsTutorDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors rounded-t-lg ${selectedTutor === 'all' ? 'bg-gray-100 font-medium' : 'font-medium'
+                    className={`w-full text-left px-4 py-2 text-sm text-main-grey-300 hover:bg-gray-50 transition-colors rounded-t-lg ${selectedTutor === 'all' ? 'bg-gray-100 font-medium' : 'font-medium'
                       }`}
                   >
                     All
@@ -341,7 +374,7 @@ function AdminPeople() {
                         setSelectedTutor(tutor);
                         setIsTutorDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-4 py-2 text-sm text-[#858789] hover:bg-gray-50 transition-colors ${index === uniqueTutors.length - 1 ? 'rounded-b-lg' : ''
+                      className={`w-full text-left px-4 py-2 text-sm text-main-grey-300 hover:bg-gray-50 transition-colors ${index === uniqueTutors.length - 1 ? 'rounded-b-lg' : ''
                         } ${selectedTutor === tutor ? 'bg-gray-100 font-medium' : ''
                         }`}
                     >
@@ -359,10 +392,10 @@ function AdminPeople() {
                 placeholder="Search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="px-4 py-2 pr-10 border-2 border-[#C6C6C6] rounded-lg text-sm text-[#858789] font-medium bg-white focus:outline-none focus:border-[#59528C] min-w-[200px]"
+                className="px-4 py-2 pr-10 border-2 border-main-grey-200 rounded-lg text-sm text-main-grey-300 font-medium bg-white focus:outline-none focus:border-admin-300 min-w-[200px]"
               />
               <svg
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#858789] pointer-events-none"
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-main-grey-300 pointer-events-none"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -401,7 +434,7 @@ function AdminPeople() {
             </div>
           </div>
           {/* Horizontal separator line */}
-          <div className="mt-4 border-t-2 border-[#C6C6C6]"></div>
+          <div className="mt-4 border-t-2 border-main-grey-200"></div>
         </div>
 
         {/* Table Rows */}
@@ -425,26 +458,26 @@ function AdminPeople() {
 
               {/* Name */}
               <div className="text-left">
-                <span className="text-[#0D131C]">{person.fullName}</span>
+                <span className="text-main-grey-400">{person.fullName}</span>
               </div>
 
               {/* Tutors */}
               <div className="text-left">
-                <span className="text-[#0D131C]">
+                <span className="text-main-grey-400">
                   {person.role === 'student' ? (person.tutors.length > 0 ? person.tutors.join(', ') : '-') : '-'}
                 </span>
               </div>
 
               {/* Parents */}
               <div className="text-left">
-                <span className="text-[#0D131C]">
+                <span className="text-main-grey-400">
                   {person.role === 'student' ? (person.parents.length > 0 ? person.parents.join(', ') : '-') : '-'}
                 </span>
               </div>
 
               {/* Role */}
               <div className="text-left">
-                <span className="text-[#0D131C] capitalize">{person.role}</span>
+                <span className="text-main-grey-400 capitalize">{person.role}</span>
               </div>
 
               {/* Message Button */}
@@ -454,7 +487,7 @@ function AdminPeople() {
                     // TODO: Implement message functionality
                     console.log('Message', person.id);
                   }}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-[#322C5D] text-white text-sm font-medium rounded-lg hover:opacity-90 transition-opacity"
+                  className="flex items-center gap-2 px-3 py-1.5 bg-admin-400 text-white text-sm font-medium rounded-lg hover:opacity-90 transition-opacity"
                 >
                   {getIconPath('Communication.svg') && (
                     <img

@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { User, Bell, Shield, Settings, Save, CheckCircle, AlertCircle, Server, Users, Loader2, LogOut } from 'lucide-react';
 import TwoFactorSettings from '../../components/TwoFactorSettings';
+import { adminStyles } from '../../styles/adminStyles';
 
 const AdminSettings = () => {
   const {
@@ -143,7 +144,7 @@ const AdminSettings = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className={`${adminStyles.pageContainer} flex items-center justify-center`}>
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin text-blue-600 mx-auto mb-4" />
           <p className="text-gray-600">Loading settings...</p>
@@ -154,7 +155,7 @@ const AdminSettings = () => {
 
   if (!isReady) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className={`${adminStyles.pageContainer} flex items-center justify-center`}>
         <div className="text-center">
           <AlertCircle className="h-8 w-8 text-red-600 mx-auto mb-4" />
           <p className="text-gray-600">Failed to load settings. Please try refreshing the page.</p>
@@ -164,8 +165,8 @@ const AdminSettings = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={adminStyles.pageContainer}>
+      <div className={adminStyles.contentContainer}>
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Settings</h1>
           <p className="text-gray-600">Manage system configuration and admin preferences</p>

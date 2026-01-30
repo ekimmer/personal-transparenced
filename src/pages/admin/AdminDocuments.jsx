@@ -1,29 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { adminStyles, getIconPath } from '../../styles/adminStyles';
 
-// Pre-load all icons from assets/layouticons using Vite's glob import
-const iconModules = import.meta.glob('../../assets/layouticons/*.{png,jpg,jpeg,svg}', { 
-  eager: true,
-  import: 'default'
-})
-
-/**
- * Helper function to get icon path
- * @param {string} iconName - Name of the icon file (e.g., 'Home.svg')
- * @returns {string|null} - Path to the icon or null if not found
- */
-const getIconPath = (iconName) => {
-  if (!iconName) return null
-  
-  const iconKey = `../../assets/layouticons/${iconName.trim()}`
-  const iconModule = iconModules[iconKey]
-  
-  if (!iconModule) return null
-  
-  // Handle both direct URL strings and module objects
-  return typeof iconModule === 'string' ? iconModule : (iconModule?.default || iconModule)
-}
-
-// Fake document data
+// ============================================
+// TEMP DATA - TO BE REPLACED WITH REAL API
+// ============================================
+// TODO: Replace this with actual API call to fetch documents
+// Example: GET /api/admin/documents
 const fakeDocuments = [
   { id: 'doc-1', name: 'Algebra_Quiz_1.pdf', fileType: 'PDF', uploadedBy: 'John Martinez', uploadedByRole: 'Tutor', size: '2.4 MB', uploadedAt: '2025-08-12' },
   { id: 'doc-2', name: 'Grade_Report_Q3.jpg', fileType: 'Image', uploadedBy: 'Michael Chen', uploadedByRole: 'Parent', size: '1.8 MB', uploadedAt: '2025-08-12' },
@@ -161,6 +143,7 @@ const AdminDocuments = () => {
   }, [isFileTypeDropdownOpen, isUploadedByDropdownOpen]);
 
   // Filter documents
+  // TODO: Replace fakeDocuments with real API response
   const filteredDocuments = useMemo(() => {
     let docs = [...fakeDocuments];
 
@@ -186,20 +169,24 @@ const AdminDocuments = () => {
     return docs;
   }, [selectedFileType, selectedUploadedBy, searchQuery]);
 
+  // ============================================
+  // FAKE API CALLS - TO BE REPLACED WITH REAL API
+  // ============================================
   // Handlers
   const handleDownload = (documentId) => {
     console.log('Download', documentId);
-    // TODO: Implement download functionality
+    // TODO: Replace with API call: GET /api/documents/:id/download
   };
 
   const handleDelete = (documentId) => {
     console.log('Delete', documentId);
-    // TODO: Implement delete functionality
+    // TODO: Replace with API call: DELETE /api/documents/:id
   };
+  // ============================================
 
   return (
-    <div className="min-h-screen bg-white select-none">
-      <div className="max-w-7xl mx-auto px-2 py-8">
+    <div className={adminStyles.pageContainer}>
+      <div className={adminStyles.contentContainer}>
         {/* Header Row */}
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-xl font-semibold text-[#59528C]">
