@@ -39,7 +39,8 @@ export const ROUTE_CONFIG = {
     signup: {
       path: '/signup',
       name: 'Signup',
-      component: lazy(() => import('../pages/public/utility/Signup.jsx')),
+      // component: lazy(() => import('../pages/public/utility/Signup.jsx')),
+      component: lazy(() => import('../pages/public/utility/GetStarted.jsx')),
       layout: lazy(() => import('../layouts/PublicLayout.jsx')),
       meta: {
         title: 'Sign Up - TransparencEd',
@@ -636,9 +637,9 @@ export const getRoutePermissions = (path) => {
 export const isRouteAccessible = (path, userRole, userPermissions = []) => {
   const route = getRouteByPath(path);
   if (!route) return false;
-  
+
   if (!route.meta.requiresAuth) return true;
-  
+
   if (route.middleware) {
     // Check if user has required role
     const allowedRoles = route.middleware.options?.allowedRoles;
@@ -646,14 +647,14 @@ export const isRouteAccessible = (path, userRole, userPermissions = []) => {
       return false;
     }
   }
-  
+
   // Check permissions
   const requiredPermissions = route.meta.permissions || [];
   if (requiredPermissions.length > 0) {
-    return requiredPermissions.every(permission => 
+    return requiredPermissions.every(permission =>
       userPermissions.includes(permission)
     );
   }
-  
+
   return true;
 }; 

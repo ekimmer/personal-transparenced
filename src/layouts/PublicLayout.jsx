@@ -7,7 +7,7 @@ import Footer from '../pages/public/components/landing/Footer'
 
 const utility_routes = [
   '/login',
-  '/signup',
+  // '/signup',
   '/forgot-password',
   '/confirm-email',
   '/setup-2fa',
@@ -16,7 +16,7 @@ const utility_routes = [
 export default function PublicLayout() {
   const location = useLocation()
   const isUtilityRoute = utility_routes.includes(location.pathname)
-  
+
   return (
     <>
       {!isUtilityRoute && <PublicNavbar />}
