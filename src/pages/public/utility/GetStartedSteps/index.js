@@ -1,0 +1,6 @@
+export { default as Step1PersonalInfo } from './Step1PersonalInfo'
+export { default as Step2OrganizationSetup } from './Step2OrganizationSetup'
+export { default as Step3TermsPolicies } from './Step3TermsPolicies'
+export { default as Step4AddAdministrators } from './Step4AddAdministrators'
+export { default as Step5AddTutors } from './Step5AddTutors'
+export { default as Step6Confirmation } from './Step6Confirmation'

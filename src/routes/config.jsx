@@ -4,8 +4,18 @@ import { createRoleChain, createPermissionChain } from './middleware.jsx';
 // Route metadata and configuration
 export const ROUTE_CONFIG = {
   public: {
-    landing: {
+    home: {
       path: '/',
+      name: 'Home',
+      component: lazy(() => import('../components/HomeRedirect.jsx')),
+      meta: {
+        title: 'TransparencEd',
+        description: 'Transparent education platform',
+        requiresAuth: false
+      }
+    },
+    landing: {
+      path: '/landing',
       name: 'Landing',
       component: lazy(() => import('../pages/public/PublicLanding.jsx')),
       layout: lazy(() => import('../layouts/PublicLayout.jsx')),
@@ -29,7 +39,8 @@ export const ROUTE_CONFIG = {
     signup: {
       path: '/signup',
       name: 'Signup',
-      component: lazy(() => import('../pages/public/utility/Signup.jsx')),
+      // component: lazy(() => import('../pages/public/utility/Signup.jsx')),
+      component: lazy(() => import('../pages/public/utility/GetStarted.jsx')),
       layout: lazy(() => import('../layouts/PublicLayout.jsx')),
       meta: {
         title: 'Sign Up - TransparencEd',
@@ -267,43 +278,17 @@ export const ROUTE_CONFIG = {
         permissions: ['admin:read']
       }
     },
-    approvals: {
-      path: '/admin/approvals',
-      name: 'User Approvals',
-      component: lazy(() => import('../pages/admin/UserApprovals.jsx')),
+    calendar: {
+      path: '/admin/calendar',
+      name: 'Calendar',
+      component: lazy(() => import('../pages/admin/AdminCalendar.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
       middleware: createRoleChain(['admin']),
       meta: {
-        title: 'User Approvals',
-        description: 'Review and approve pending user registrations',
+        title: 'Calendar',
+        description: 'View and manage calendar events',
         requiresAuth: true,
-        permissions: ['admin:approvals:read', 'admin:approvals:write']
-      }
-    },
-    tutors: {
-      path: '/admin/tutors',
-      name: 'Manage Tutors',
-      component: lazy(() => import('../pages/admin/Tutors.jsx')),
-      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
-      middleware: createRoleChain(['admin']),
-      meta: {
-        title: 'Manage Tutors',
-        description: 'Manage tutor accounts and assignments',
-        requiresAuth: true,
-        permissions: ['admin:tutors:read', 'admin:tutors:write']
-      }
-    },
-    students: {
-      path: '/admin/students',
-      name: 'Manage Students',
-      component: lazy(() => import('../pages/admin/Students.jsx')),
-      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
-      middleware: createRoleChain(['admin']),
-      meta: {
-        title: 'Manage Students',
-        description: 'Manage student accounts and enrollments',
-        requiresAuth: true,
-        permissions: ['admin:students:read', 'admin:students:write']
+        permissions: ['admin:calendar:read']
       }
     },
     reports: {
@@ -319,40 +304,79 @@ export const ROUTE_CONFIG = {
         permissions: ['admin:reports:read']
       }
     },
-    growthPlaybook: {
-      path: '/admin/growthplaybook',
-      name: 'Growth Playbook',
-      component: lazy(() => import('../pages/admin/GrowthPlaybook.jsx')),
+    billing: {
+      path: '/admin/billing',
+      name: 'Billing',
+      component: lazy(() => import('../pages/admin/AdminBilling.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
       middleware: createRoleChain(['admin']),
       meta: {
-        title: 'Growth Playbook',
-        description: 'Growth strategies and playbooks',
+        title: 'Billing',
+        description: 'Manage billing and payments',
         requiresAuth: true,
-        permissions: ['admin:growth:read']
+        permissions: ['admin:billing:read', 'admin:billing:write']
       }
     },
-    system: {
-      path: '/admin/system',
-      name: 'System Management',
-      component: lazy(() => import('../pages/admin/System.jsx')),
+    people: {
+      path: '/admin/people',
+      name: 'People',
+      component: lazy(() => import('../pages/admin/AdminPeople.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
       middleware: createRoleChain(['admin']),
       meta: {
-        title: 'System Management',
-        description: 'System configuration and settings',
+        title: 'People',
+        description: 'Manage people and contacts',
         requiresAuth: true,
-        permissions: ['admin:system:read', 'admin:system:write']
+        permissions: ['admin:people:read', 'admin:people:write']
+      }
+    },
+    jobs: {
+      path: '/admin/jobs',
+      name: 'Jobs',
+      component: lazy(() => import('../pages/admin/AdminJobs.jsx')),
+      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
+      middleware: createRoleChain(['admin']),
+      meta: {
+        title: 'Jobs',
+        description: 'Manage jobs and assignments',
+        requiresAuth: true,
+        permissions: ['admin:jobs:read', 'admin:jobs:write']
+      }
+    },
+    communication: {
+      path: '/admin/communication',
+      name: 'Communication',
+      component: lazy(() => import('../pages/admin/AdminCommunication.jsx')),
+      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
+      middleware: createRoleChain(['admin']),
+      meta: {
+        title: 'Communication',
+        description: 'Manage communications',
+        requiresAuth: true,
+        permissions: ['admin:communication:read', 'admin:communication:write']
+      }
+    },
+    documents: {
+      path: '/admin/documents',
+      name: 'Documents',
+      component: lazy(() => import('../pages/admin/AdminDocuments.jsx')),
+      layout: lazy(() => import('../layouts/AdminLayout.jsx')),
+      middleware: createRoleChain(['admin']),
+      meta: {
+        title: 'Documents',
+        description: 'Manage documents',
+        requiresAuth: true,
+        permissions: ['admin:documents:read', 'admin:documents:write']
       }
     },
     settings: {
       path: '/admin/settings',
-      name: 'Admin Settings',
+      name: 'Settings',
       component: lazy(() => import('../pages/admin/AdminSettings.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
       middleware: createRoleChain(['admin']),
       meta: {
-        title: 'Admin Settings',
+        title: 'Settings',
         description: 'Administrative settings',
         requiresAuth: true,
         permissions: ['admin:settings:read', 'admin:settings:write']
@@ -444,6 +468,19 @@ export const ROUTE_CONFIG = {
         permissions: ['student:read']
       }
     },
+    jobs: {
+      path: '/student/jobs',
+      name: 'Jobs',
+      component: lazy(() => import('../pages/student/StudentJobs.jsx')),
+      layout: lazy(() => import('../layouts/StudentLayout.jsx')),
+      middleware: createRoleChain(['student']),
+      meta: {
+        title: 'Jobs',
+        description: 'View and manage your jobs',
+        requiresAuth: true,
+        permissions: ['student:jobs:read']
+      }
+    },
     calendar: {
       path: '/student/calendar',
       name: 'Calendar',
@@ -500,7 +537,7 @@ export const ROUTE_CONFIG = {
         permissions: ['tutor:read']
       }
     },
-    jobs: {
+    calendar: {
       path: '/tutor/calendar',
       name: 'Calendar',
       component: lazy(() => import('../pages/tutor/TutorCalendar.jsx')),
@@ -508,9 +545,9 @@ export const ROUTE_CONFIG = {
       middleware: createRoleChain(['tutor']),
       meta: {
         title: 'Calendar',
-        description: 'View and manage your tutoring jobs',
+        description: 'View and manage your calendar',
         requiresAuth: true,
-        permissions: ['tutor:jobs:read']
+        permissions: ['tutor:calendar:read']
       }
     },
     crm: {
@@ -600,9 +637,9 @@ export const getRoutePermissions = (path) => {
 export const isRouteAccessible = (path, userRole, userPermissions = []) => {
   const route = getRouteByPath(path);
   if (!route) return false;
-  
+
   if (!route.meta.requiresAuth) return true;
-  
+
   if (route.middleware) {
     // Check if user has required role
     const allowedRoles = route.middleware.options?.allowedRoles;
@@ -610,14 +647,14 @@ export const isRouteAccessible = (path, userRole, userPermissions = []) => {
       return false;
     }
   }
-  
+
   // Check permissions
   const requiredPermissions = route.meta.permissions || [];
   if (requiredPermissions.length > 0) {
-    return requiredPermissions.every(permission => 
+    return requiredPermissions.every(permission =>
       userPermissions.includes(permission)
     );
   }
-  
+
   return true;
 }; 

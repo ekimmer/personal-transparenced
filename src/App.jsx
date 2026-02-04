@@ -7,13 +7,12 @@ function App() {
   const { loading, isDevops, role, user } = useUser();
 
   useEffect(() => {
-    if(!loading) {
+    if(!loading && user) {
       console.log('VERSION', VERSION)
       console.log('Welcome back, ', user?.user_metadata?.display_name)
       console.log('Role', role)
-      console.log("user", user)
     }
-  }, [user, loading])
+  }, [user, loading, role])
 
   if(loading) {
     return (

@@ -1,6 +1,12 @@
+// ============================================
+// FAKE DATA IMPORT - TO BE REPLACED WITH REAL API
+// ============================================
+// TODO: Replace this import with actual API service calls
 import { data } from '../../data/fake_data'
+// ============================================
 
 export default function AdminTutors({ adminId = "u-admin-1" }) {
+  // TODO: Replace with API call: GET /api/admin/:adminId/tutors
   // Find this admin
   const admin = data.users.find(
     (u) => u.id === adminId && u.role === "admin"
