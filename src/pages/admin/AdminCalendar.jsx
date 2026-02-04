@@ -1,8 +1,11 @@
 import React from 'react'
+import NotesTest from '../../supabase/test';
 
 function AdminCalendar() {
   return (
-    <div>AdminCalendar</div>
+    <div>
+      <NotesTest />
+    </div>
   )
 }
 

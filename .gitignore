@@ -192,3 +192,5 @@ cython_debug/
 
 # Apple files
 .DS_Store
+.vercel
+.env*.local
