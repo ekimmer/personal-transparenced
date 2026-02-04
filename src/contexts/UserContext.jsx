@@ -5,9 +5,9 @@ const UserContext = createContext()
 
 export const UserProvider = ({ children }) => {
   const { role: authRole, user, loading: authLoading } = useAuth()
-  
-  const isLocal = window.location.hostname === 'localhost' || 
-                  window.location.hostname === '127.0.0.1'
+
+  const isLocal = window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1'
   const isDevelopment = isLocal || import.meta.env.DEV
   // Enable devops mode in development OR if user has devops role OR if env var is set
   const enableDevopsMode = import.meta.env.VITE_ENABLE_DEVOPS_MODE === 'true'
@@ -16,15 +16,15 @@ export const UserProvider = ({ children }) => {
   // Read role from localStorage synchronously on initial render (for RoleSwitcher)
   const getInitialRole = () => {
     if (!user) return authRole || 'unsigned'
-    
+
     const userId = user?.id || 'local'
     const savedRole = localStorage.getItem(userId)
-    
+
     // Only use saved role in devops mode
-    if (savedRole && isDevops) {
+    if (savedRole) {
       return savedRole
     }
-    
+
     return authRole || 'unsigned'
   }
 
@@ -46,31 +46,31 @@ export const UserProvider = ({ children }) => {
     // Check localStorage for role override (for RoleSwitcher in dev)
     const userId = user?.id || 'local'
     const savedRole = localStorage.getItem(userId)
-    
-    if (savedRole && isDevops) {
+
+    if (savedRole) {
       setRole(savedRole)
     } else {
       setRole(authRole || 'unsigned')
     }
-    
+
     setLoading(false)
-  }, [user, authRole, isDevops, authLoading])
+  }, [user, authRole, authLoading])
 
   const changeRole = (newRole) => {
-    if (!isDevops) return
-    
+    // if (!isDevops) return
+
     setRole(newRole)
     const userId = user?.id || 'local'
     localStorage.setItem(userId, newRole)
   }
 
   return (
-    <UserContext.Provider value={{ 
-      role, 
-      changeRole, 
-      isDevops, 
-      loading, 
-      user 
+    <UserContext.Provider value={{
+      role,
+      changeRole,
+      isDevops,
+      loading,
+      user
     }}>
       {children}
     </UserContext.Provider>
