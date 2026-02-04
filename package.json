@@ -31,7 +31,8 @@
     "react-big-calendar": "^1.19.4",
     "react-dom": "^19.1.0",
     "react-icons": "^5.5.0",
-    "react-router-dom": "^7.6.3"
+    "react-router-dom": "^7.6.3",
+    "vercel": "^50.10.0"
   },
   "devDependencies": {
     "@babel/core": "^7.23.0",

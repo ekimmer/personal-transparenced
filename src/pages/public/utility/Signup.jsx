@@ -273,6 +273,9 @@ export default function SignUpForm() {
                     focusRingColor: 'var(--theme-primary)'
                   }}
                 />
+                {password && confirmPassword && password !== confirmPassword && (
+                  <p className="text-xs" style={{ color: 'var(--theme-text-dark)', opacity: 0.9 }}>Passwords must match</p>
+                )}
               </div>
 
               <p className="text-xs" style={{ color: 'var(--theme-primary)' }}>

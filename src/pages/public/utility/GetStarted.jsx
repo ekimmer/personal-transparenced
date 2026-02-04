@@ -37,14 +37,9 @@ const initialFormData = {
     additionalNotes: '',
 }
 
-function isPasswordValid(pwd) {
-    if (!pwd || pwd.length < 8) return false
-    return /[A-Z]/.test(pwd) && /[a-z]/.test(pwd) && /[0-9]/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)
-}
-
 export default function GetStarted() {
     const { signup } = useAuth()
-    const [step, setStep] = useState(5)
+    const [step, setStep] = useState(1)
     const [formData, setFormData] = useState(initialFormData)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [success, setSuccess] = useState(false)
@@ -80,11 +75,11 @@ export default function GetStarted() {
         setIsSubmitting(true)
         try {
             // 1. Create auth account (useAuth)
-            await signup({
-                fullName: formData.fullName,
-                email: formData.email,
-                password: formData.password,
-            })
+            // await signup({
+            //     fullName: formData.fullName,
+            //     email: formData.email,
+            //     password: formData.password,
+            // })
 
             // 2. TODO: Connect profile/preferences to DB via your hooks, e.g.:
             // - useUserSettings().saveChanges({ phone, timezone, organizationName, ... })
@@ -147,6 +142,7 @@ export default function GetStarted() {
                         onSubmit={handleSubmit}
                         isSubmitting={isSubmitting}
                         onUpdateFormData={handleUpdateFormData}
+                        success={success}
                     />
                 </div>
             </div>

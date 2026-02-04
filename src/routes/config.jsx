@@ -81,6 +81,28 @@ export const ROUTE_CONFIG = {
         requiresAuth: true
       }
     },
+    inviteAcceptParent: {
+      path: '/invite/accept/parent/:token',
+      name: 'Accept Parent Invite',
+      component: lazy(() => import('../pages/public/utility/InviteAcceptParent.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Set Up Your Parent Account - TransparencEd',
+        description: 'Complete your parent profile',
+        requiresAuth: false
+      }
+    },
+    inviteAcceptTutor: {
+      path: '/invite/accept/tutor/:token',
+      name: 'Accept Tutor Invite',
+      component: lazy(() => import('../pages/public/utility/InviteAcceptTutor.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Set Up Your Tutor Account - TransparencEd',
+        description: 'Complete your tutor profile',
+        requiresAuth: false
+      }
+    },
     permissionDenied: {
       path: '/permission-denied',
       name: 'Permission Denied',

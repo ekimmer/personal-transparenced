@@ -449,7 +449,7 @@ const AdminSettings = () => {
                         />
                       </div>
                       {localFormData.newPassword && localFormData.confirmPassword && localFormData.newPassword !== localFormData.confirmPassword && (
-                        <p className="text-sm text-red-600">Passwords do not match</p>
+                        <p className="text-xs text-red-600">Passwords must match</p>
                       )}
                     </div>
                     <div className="mt-6">

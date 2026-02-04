@@ -80,6 +80,9 @@ export default function Step2OrganizationSetup({ data, stepNumber, isLastStep, o
               <img src={visibilityIconUrl} alt="" className="w-5 h-5 cursor-pointer" />
             </button>
           </div>
+          {password && confirmPassword && password !== confirmPassword && (
+            <p className="text-xs text-main-grey-400 mt-1">Passwords must match</p>
+          )}
         </div>
       </div>
 

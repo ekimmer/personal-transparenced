@@ -1,0 +1,9 @@
+The backend needs to be able to do the following:
+
+1. Authentication
+2. Document storage
+3. Messaging (realtime and storage)
+4. Scheduling
+5. Video call
+6. AI / stats on video call transcripts and other data
+7. Misc storage for survey responses, etc
