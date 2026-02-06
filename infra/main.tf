@@ -1,9 +1,4 @@
-terraform {
-  backend "s3" {
-    bucket         = "transparenced-terraform-state"
-    key            = "global/infra.tfstate"
-    region         = "us-east-1"
-    dynamodb_table = "terraform-locks"
-    encrypt        = true
-  }
-}
+module "core"  { source = "./modules/core"  }
+module "auth"  { source = "./modules/auth"  }
+module "data"  { source = "./modules/data"  }
+module "api"   { source = "./modules/api"   }

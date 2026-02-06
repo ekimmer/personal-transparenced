@@ -24,31 +24,10 @@ jobs:
       # Setup Terraform
       - uses: hashicorp/setup-terraform@v3
 
-      # Deploy Core (bootstrap / placeholder)
-      - name: Terraform Init & Apply Core
+      # Deploy all infra (core, auth, data, api) from single root
+      - name: Terraform Init & Apply
         run: |
-          cd infra/core
-          terraform init
-          terraform apply -auto-approve
-
-      # Deploy Auth (Cognito user pool + client)
-      - name: Terraform Init & Apply Auth
-        run: |
-          cd infra/auth
-          terraform init
-          terraform apply -auto-approve
-
-      # Deploy Data (single-table DynamoDB)
-      - name: Terraform Init & Apply Data
-        run: |
-          cd infra/data
-          terraform init
-          terraform apply -auto-approve
-
-      # Deploy API (API Gateway placeholder)
-      - name: Terraform Init & Apply API
-        run: |
-          cd infra/api
+          cd infra
           terraform init
           terraform apply -auto-approve
 
@@ -69,30 +48,9 @@ jobs:
       # Setup Terraform
       - uses: hashicorp/setup-terraform@v3
 
-      # Destroy API first (child stack)
-      - name: Destroy API
+      # Destroy all infra from single root
+      - name: Terraform Init & Destroy
         run: |
-          cd infra/api
-          terraform init
-          terraform destroy -auto-approve
-
-      # Destroy Data
-      - name: Destroy Data
-        run: |
-          cd infra/data
-          terraform init
-          terraform destroy -auto-approve
-
-      # Destroy Auth
-      - name: Destroy Auth
-        run: |
-          cd infra/auth
-          terraform init
-          terraform destroy -auto-approve
-
-      # Destroy Core (last)
-      - name: Destroy Core
-        run: |
-          cd infra/core
+          cd infra
           terraform init
           terraform destroy -auto-approve
