@@ -3,7 +3,7 @@ provider "aws" {
 }
 
 resource "aws_s3_bucket" "tf_state" {
-  bucket = "will-terraform-state"
+  bucket = "transparenced-terraform-state"
 }
 
 resource "aws_dynamodb_table" "tf_locks" {

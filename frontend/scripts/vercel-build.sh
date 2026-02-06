@@ -1,7 +1,6 @@
 #!/bin/sh
 # Only build if frontend/ has changes. Use as Vercel "Ignored Build Step" command.
-# Set in Vercel: Project Settings > General > Ignored Build Step
-# Command: ./frontend/scripts/vercel-build.sh   (or: bash frontend/scripts/vercel-build.sh)
+# With Root Directory = frontend, use:  sh scripts/vercel-build.sh
 
 # Exit 1 = run build, Exit 0 = skip build
 if [ -z "$VERCEL_GIT_PREVIOUS_SHA" ] || [ -z "$VERCEL_GIT_COMMIT_SHA" ]; then
