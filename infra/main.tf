@@ -1,7 +1,4 @@
-resource "aws_s3_bucket" "smoke_test" {
-  bucket = "will-smoke-test-${random_id.suffix.hex}"
-}
-
-resource "random_id" "suffix" {
-  byte_length = 4
-}
+module "core"  { source = "./modules/core"  }
+module "auth"  { source = "./modules/auth"  }
+module "data"  { source = "./modules/data"  }
+module "api"   { source = "./modules/api"   }

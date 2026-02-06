@@ -1,0 +1,6 @@
+| Item type     | PK                        | SK                      | Notes                                    |
+| ------------- | ------------------------- | ----------------------- | ---------------------------------------- |
+| Org metadata  | `ORG#<org_id>`            | `META`                  | Stores org info (name, owner_id)         |
+| User metadata | `USER#<user_id>`          | `META`                  | Stores email, profile info               |
+| Membership    | `ORG#<org_id>`            | `USER#<user_id>`        | Role: owner/admin/tutor/student          |
+| Optional GSI  | `GSI1PK = USER#<user_id>` | `GSI1SK = ORG#<org_id>` | Quickly query all orgs a user belongs to |

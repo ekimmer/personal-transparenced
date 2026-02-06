@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+*.csv
 
 # Editor directories and files
 .vscode/*
@@ -23,6 +24,12 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
