@@ -3,7 +3,8 @@ name: Terraform Infra
 on:
   push:
     paths:
-      - infra/**
+      # - infra/**
+        - infra/bootstrap/*
   workflow_dispatch:
 
 jobs:
