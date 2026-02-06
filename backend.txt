@@ -1,0 +1,106 @@
+The backend needs to be able to do the following:
+
+1. Authentication
+2. Document storage
+3. Messaging (realtime and storage)
+4. Scheduling
+5. Video call
+6. AI / stats on video call transcripts and other data
+7. Misc storage for survey responses, etc
+
+USER AUTHENTICATION / PROFILES
+
+Cognito Authentication
+    Only used for identity
+
+User Profiles -> DynamoDB
+    all information
+
+AUTHENTICATION FLOW
+Owner signs up with information
+    First they do all their org and personal information
+        Cognito:
+            owner Authentication for signin
+        DynamoDB:
+            creates org record
+            creates user record
+            creates user/org record
+
+    Second, they use emails sent out to tutors/admins to invite to their org
+        DynamoDB:
+            create invite record
+
+    Emails need to be sent out not sure how to do this, link to sign up tailored to the right page with information (org, their email)
+
+    Each user does the same thing, puts in personal information
+        Cognito:
+            owner Authentication for signin
+        DynamoDB:
+            creates user record
+            creates user/org record
+            invite records need to be marked that they have been used
+
+    User role (from dynamodb) directs routing
+
+    cognito group "User" (assigned to everyone here)
+
+    Security:
+        Invite links should:
+            Be single-use
+            Expire (24–72h)
+            Not contain org_id directly
+            Use random invite_id (UUID)
+
+DYNAMODB SCHEMA (ATTRIBUTES)
+
+org
+    org_id (PK, String, UUID)
+    name (String)
+    created_at (String, ISO timestamp)
+    created_by (String, user_id of owner)
+    settings (Map, optional)
+
+user
+    user_id (PK, String, Cognito sub)
+    email (String, unique - use GSI for lookups)
+    display_name (String)
+    phone (String, optional)
+    created_at (String, ISO timestamp)
+    updated_at (String, ISO timestamp)
+
+user_org (user membership + role per org)
+    user_id (PK)
+    org_id (SK)
+    role (String: owner | admin | tutor | parent | student)
+    joined_at (String, ISO timestamp)
+    invite_id (String, optional - set when joined via invite)
+    GSI: org_id (PK) + user_id (SK) for listing users in an org
+
+invite
+    invite_id (PK, String, UUID)
+    org_id (String)
+    email (String)
+    role (String: admin | tutor | parent | student)
+    created_by (String, user_id of inviter)
+    created_at (String, ISO timestamp)
+    expires_at (String, ISO timestamp, 24-72h from created)
+    used_at (String, null until consumed, ISO timestamp when used)
+    used_by (String, user_id when consumed, null until used)
+    GSI: email (PK) + expires_at (SK) for validating invite by email
+
+HOW TO IMPLEMENT
+
+Backend (separate repo or api/ folder)
+    - Create DynamoDB tables (Terraform, CDK, or AWS Console)
+    - API: signup (owner), signup (invite), get-invite, create-invite
+    - Lambda or Express/Node: after Cognito confirms sign-up, write org/user/user_org or user/user_org + consume invite
+    - Email: SES + Lambda or transactional service (SendGrid, Postmark) for invite links
+
+This repo (frontend)
+    - GetStarted flow: call backend API after Cognito sign-up to create org + user + user_org
+    - InviteAcceptParent / InviteAcceptTutor: call API to validate invite_id, then after Cognito sign-up call API to consume invite + create user + user_org
+    - Post-login: call API to fetch user's roles from user_org (by Cognito sub), store in UserContext, use for routing
+    - No DynamoDB or Cognito admin logic here—only calls your backend APIs and uses Cognito for sign-in/sign-up
+
+PUSH INFRA TO AWS (Terraform)
+    Use Terraform for DynamoDB, Cognito, etc. Deploy via Spacelift or CI on push.
