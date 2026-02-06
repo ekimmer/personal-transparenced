@@ -1,6 +1,6 @@
 Two-factor authentication for first longin, also expires
     Identifiable data fed into models needs to become deidentified
-
+ 
 CRM::
 Tutor CRM should just be checklist when someone comes in, customizable by tutroing company
     - they need x things done in certain order / timeline AFTER job assignment
