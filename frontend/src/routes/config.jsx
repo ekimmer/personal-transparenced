@@ -113,6 +113,36 @@ export const ROUTE_CONFIG = {
         requiresAuth: false
       }
     },
+    test: {
+      path: '/test',
+      name: 'Test',
+      component: lazy(() => import('../pages/TestPage.jsx')),
+      meta: {
+        title: 'Test - TransparencEd',
+        description: 'Simple test page',
+        requiresAuth: false
+      }
+    },
+    testSignIn: {
+      path: '/test/signin',
+      name: 'Test Sign In',
+      component: lazy(() => import('../pages/test/TestSignIn.jsx')),
+      meta: {
+        title: 'Test Sign In - TransparencEd',
+        description: 'Minimal sign-in for auth testing',
+        requiresAuth: false
+      }
+    },
+    testSignUp: {
+      path: '/test/signup',
+      name: 'Test Sign Up',
+      component: lazy(() => import('../pages/test/TestSignUp.jsx')),
+      meta: {
+        title: 'Test Sign Up - TransparencEd',
+        description: 'Minimal sign-up for auth testing',
+        requiresAuth: false
+      }
+    },
     // Solutions
     forSoloTutors: {
       path: '/solutions/solo-tutors',

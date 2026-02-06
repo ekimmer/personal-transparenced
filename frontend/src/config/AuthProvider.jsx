@@ -11,11 +11,11 @@ const FallbackAuthContext = createContext({
   user: null,
   role: 'unsigned',
   loading: false,
-  login: () => {},
-  logout: () => {},
-  signup: () => {},
-  signInWithGoogle: () => {},
-  setFakeUser: () => {}
+  login: () => { },
+  logout: () => { },
+  signup: () => { },
+  signInWithGoogle: () => { },
+  setFakeUser: () => { }
 })
 
 function OidcAuthInner({ children }) {
@@ -39,10 +39,10 @@ export default function AuthProvider({ children }) {
         role: 'unsigned',
         loading: false,
         login: () => console.warn('Configure VITE_COGNITO_* env vars'),
-        logout: () => {},
+        logout: () => { },
         signup: () => console.warn('Configure VITE_COGNITO_* env vars'),
         signInWithGoogle: () => console.warn('Configure VITE_COGNITO_* env vars'),
-        setFakeUser: () => {}
+        setFakeUser: () => { }
       }}>
         {children}
       </FallbackAuthContext.Provider>
