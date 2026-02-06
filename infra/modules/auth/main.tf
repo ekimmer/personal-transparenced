@@ -1,6 +1,10 @@
-# Cognito User Pool for authentication only
+locals {
+  name_prefix = "tutor-${var.environment}"
+}
+
+# Cognito User Pool for authentication (Hosted UI OIDC + optional direct auth)
 resource "aws_cognito_user_pool" "users" {
-  name = "transparenced-user-pool"
+  name = "${local.name_prefix}-user-pool"
 
   auto_verified_attributes = ["email"]
 
@@ -17,14 +21,32 @@ resource "aws_cognito_user_pool" "users" {
   }
 }
 
+# Domain for Hosted UI (required for OIDC redirect sign-in/sign-up)
+resource "aws_cognito_user_pool_domain" "hosted_ui" {
+  domain       = "${local.name_prefix}-auth"
+  user_pool_id = aws_cognito_user_pool.users.id
+}
+
 resource "aws_cognito_user_pool_client" "web_client" {
-  name           = "web-app-client"
-  user_pool_id   = aws_cognito_user_pool.users.id
+  name         = "web-app-client"
+  user_pool_id = aws_cognito_user_pool.users.id
+
   generate_secret = false
+
+  # Direct auth (e.g. username/password from your form)
   explicit_auth_flows = [
     "ALLOW_USER_PASSWORD_AUTH",
     "ALLOW_REFRESH_TOKEN_AUTH"
   ]
+
+  # Hosted UI (OIDC) — redirect to Cognito for sign-in/sign-up
+  callback_urls = var.callback_urls
+  logout_urls   = var.sign_out_urls
+
+  allowed_oauth_flows_user_pool_client = true
+  allowed_oauth_flows                  = ["code"]
+  allowed_oauth_scopes                 = ["email", "openid", "profile"]
+  supported_identity_providers         = ["COGNITO"]
 }
 
 resource "aws_cognito_user_group" "user" {

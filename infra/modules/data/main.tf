@@ -1,6 +1,6 @@
 # Single-table DynamoDB design: Users, Orgs, Memberships
 resource "aws_dynamodb_table" "entities" {
-  name         = "transparenced-entities"
+  name         = "tutor-${var.environment}-entities"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "PK"
   range_key    = "SK"
@@ -34,7 +34,7 @@ resource "aws_dynamodb_table" "entities" {
   }
 
   tags = {
-    Environment = "dev"
-    Project     = "TransparecEd"
+    Environment = var.environment
+    Project     = "TransparencED"
   }
 }

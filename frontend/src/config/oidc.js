@@ -1,11 +1,11 @@
 /**
  * Cognito OIDC configuration for react-oidc-context
- * Set these env vars in .env.local and Vercel:
+ * Set these env vars in .env.local and your production host:
  *   VITE_COGNITO_REGION
  *   VITE_COGNITO_USER_POOL_ID
  *   VITE_COGNITO_CLIENT_ID
  *   VITE_COGNITO_DOMAIN (e.g. https://xxx.auth.us-east-1.amazoncognito.com - for logout)
- *   VITE_APP_URL (redirect base, e.g. http://localhost:5173 or https://yourapp.vercel.app)
+ *   VITE_APP_URL (redirect base, e.g. http://localhost:5173 or https://yourapp.com)
  */
 
 const region = import.meta.env.VITE_COGNITO_REGION || 'us-east-1'

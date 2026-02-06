@@ -1,5 +1,7 @@
 terraform {
   backend "s3" {
+    # Use workspaces for dev/prod: terraform workspace new dev; terraform workspace new prod
+    # State is stored per workspace (e.g. global/infra.tfstate/env/dev).
     bucket         = "transparenced-terraform-state"
     key            = "global/infra.tfstate"
     region         = "us-east-1"

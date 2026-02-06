@@ -30,7 +30,7 @@ A comprehensive tutoring platform built with React, Vite, and AWS that provides 
 - **Auth**: AWS Cognito (OIDC) via `react-oidc-context` / `oidc-client-ts`
 - **Backend / infra**: AWS (Cognito, API Gateway, Lambda, S3, DynamoDB/RDS) — see [STACK.md](./STACK.md)
 - **Infrastructure**: Terraform (modules: core, auth, data, api)
-- **Deployment**: Frontend on Vercel; infra via GitHub Actions
+- **Deployment**: Infra via GitHub Actions; frontend is a static SPA (deploy anywhere)
 - **Icons**: Lucide React
 - **State**: React Context (UserContext, AuthProvider)
 
@@ -55,7 +55,6 @@ tutor-insight-engine/
 │   │   └── main.jsx
 │   ├── index.html
 │   ├── vite.config.js
-│   ├── vercel.json           # SPA rewrites (fallback to index.html)
 │   └── package.json
 ├── infra/                    # Terraform
 │   ├── main.tf               # core, auth, data, api modules
@@ -68,7 +67,6 @@ tutor-insight-engine/
 │   └── variables.tf
 ├── .github/workflows/
 │   └── infra.yml             # Terraform apply on infra/** changes
-├── vercel.json               # Root Vercel config (build, output, rewrites)
 ├── package.json              # Monorepo root (workspaces: ["frontend"])
 ├── STACK.md                  # AWS services and architecture
 ├── AWS_COGNITO_SETUP.md      # Cognito User Pool + OIDC setup
@@ -140,23 +138,11 @@ tutor-insight-engine/
 
 ## 🚀 Deployment
 
-### Frontend (Vercel)
+### Frontend
 
-1. **Connect** the repo to Vercel.
-2. **Build settings**
-   - **Root Directory**: Either leave empty (build from repo root) or set to `frontend`.
-   - **Build Command**: `npm run build` (root) or `npm run build` (if root is `frontend`).
-   - **Output Directory**: `dist` if root is `frontend`; if root is repo root, use `frontend/dist`.
-3. **Environment variables**: Add the same `VITE_*` vars (Cognito, `VITE_APP_URL` = production URL, etc.).
-4. **SPA routing**: All routes must serve `index.html`. This repo has:
-   - **Root**: `vercel.json` with `rewrites: [{ "source": "/(.*)", "destination": "/index.html" }]`.
-   - **frontend**: `frontend/vercel.json` with the same rewrites (used when Vercel Root Directory is `frontend`).
-5. Deploys run on push (or via Vercel dashboard).
-
-### Custom domain
-
-- In Vercel, add your domain (e.g. transparenced.com) and set `VITE_APP_URL` to that URL.
-- In Cognito, add the production callback and sign-out URLs.
+- Build: `npm run build` (output: `frontend/dist`). Deploy the `dist` folder to any static host (S3 + CloudFront, Netlify, GitHub Pages, etc.).
+- **SPA routing**: Configure your host to serve `index.html` for all routes (e.g. S3/CloudFront error document, or host-specific rewrites).
+- Set `VITE_APP_URL` to your production URL and add that URL to Cognito callback and sign-out URLs.
 
 ### Infrastructure (Terraform)
 
@@ -195,6 +181,7 @@ npm run preview   # Local preview of production build
 
 ## 📄 Docs in repo
 
+- [DEV_SETUP.md](./DEV_SETUP.md) — Dev environment: Terraform dev/prod, outputs, and local `.env` from Terraform
 - [STACK.md](./STACK.md) — AWS services and architecture
 - [AWS_COGNITO_SETUP.md](./AWS_COGNITO_SETUP.md) — Cognito User Pool and OIDC setup
 - `frontend/src/docs/` — Routing, colors, fake users, URL state, etc.

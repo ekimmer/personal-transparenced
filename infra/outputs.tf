@@ -1,0 +1,38 @@
+# Outputs for frontend .env and CI. Use: terraform output -json > dev.outputs.json
+
+output "environment" {
+  description = "Deployed environment (dev / prod)"
+  value       = var.environment
+}
+
+output "aws_region" {
+  description = "AWS region"
+  value       = var.aws_region
+}
+
+# Cognito — for VITE_COGNITO_* and Hosted UI
+output "cognito_user_pool_id" {
+  description = "Cognito User Pool ID"
+  value       = module.auth.user_pool_id
+}
+
+output "cognito_client_id" {
+  description = "Cognito App Client ID (web)"
+  value       = module.auth.client_id
+}
+
+output "cognito_domain_prefix" {
+  description = "Cognito Hosted UI domain prefix"
+  value       = module.auth.domain_prefix
+}
+
+output "cognito_domain_url" {
+  description = "Cognito Hosted UI base URL (for logout and Hosted UI redirect)"
+  value       = "https://${module.auth.domain_prefix}.auth.${var.aws_region}.amazonaws.com"
+}
+
+# API — for VITE_API_URL
+output "api_url" {
+  description = "API Gateway invoke URL (base for backend requests)"
+  value       = module.api.invoke_url
+}

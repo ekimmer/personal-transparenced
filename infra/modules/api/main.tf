@@ -1,13 +1,11 @@
-# Placeholder API Gateway
-# You can extend this later with Lambda integrations
-
+# HTTP API Gateway — one API, one stage per environment (e.g. /dev, /prod)
 resource "aws_apigatewayv2_api" "http_api" {
-  name          = "transparenced-api"
+  name          = "tutor-${var.environment}-api"
   protocol_type = "HTTP"
 }
 
-resource "aws_apigatewayv2_stage" "default_stage" {
+resource "aws_apigatewayv2_stage" "env_stage" {
   api_id      = aws_apigatewayv2_api.http_api.id
-  name        = "$default"
+  name        = var.environment
   auto_deploy = true
 }

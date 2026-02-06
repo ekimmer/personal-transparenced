@@ -11,7 +11,7 @@ Uses **react-oidc-context** and **oidc-client-ts** with Cognito's OIDC endpoints
 3. **App integration** → Create app client:
    - **App type**: Public client
    - **App client name**: e.g. `tutor-insight-web`
-   - **Allowed callback URLs**: `http://localhost:5173`, `https://yourapp.vercel.app` (your prod URL)
+   - **Allowed callback URLs**: `http://localhost:5173`, your production URL (e.g. `https://yourapp.com`)
    - **Allowed sign-out URLs**: Same as above
    - **OpenID Connect scopes**: `openid`, `email`, `profile`
 4. **Domain**: Create a Cognito domain (e.g. `your-app-auth`) for the Hosted UI
@@ -21,7 +21,7 @@ Uses **react-oidc-context** and **oidc-client-ts** with Cognito's OIDC endpoints
 
 ## 2. Environment Variables
 
-Add to `.env.local` and Vercel:
+Add to `frontend/.env.local` and your production host:
 
 ```env
 VITE_COGNITO_REGION=us-east-1
@@ -32,7 +32,7 @@ VITE_APP_URL=http://localhost:5173
 ```
 
 - **VITE_COGNITO_DOMAIN**: From User pool → App integration → Domain (e.g. `https://xxx.auth.us-east-1.amazoncognito.com`) – used for logout redirect
-- **VITE_APP_URL**: Your app origin (localhost for dev, prod URL for Vercel)
+- **VITE_APP_URL**: Your app origin (localhost for dev, prod URL for production)
 
 ---
 
@@ -58,4 +58,4 @@ In App client → **Hosted UI** settings, ensure:
 - [ ] User pool + app client created
 - [ ] Cognito domain created
 - [ ] Callback and sign-out URLs set in app client
-- [ ] Env vars set in .env.local and Vercel
+- [ ] Env vars set in .env.local and production host
