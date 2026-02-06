@@ -194,3 +194,6 @@ cython_debug/
 .DS_Store
 .vercel
 .env*.local
+
+# Archived code (Supabase → AWS pivot)
+archive/

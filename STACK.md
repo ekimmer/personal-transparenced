@@ -1,24 +1,24 @@
 # TransparencED Tutor Insight Engine — Tech Stack
 
-Frontend is deployed on **Vercel**. This document maps your backend requirements to services you can call from the frontend.
+Frontend is deployed on **Vercel**. This document maps your backend requirements to services. **Project uses AWS** (see AWS section below).
 
 ---
 
-## Backend Requirements → Recommended Services
+## Backend Requirements → Recommended Services (AWS)
 
-| Requirement | Recommended Service | Why | Frontend Integration |
-|-------------|---------------------|-----|----------------------|
-| 1. Authentication | **Supabase Auth** | Already in use. JWT, OAuth, email magic links, multi-role support. | `supabase.auth.signIn()`, `supabase.auth.getSession()` |
-| 2. Document storage | **Supabase Storage** | S3-compatible, RLS, public/private buckets, works with existing Supabase setup. | `supabase.storage.from('bucket').upload()` |
-| 3. Messaging (realtime + storage) | **Supabase Realtime + PostgreSQL** | Realtime subscriptions over WebSockets; messages stored in tables. | `supabase.channel().on('postgres_changes', ...)` |
-| 4. Scheduling | **Supabase PostgreSQL** | Sessions, availability, bookings in tables. Use **Vercel Cron** for reminders. | `supabase.from('sessions').select()` |
-| 5. Video call | **Daily.co** or **Twilio Video** | SDKs for React, room creation, recording, low latency. | `daily-js` or `@twilio/video` |
-| 6. AI / stats on transcripts | **Vercel AI SDK + OpenAI** or **Supabase Edge Functions** | Serverless AI runs on Vercel or at the edge. Transcripts → analysis via OpenAI API. | Call API route: `fetch('/api/analyze-transcript', ...)` |
-| 7. Misc storage (surveys, etc.) | **Supabase PostgreSQL** | Structured tables for survey responses and related data. | `supabase.from('survey_responses').insert()` |
+| Requirement | AWS Service | Why | Frontend Integration |
+|-------------|-------------|-----|----------------------|
+| 1. Authentication | **Amazon Cognito** | User pools, JWT, social providers. | Amplify Auth or Cognito SDK |
+| 2. Document storage | **Amazon S3** | Object storage for PDFs, images. | Pre-signed URLs or API route |
+| 3. Messaging (realtime + storage) | **API Gateway WebSockets** + **DynamoDB** | Realtime + message history. | WebSocket + API calls |
+| 4. Scheduling | **DynamoDB** or **RDS** | Sessions, availability tables. | API route → DynamoDB/RDS |
+| 5. Video call | **Amazon Chime SDK** | Meetings, recording, media pipeline. | `amazon-chime-sdk-js` |
+| 6. AI / stats on transcripts | **Amazon Transcribe** + **Amazon Bedrock** | Speech-to-text + LLM analysis. | API route → AWS SDK |
+| 7. Misc storage (surveys, etc.) | **DynamoDB** or **RDS** | Structured storage. | API route → DynamoDB/RDS |
 
 ---
 
-## Recommended Architecture
+## Recommended Architecture (AWS)
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -30,46 +30,28 @@ Frontend is deployed on **Vercel**. This document maps your backend requirements
         │                       │                       │
         ▼                       ▼                       ▼
 ┌───────────────┐    ┌───────────────────┐    ┌───────────────────┐
-│   Supabase    │    │  Vercel Serverless │    │   Video Provider   │
-│               │    │  (API Routes)      │    │  (Daily / Twilio)  │
-│ • Auth        │    │                   │    │                   │
-│ • PostgreSQL  │    │ • /api/analyze-*  │    │ • Room creation   │
-│ • Storage     │    │ • /api/webhooks   │    │ • Recording       │
-│ • Realtime    │    │ • Cron jobs       │    │ • Embed/iframe    │
-└───────────────┘    └───────────────────┘    └───────────────────┘
+│  API Gateway  │    │   AWS Lambda      │    │  Amazon Chime SDK  │
+│  REST + WS    │    │                   │    │                   │
+│               │    │ • Auth (Cognito)  │    │ • Video meetings   │
+│ → Lambda      │    │ • S3 presigned    │    │ • Recording       │
+│ → DynamoDB    │    │ • Transcribe      │    │                   │
+└───────────────┘    │ • Bedrock AI      │    └───────────────────┘
+        │            └───────────────────┘
+        ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│  Cognito | S3 | DynamoDB | RDS | EventBridge | Transcribe | Bedrock     │
+└─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
 ## Service Details
 
-### Supabase (Primary Backend)
+### Amazon Cognito (Auth)
 
-- **Auth**: Email/password, Google OAuth, JWT, session management.
-- **Database**: PostgreSQL for users, sessions, messages, surveys, scheduling.
-- **Storage**: PDFs, images, session materials.
-- **Realtime**: Live messaging, presence, notifications.
-
-**Env vars:**
-```env
-VITE_SUPABASE_URL=https://xxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJ...
-```
-
-**Typical calls:**
-```js
-// Auth
-const { data } = await supabase.auth.signInWithPassword({ email, password })
-
-// DB
-const { data } = await supabase.from('messages').select('*').eq('room_id', id)
-
-// Storage
-await supabase.storage.from('documents').upload(path, file)
-
-// Realtime
-supabase.channel('messages').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, callback)
-```
+- **User pools**: Email/password, social identity providers.
+- **JWT tokens**: Session management, refresh tokens.
+- **Frontend**: Amplify Auth or `amazon-cognito-identity-js`.
 
 ---
 
@@ -142,7 +124,7 @@ VITE_APP_URL=https://your-app.vercel.app
 
 ## Deployment Checklist
 
-- [ ] **Supabase** project created; tables and RLS configured
+- [ ] **AWS** Cognito, S3, DynamoDB/RDS configured
 - [ ] **Vercel** env vars set for frontend and API routes
 - [ ] **Video provider** account and API keys
 - [ ] **OpenAI** API key for transcript analysis
@@ -154,7 +136,7 @@ VITE_APP_URL=https://your-app.vercel.app
 
 The `/api` directory contains an Express API (MongoDB, Passport, Stripe) that appears to be from a different project. For TransparencED:
 
-- Use **Supabase** as the main backend.
+- Use **AWS** (Cognito, S3, DynamoDB, etc.) as the main backend.
 - Use **Vercel serverless functions** for AI, webhooks, cron.
 - Use the Express API only if you intend to migrate or reuse parts of it; otherwise it can be retired or separated into its own service.
 
@@ -241,15 +223,4 @@ AWS_CHIME_MEDIA_PIPELINE_ARN=   # for recording
 # (uses same AWS credentials; Bedrock/Transcribe enabled in region)
 ```
 
-### Trade-offs: Supabase vs AWS
-
-| Aspect | Supabase stack | AWS stack |
-|--------|----------------|-----------|
-| Setup | Faster; hosted Postgres + auth + storage | More wiring (Lambda, API Gateway, Cognito) |
-| Cost | Free tier, then usage-based | Free with credits; otherwise usage-based |
-| Realtime | Built-in | Need API Gateway WebSockets + Lambda |
-| Video | Third-party (Daily/Twilio) | Native Chime SDK |
-| AI | OpenAI (external) | Bedrock / Transcribe (same AWS account) |
-| Best for | Fast iteration, single vendor | Sponsored credits, deeper AWS integration |
-
-Use the **Supabase stack** by default; switch to **AWS** when you have credits and want to consolidate on a single cloud provider.
+Project uses **AWS** as the primary backend (Cognito, S3, DynamoDB, Chime, etc.).
