@@ -8,6 +8,10 @@ const BY_ORG_INDEX = "ByOrg";
 
 exports.handler = async (event) => {
   const orgId = event.pathParameters?.orgId;
+  const callerSub = event.requestContext?.authorizer?.jwt?.claims?.sub;
+  if (!callerSub) {
+    return { statusCode: 401, headers: cors(), body: JSON.stringify({ error: "Unauthorized" }) };
+  }
   if (!orgId) {
     return { statusCode: 400, headers: cors(), body: JSON.stringify({ error: "Missing orgId" }) };
   }
@@ -18,6 +22,17 @@ exports.handler = async (event) => {
   }
 
   try {
+    const membership = await docClient.send(new QueryCommand({
+      TableName: TABLE,
+      IndexName: BY_ORG_INDEX,
+      KeyConditionExpression: "org_id = :orgId AND user_id = :userId",
+      ExpressionAttributeValues: { ":orgId": orgId, ":userId": callerSub },
+      Limit: 1,
+    }));
+    if (!membership.Items || membership.Items.length === 0) {
+      return { statusCode: 403, headers: cors(), body: JSON.stringify({ error: "Forbidden" }) };
+    }
+
     const { Items } = await docClient.send(new QueryCommand({
       TableName: TABLE,
       IndexName: BY_ORG_INDEX,

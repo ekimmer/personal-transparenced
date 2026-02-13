@@ -17,3 +17,8 @@ output "api_execution_arn" {
   description = "API Gateway execution ARN (for Lambda invoke permission). Built from api_id in consumers."
   value       = "arn:aws:execute-api:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:${aws_apigatewayv2_api.http_api.id}/*"
 }
+
+output "jwt_authorizer_id" {
+  description = "API Gateway JWT authorizer ID (Cognito)"
+  value       = aws_apigatewayv2_authorizer.cognito_jwt.id
+}

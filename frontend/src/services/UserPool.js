@@ -1,17 +1,19 @@
 import { CognitoUserPool } from 'amazon-cognito-identity-js';
-import { isDevelopment } from './DevService';
+import { getCognitoConfig } from '../config/cognito';
 
-const poolData = isDevelopment() ? {
-    UserPoolId: import.meta.env.VITE_COGNITO_USER_POOL_ID_DEV,
-    ClientId: import.meta.env.VITE_COGNITO_CLIENT_ID_DEV,
-} : {
-    UserPoolId: import.meta.env.VITE_COGNITO_USER_POOL_ID_PROD,
-    ClientId: import.meta.env.VITE_COGNITO_CLIENT_ID_PROD,
-}
+const cfg = getCognitoConfig()
+const poolData = cfg.configured ? {
+    UserPoolId: cfg.userPoolId,
+    ClientId: cfg.clientId,
+} : null
 
 export const TempUser = {
-    email: 'will.p.schlach@gmail.com',
-    password: 'Password123!',
+    email: import.meta.env.VITE_TEST_USER_EMAIL || '',
+    password: import.meta.env.VITE_TEST_USER_PASSWORD || '',
 }
 
-export default new CognitoUserPool(poolData);
+const fallbackPool = {
+    getCurrentUser: () => null,
+}
+
+export default poolData ? new CognitoUserPool(poolData) : fallbackPool;

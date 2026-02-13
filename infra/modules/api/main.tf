@@ -9,13 +9,12 @@ resource "aws_apigatewayv2_api" "http_api" {
   # CORS is required for browser calls (localhost dev → execute-api domain).
   # This makes API Gateway respond to OPTIONS preflight with the correct headers.
   cors_configuration {
-    allow_origins = [
-      "http://localhost:5173",
-      "http://127.0.0.1:5173",
-    ]
+    allow_origins = var.cors_allowed_origins
 
     allow_methods = [
       "GET",
+      "POST",
+      "PATCH",
       "PUT",
       "DELETE",
       "OPTIONS",
@@ -25,6 +24,18 @@ resource "aws_apigatewayv2_api" "http_api" {
       "authorization",
       "content-type",
     ]
+  }
+}
+
+resource "aws_apigatewayv2_authorizer" "cognito_jwt" {
+  api_id           = aws_apigatewayv2_api.http_api.id
+  name             = "cognito-jwt-authorizer"
+  authorizer_type  = "JWT"
+  identity_sources = ["$request.header.Authorization"]
+
+  jwt_configuration {
+    audience = [var.cognito_client_id]
+    issuer   = "https://cognito-idp.${var.aws_region}.amazonaws.com/${var.cognito_user_pool_id}"
   }
 }
 

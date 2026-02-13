@@ -47,7 +47,7 @@ resource "aws_cognito_user_pool_client" "web_client" {
   callback_urls = var.callback_urls
   logout_urls   = var.sign_out_urls
 
-  prevent_user_existence_errors = "LEGACY"
+  prevent_user_existence_errors = "ENABLED"
 
   allowed_oauth_flows_user_pool_client = true
   allowed_oauth_flows                  = ["code"]
@@ -118,10 +118,10 @@ resource "aws_iam_role_policy" "post_confirmation" {
         Action   = "cognito-idp:AdminAddUserToGroup"
         Resource = "arn:aws:cognito-idp:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:userpool/*"
       }],
-      module.users.users_table_arn != "" ? [{
+      var.users_table_arn != "" ? [{
         Effect   = "Allow"
         Action   = ["dynamodb:PutItem"]
-        Resource = module.users.users_table_arn
+        Resource = var.users_table_arn
       }] : []
     )
   })
@@ -138,7 +138,7 @@ resource "aws_lambda_function" "post_confirmation" {
   environment {
     variables = {
       DEFAULT_GROUP_NAME = var.default_signup_group_name
-      USERS_TABLE_NAME   = module.users.users_table_name
+      USERS_TABLE_NAME   = var.users_table_name
     }
   }
 }

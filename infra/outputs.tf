@@ -53,3 +53,13 @@ output "users_table_arn" {
   description = "DynamoDB users table ARN (for IAM)"
   value       = module.data.users_table_arn
 }
+
+output "entities_table_name" {
+  description = "DynamoDB entities table name (e.g. tutor-dev-entities)"
+  value       = module.data.entities_table_name
+}
+
+output "backend_api_lambda_arn" {
+  description = "Lambda ARN for in-repo Express backend API"
+  value       = module.backend_api.lambda_arn
+}

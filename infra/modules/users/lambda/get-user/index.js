@@ -7,8 +7,15 @@ const TABLE = process.env.USERS_TABLE_NAME;
 
 exports.handler = async (event) => {
   const userId = event.pathParameters?.userId;
+  const callerSub = event.requestContext?.authorizer?.jwt?.claims?.sub;
+  if (!callerSub) {
+    return { statusCode: 401, headers: cors(), body: JSON.stringify({ error: "Unauthorized" }) };
+  }
   if (!userId) {
     return { statusCode: 400, headers: cors(), body: JSON.stringify({ error: "Missing userId" }) };
+  }
+  if (callerSub !== userId) {
+    return { statusCode: 403, headers: cors(), body: JSON.stringify({ error: "Forbidden" }) };
   }
 
   if (!TABLE) {

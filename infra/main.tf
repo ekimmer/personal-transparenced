@@ -1,3 +1,10 @@
+check "workspace_matches_environment" {
+  assert {
+    condition     = terraform.workspace == var.environment
+    error_message = "Workspace/environment mismatch: selected workspace is '${terraform.workspace}' but var.environment is '${var.environment}'. Use matching workspace and tfvars."
+  }
+}
+
 module "core" {
   source = "./modules/core"
 }
@@ -18,8 +25,12 @@ module "data" {
 }
 
 module "api" {
-  source      = "./modules/api"
-  environment = var.environment
+  source               = "./modules/api"
+  environment          = var.environment
+  aws_region           = var.aws_region
+  cognito_user_pool_id = module.auth.user_pool_id
+  cognito_client_id    = module.auth.client_id
+  cors_allowed_origins = var.api_cors_allowed_origins
 }
 
 module "users" {
@@ -27,8 +38,27 @@ module "users" {
   environment          = var.environment
   api_id               = module.api.api_id
   api_execution_arn    = module.api.api_execution_arn
+  api_authorizer_id    = module.api.jwt_authorizer_id
   users_table_name     = module.data.users_table_name
   users_table_arn      = module.data.users_table_arn
   entities_table_name  = module.data.entities_table_name
   entities_table_arn   = module.data.entities_table_arn
+}
+
+module "backend_api" {
+  source               = "./modules/backend_api"
+  environment          = var.environment
+  api_id               = module.api.api_id
+  api_execution_arn    = module.api.api_execution_arn
+  aws_region           = var.aws_region
+  cognito_user_pool_id = module.auth.user_pool_id
+  cognito_client_id    = module.auth.client_id
+  users_table_name     = module.data.users_table_name
+  users_table_arn      = module.data.users_table_arn
+  entities_table_name  = module.data.entities_table_name
+  entities_table_arn   = module.data.entities_table_arn
+  cors_allowed_origins = var.api_cors_allowed_origins
+  app_base_url         = var.app_base_url
+  devops_group_name    = var.devops_group_name
+  ses_from_email       = var.ses_from_email
 }

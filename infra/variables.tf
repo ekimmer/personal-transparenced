@@ -24,8 +24,32 @@ variable "cognito_logout_urls" {
   default     = ["http://localhost:5173", "http://127.0.0.1:5173"]
 }
 
+variable "api_cors_allowed_origins" {
+  description = "Allowed browser origins for API Gateway CORS"
+  type        = list(string)
+  default     = ["http://localhost:5173", "http://127.0.0.1:5173"]
+}
+
 variable "default_signup_group_name" {
   description = "Cognito group to add new users to after email confirmation"
   type        = string
   default     = "User"
+}
+
+variable "app_base_url" {
+  description = "Public frontend base URL used in invite links"
+  type        = string
+  default     = "http://localhost:5173"
+}
+
+variable "devops_group_name" {
+  description = "Cognito group name used for DevOps users"
+  type        = string
+  default     = "DevOps"
+}
+
+variable "ses_from_email" {
+  description = "Optional SES sender email for backend invites"
+  type        = string
+  default     = ""
 }

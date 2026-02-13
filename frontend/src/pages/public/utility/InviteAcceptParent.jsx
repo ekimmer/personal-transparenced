@@ -6,7 +6,7 @@
  */
 import { useState, useEffect } from 'react'
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
-import { getInviteByToken } from '../../../services/inviteService'
+import { getInviteByToken, consumeInvite } from '../../../services/inviteService'
 import {
   Step1Welcome,
   Step2YourInfo,
@@ -38,6 +38,7 @@ export default function InviteAcceptParent() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [inviteLoading, setInviteLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -70,13 +71,23 @@ export default function InviteAcceptParent() {
 
   const handleSubmit = async () => {
     setIsSubmitting(true)
+    setError('')
     try {
-      // TODO: Call API to validate token and create/update parent account
-      // await acceptInvite({ token, fullName: formData.fullName, email: formData.email, password: formData.password })
-      console.log('Accept parent invite', { token, ...formData })
+      await consumeInvite({
+        inviteId: token,
+        role: 'parent',
+        fullName: formData.fullName,
+        email: formData.email,
+        password: formData.password,
+      })
       navigate('/login')
     } catch (err) {
-      console.error(err)
+      if (err?.status === 401) {
+        localStorage.setItem('pending_invite_accept_v1', JSON.stringify({ inviteId: token, role: 'parent' }))
+        navigate('/signup')
+        return
+      }
+      setError(err.message || 'Could not accept invite')
     } finally {
       setIsSubmitting(false)
     }
@@ -109,6 +120,11 @@ export default function InviteAcceptParent() {
             </div>
           </div>
 
+          {error ? (
+            <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          ) : null}
           {inviteLoading ? (
             <div className="min-h-[200px] bg-main-white rounded-xl py-8 px-6 font-inter text-main-grey-400 text-center">
               Loading invite…

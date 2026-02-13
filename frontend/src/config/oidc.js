@@ -1,17 +1,23 @@
 /**
  * Cognito OIDC configuration for react-oidc-context
  * Set these env vars in .env.local and your production host:
- *   VITE_COGNITO_REGION
- *   VITE_COGNITO_USER_POOL_ID
- *   VITE_COGNITO_CLIENT_ID
- *   VITE_COGNITO_DOMAIN (e.g. https://xxx.auth.us-east-1.amazoncognito.com - for logout)
+ *   VITE_COGNITO_REGION (or VITE_AWS_REGION)
+ *   VITE_COGNITO_USER_POOL_ID (or *_DEV/*_PROD variants)
+ *   VITE_COGNITO_CLIENT_ID (or *_DEV/*_PROD variants)
+ *   VITE_COGNITO_DOMAIN (or VITE_AWS_DOMAIN for hosted UI)
  *   VITE_APP_URL (redirect base, e.g. http://localhost:5173 or https://yourapp.com)
  */
+import { isDevelopment } from '../services/DevService'
 
-const region = import.meta.env.VITE_COGNITO_REGION || 'us-east-1'
+const isDev = isDevelopment()
 const userPoolId = import.meta.env.VITE_COGNITO_USER_POOL_ID
+  || (isDev ? import.meta.env.VITE_COGNITO_USER_POOL_ID_DEV : import.meta.env.VITE_COGNITO_USER_POOL_ID_PROD)
 const clientId = import.meta.env.VITE_COGNITO_CLIENT_ID
-const cognitoDomain = import.meta.env.VITE_COGNITO_DOMAIN
+  || (isDev ? import.meta.env.VITE_COGNITO_CLIENT_ID_DEV : import.meta.env.VITE_COGNITO_CLIENT_ID_PROD)
+const region = import.meta.env.VITE_COGNITO_REGION
+  || import.meta.env.VITE_AWS_REGION
+  || (userPoolId?.includes('_') ? userPoolId.split('_')[0] : 'us-east-1')
+const cognitoDomain = import.meta.env.VITE_COGNITO_DOMAIN || import.meta.env.VITE_AWS_DOMAIN
 const appUrl = import.meta.env.VITE_APP_URL || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173')
 
 export function isOidcConfigured() {

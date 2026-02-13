@@ -113,6 +113,17 @@ export const ROUTE_CONFIG = {
         requiresAuth: false
       }
     },
+    inviteAcceptDevops: {
+      path: '/invite/accept/devops/:token',
+      name: 'Accept DevOps Invite',
+      component: lazy(() => import('../pages/public/utility/InviteAcceptDevOps.jsx')),
+      layout: lazy(() => import('../layouts/PublicLayout.jsx')),
+      meta: {
+        title: 'Accept DevOps Invite - TransparencEd',
+        description: 'Claim DevOps access',
+        requiresAuth: false
+      }
+    },
     permissionDenied: {
       path: '/permission-denied',
       name: 'Permission Denied',
@@ -342,7 +353,7 @@ export const ROUTE_CONFIG = {
       name: 'Admin Dashboard',
       component: lazy(() => import('../pages/admin/AdminDashboard.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
-      middleware: createRoleChain(['devops', 'admin']),
+      middleware: createRoleChain(['admin']),
       meta: {
         title: 'Admin Dashboard',
         description: 'Administrative dashboard',
@@ -355,7 +366,7 @@ export const ROUTE_CONFIG = {
       name: 'Calendar',
       component: lazy(() => import('../pages/admin/AdminCalendar.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
-      middleware: createRoleChain(['devops', 'admin']),
+      middleware: createRoleChain(['admin']),
       meta: {
         title: 'Calendar',
         description: 'View and manage calendar events',
@@ -368,7 +379,7 @@ export const ROUTE_CONFIG = {
       name: 'Reports & Analytics',
       component: lazy(() => import('../pages/admin/AdminReports.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
-      middleware: createRoleChain(['devops', 'admin']),
+      middleware: createRoleChain(['admin']),
       meta: {
         title: 'Reports & Analytics',
         description: 'View system reports and analytics',
@@ -381,7 +392,7 @@ export const ROUTE_CONFIG = {
       name: 'Billing',
       component: lazy(() => import('../pages/admin/AdminBilling.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
-      middleware: createRoleChain(['devops', 'admin']),
+      middleware: createRoleChain(['admin']),
       meta: {
         title: 'Billing',
         description: 'Manage billing and payments',
@@ -394,7 +405,7 @@ export const ROUTE_CONFIG = {
       name: 'People',
       component: lazy(() => import('../pages/admin/AdminPeople.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
-      middleware: createRoleChain(['devops', 'admin']),
+      middleware: createRoleChain(['admin']),
       meta: {
         title: 'People',
         description: 'Manage people and contacts',
@@ -407,7 +418,7 @@ export const ROUTE_CONFIG = {
       name: 'Jobs',
       component: lazy(() => import('../pages/admin/AdminJobs.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
-      middleware: createRoleChain(['devops', 'admin']),
+      middleware: createRoleChain(['admin']),
       meta: {
         title: 'Jobs',
         description: 'Manage jobs and assignments',
@@ -420,7 +431,7 @@ export const ROUTE_CONFIG = {
       name: 'Communication',
       component: lazy(() => import('../pages/admin/AdminCommunication.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
-      middleware: createRoleChain(['devops', 'admin']),
+      middleware: createRoleChain(['admin']),
       meta: {
         title: 'Communication',
         description: 'Manage communications',
@@ -433,7 +444,7 @@ export const ROUTE_CONFIG = {
       name: 'Documents',
       component: lazy(() => import('../pages/admin/AdminDocuments.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
-      middleware: createRoleChain(['devops', 'admin']),
+      middleware: createRoleChain(['admin']),
       meta: {
         title: 'Documents',
         description: 'Manage documents',
@@ -446,7 +457,7 @@ export const ROUTE_CONFIG = {
       name: 'Settings',
       component: lazy(() => import('../pages/admin/AdminSettings.jsx')),
       layout: lazy(() => import('../layouts/AdminLayout.jsx')),
-      middleware: createRoleChain(['devops', 'admin']),
+      middleware: createRoleChain(['admin']),
       meta: {
         title: 'Settings',
         description: 'Administrative settings',
@@ -454,6 +465,46 @@ export const ROUTE_CONFIG = {
         permissions: ['admin:settings:read', 'admin:settings:write']
       }
     }
+  },
+
+  // DevOps routes
+  devops: {
+    portal: {
+      path: '/devops/portal',
+      name: 'DevOps Portal',
+      component: lazy(() => import('../pages/admin/DevOpsPortal.jsx')),
+      layout: lazy(() => import('../layouts/DevOpsLayout.jsx')),
+      middleware: createRoleChain(['devops']),
+      meta: {
+        title: 'DevOps Portal',
+        description: 'Invite and manage DevOps team members',
+        requiresAuth: true
+      }
+    },
+    experience: {
+      path: '/devops/experience',
+      name: 'Experience Preview',
+      component: lazy(() => import('../pages/devops/DevOpsExperience.jsx')),
+      layout: lazy(() => import('../layouts/DevOpsLayout.jsx')),
+      middleware: createRoleChain(['devops']),
+      meta: {
+        title: 'Experience Preview',
+        description: 'Temporarily preview role-specific user flows',
+        requiresAuth: true
+      }
+    },
+    visualLab: {
+      path: '/devops/visual-lab',
+      name: 'Visual Lab',
+      component: lazy(() => import('../pages/devops/DevOpsVisualLab.jsx')),
+      layout: lazy(() => import('../layouts/DevOpsLayout.jsx')),
+      middleware: createRoleChain(['devops']),
+      meta: {
+        title: 'Visual Lab',
+        description: 'DevOps local visual control center',
+        requiresAuth: true
+      }
+    },
   },
 
   // Parent routes

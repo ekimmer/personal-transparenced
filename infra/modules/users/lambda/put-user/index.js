@@ -4,11 +4,27 @@ const { DynamoDBDocumentClient, GetCommand, PutCommand } = require("@aws-sdk/lib
 const client = new DynamoDBClient({});
 const docClient = DynamoDBDocumentClient.from(client);
 const TABLE = process.env.USERS_TABLE_NAME;
+const ALLOWED_FIELDS = [
+  "email",
+  "display_name",
+  "phone",
+  "organization_name",
+  "time_zone",
+  "available_times",
+  "profile_complete",
+];
 
 exports.handler = async (event) => {
   const userId = event.pathParameters?.userId;
+  const callerSub = event.requestContext?.authorizer?.jwt?.claims?.sub;
+  if (!callerSub) {
+    return { statusCode: 401, headers: cors(), body: JSON.stringify({ error: "Unauthorized" }) };
+  }
   if (!userId) {
     return { statusCode: 400, headers: cors(), body: JSON.stringify({ error: "Missing userId" }) };
+  }
+  if (callerSub !== userId) {
+    return { statusCode: 403, headers: cors(), body: JSON.stringify({ error: "Forbidden" }) };
   }
 
   let body;
@@ -36,19 +52,25 @@ exports.handler = async (event) => {
 
   const item = {
     userId,
-    email: body.email ?? existing?.email ?? "",
-    display_name: body.display_name ?? existing?.display_name ?? "",
-    phone: body.phone ?? existing?.phone ?? "",
-    organization_name: body.organization_name ?? existing?.organization_name ?? "",
-    time_zone: body.time_zone ?? existing?.time_zone ?? "",
-    available_times: body.available_times ?? existing?.available_times ?? [],
-    profile_complete: body.profile_complete !== undefined ? Boolean(body.profile_complete) : (existing?.profile_complete ?? false),
-    ...body,
+    created_at: existing?.created_at ?? now,
+    updated_at: now,
   };
-  item.userId = userId;
-  item.created_at = existing?.created_at ?? now;
-  item.updated_at = now;
-  if (body.profile_complete !== undefined) item.profile_complete = Boolean(body.profile_complete);
+
+  for (const field of ALLOWED_FIELDS) {
+    if (body[field] !== undefined) {
+      item[field] = field === "profile_complete" ? Boolean(body[field]) : body[field];
+    } else if (existing?.[field] !== undefined) {
+      item[field] = existing[field];
+    }
+  }
+
+  item.email = item.email ?? "";
+  item.display_name = item.display_name ?? "";
+  item.phone = item.phone ?? "";
+  item.organization_name = item.organization_name ?? "";
+  item.time_zone = item.time_zone ?? "";
+  item.available_times = Array.isArray(item.available_times) ? item.available_times : [];
+  item.profile_complete = Boolean(item.profile_complete);
 
   try {
     await docClient.send(new PutCommand({

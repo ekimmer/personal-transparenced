@@ -207,6 +207,29 @@ export const admin_sidebar = {
     }
 }
 
+export const devops_sidebar = {
+    'DevOps Home': {
+        to: '/devops/portal',
+        label: 'DevOps Home',
+        icon: 'Home.svg'
+    },
+    'Invites & Audit': {
+        to: '/devops/portal',
+        label: 'Invites & Audit',
+        icon: 'People.svg'
+    },
+    'Experience Preview': {
+        to: '/devops/experience',
+        label: 'Experience Preview',
+        icon: 'Tasks.svg'
+    },
+    'Visual Lab': {
+        to: '/devops/visual-lab',
+        label: 'Visual Lab',
+        icon: 'Settings.svg'
+    }
+}
+
 export const student_sidebar = {
     'Dashboard': {
         to: '/student/dashboard',

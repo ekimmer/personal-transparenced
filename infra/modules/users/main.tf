@@ -95,9 +95,11 @@ resource "aws_apigatewayv2_integration" "get_user" {
 }
 
 resource "aws_apigatewayv2_route" "get_user" {
-  api_id    = var.api_id
-  route_key = "GET /users/{userId}"
-  target    = "integrations/${aws_apigatewayv2_integration.get_user.id}"
+  api_id             = var.api_id
+  route_key          = "GET /users/{userId}"
+  target             = "integrations/${aws_apigatewayv2_integration.get_user.id}"
+  authorization_type = "JWT"
+  authorizer_id      = var.api_authorizer_id
 }
 
 # --- PUT /users/{userId} (create or update user profile) ---
@@ -138,9 +140,11 @@ resource "aws_apigatewayv2_integration" "put_user" {
 }
 
 resource "aws_apigatewayv2_route" "put_user" {
-  api_id    = var.api_id
-  route_key = "PUT /users/{userId}"
-  target    = "integrations/${aws_apigatewayv2_integration.put_user.id}"
+  api_id             = var.api_id
+  route_key          = "PUT /users/{userId}"
+  target             = "integrations/${aws_apigatewayv2_integration.put_user.id}"
+  authorization_type = "JWT"
+  authorizer_id      = var.api_authorizer_id
 }
 
 # --- DELETE /users/{userId} ---
@@ -181,9 +185,11 @@ resource "aws_apigatewayv2_integration" "delete_user" {
 }
 
 resource "aws_apigatewayv2_route" "delete_user" {
-  api_id    = var.api_id
-  route_key = "DELETE /users/{userId}"
-  target    = "integrations/${aws_apigatewayv2_integration.delete_user.id}"
+  api_id             = var.api_id
+  route_key          = "DELETE /users/{userId}"
+  target             = "integrations/${aws_apigatewayv2_integration.delete_user.id}"
+  authorization_type = "JWT"
+  authorizer_id      = var.api_authorizer_id
 }
 
 # --- GET /orgs/{orgId}/users (query ByOrg GSI on entities table) ---
@@ -224,9 +230,11 @@ resource "aws_apigatewayv2_integration" "list_org_users" {
 }
 
 resource "aws_apigatewayv2_route" "list_org_users" {
-  api_id    = var.api_id
-  route_key = "GET /orgs/{orgId}/users"
-  target    = "integrations/${aws_apigatewayv2_integration.list_org_users.id}"
+  api_id             = var.api_id
+  route_key          = "GET /orgs/{orgId}/users"
+  target             = "integrations/${aws_apigatewayv2_integration.list_org_users.id}"
+  authorization_type = "JWT"
+  authorizer_id      = var.api_authorizer_id
 }
 
 # --- Add more Lambdas here: create lambda/<name>/, aws_lambda_function, aws_apigatewayv2_integration, aws_apigatewayv2_route, aws_lambda_permission ---

@@ -21,7 +21,7 @@ const AdminSettings = () => {
     clearMessages,
     isReady
   } = useUserSettings();
-  const { logout } = useUser();
+  const { logout, group } = useUser();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('profile');
@@ -170,6 +170,15 @@ const AdminSettings = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Settings</h1>
           <p className="text-gray-600">Manage system configuration and admin preferences</p>
+          {group === 'devops' ? (
+            <button
+              type="button"
+              onClick={() => navigate('/devops/portal')}
+              className="mt-4 rounded-md bg-gray-900 px-4 py-2 text-sm text-white hover:bg-black"
+            >
+              Open DevOps Portal
+            </button>
+          ) : null}
         </div>
 
         {(error || successMessage) && (

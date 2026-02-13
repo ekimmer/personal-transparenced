@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import Notification from '../../../components/Notification'
 
 const Login = () => {
-  const { login, signInWithGoogle, role: authRole } = useUser()
+  const { login, signInWithGoogle } = useUser()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
@@ -34,7 +34,6 @@ const Login = () => {
     setIsLoading(true)
 
     try {
-      console.log('Logging in...')
       const loginData = await login({ email, password })
 
       // Check if user has 2FA enabled
@@ -50,13 +49,19 @@ const Login = () => {
       }
 
       // No 2FA or not verified yet - proceed to dashboard
-      console.log(userRole, authRole)
-
       // Check if user needs to set up 2FA
       if (twoFactorStatus.requireSetup && !twoFactorStatus.verified) {
         navigate('/setup-2fa')
       } else {
-        navigate(userRole === 'unsigned' ? '/' : `/${userRole}/dashboard`)
+        const nextRole = loginData?.user?.role || userRole
+        const dashboardByRole = {
+          devops: '/devops/portal',
+          admin: '/admin/dashboard',
+          parent: '/parent/dashboard',
+          tutor: '/tutor/dashboard',
+          student: '/student/dashboard',
+        }
+        navigate(dashboardByRole[nextRole] || '/')
       }
     } catch (err) {
       // Check if it's a pending approval error
@@ -223,6 +228,7 @@ const Login = () => {
 
               {/* Google Sign In */}
               <button
+                type="button"
                 onClick={handleGoogleSignIn}
                 disabled={googleLoading}
                 className="w-full flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold rounded-lg border-2 transition hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"

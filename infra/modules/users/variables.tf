@@ -13,6 +13,11 @@ variable "api_execution_arn" {
   type        = string
 }
 
+variable "api_authorizer_id" {
+  description = "API Gateway JWT authorizer ID"
+  type        = string
+}
+
 variable "users_table_name" {
   description = "DynamoDB users table name"
   type        = string

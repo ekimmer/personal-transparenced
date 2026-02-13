@@ -1,41 +1,193 @@
-/**
- * Thin wrapper around react-oidc-context's useAuth.
- * Maps their API to the shape our app expects: user, role, loading, login, logout, signup, signInWithGoogle.
- */
-import { useAuth } from 'react-oidc-context'
-import { getLogoutUrl } from '../config/oidc'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AuthenticationDetails, CognitoUser } from 'amazon-cognito-identity-js'
+import UserPool from '../services/UserPool'
+import { decodeJwtPayload, getCognitoConfig, normalizeGroups, resolvePrimaryGroup } from '../config/cognito'
 
-function mapUser(oidcUser) {
-  if (!oidcUser?.profile) return null
-  const p = oidcUser.profile
+function mapSessionToUser(session, cognitoUser) {
+  const idTokenJwt = session?.getIdToken?.().getJwtToken?.()
+  const accessTokenJwt = session?.getAccessToken?.().getJwtToken?.()
+  const claims = decodeJwtPayload(idTokenJwt) || {}
+  const groups = normalizeGroups(claims['cognito:groups'])
+  const primaryGroup = resolvePrimaryGroup(groups)
+  const displayName = claims.name || claims.email || cognitoUser?.getUsername?.() || ''
+
   return {
-    id: p.sub,
-    email: p.email,
-    username: p.preferred_username || p.email,
-    user_metadata: { display_name: p.name || p.email },
-    isEmailVerified: p.email_verified === true,
-    role: p['custom:role'] || 'unsigned'
+    id: claims.sub || cognitoUser?.getUsername?.() || '',
+    email: claims.email || '',
+    username: claims.preferred_username || claims.email || cognitoUser?.getUsername?.() || '',
+    user_metadata: { display_name: displayName },
+    isEmailVerified: claims.email_verified === true,
+    role: primaryGroup,
+    group: primaryGroup,
+    groups,
+    id_token: idTokenJwt || '',
+    access_token: accessTokenJwt || '',
   }
 }
 
-export function useAppAuth() {
-  const auth = useAuth()
+function mapOidcUser(oidcUser) {
+  if (!oidcUser?.profile) return null
+  const claims = oidcUser.profile
+  const groups = normalizeGroups(claims['cognito:groups'])
+  const primaryGroup = resolvePrimaryGroup(groups)
+  const role = primaryGroup !== 'unsigned'
+    ? primaryGroup
+    : (claims['custom:role'] || 'unsigned')
+  return {
+    id: claims.sub || '',
+    email: claims.email || '',
+    username: claims.preferred_username || claims.email || '',
+    user_metadata: { display_name: claims.name || claims.email || '' },
+    isEmailVerified: claims.email_verified === true,
+    role,
+    group: primaryGroup,
+    groups,
+    id_token: oidcUser.id_token || '',
+    access_token: oidcUser.access_token || '',
+  }
+}
 
-  const user = auth.isAuthenticated ? mapUser(auth.user) : null
-  const role = user?.role || 'unsigned'
+function getCurrentSessionUser() {
+  return new Promise((resolve) => {
+    try {
+      const cognitoUser = UserPool.getCurrentUser()
+      if (!cognitoUser) {
+        resolve(null)
+        return
+      }
+      cognitoUser.getSession((err, session) => {
+        if (err || !session?.isValid?.()) {
+          resolve(null)
+          return
+        }
+        resolve(mapSessionToUser(session, cognitoUser))
+      })
+    } catch {
+      resolve(null)
+    }
+  })
+}
+
+export function useAppAuth(oidc = null) {
+  const cfg = useMemo(() => getCognitoConfig(), [])
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  const refreshSession = useCallback(async () => {
+    const sessionUser = await getCurrentSessionUser()
+    setUser(sessionUser)
+    setLoading(false)
+    return sessionUser
+  }, [])
+
+  useEffect(() => {
+    refreshSession()
+  }, [refreshSession])
+
+  useEffect(() => {
+    if (oidc?.isAuthenticated && oidc?.user) {
+      const mapped = mapOidcUser(oidc.user)
+      if (mapped) {
+        setUser(mapped)
+        setLoading(false)
+      }
+      return
+    }
+    if (oidc && !oidc.isLoading && !oidc.isAuthenticated) {
+      refreshSession()
+    }
+  }, [oidc?.isAuthenticated, oidc?.isLoading, oidc?.user, refreshSession])
+
+  const login = useCallback(({ email, password } = {}) => {
+    return new Promise((resolve, reject) => {
+      if (!cfg.configured) {
+        reject(new Error('Cognito is not configured'))
+        return
+      }
+      const username = String(email || '').trim().toLowerCase()
+      if (!username || !password) {
+        reject(new Error('Email and password are required'))
+        return
+      }
+      const cognitoUser = new CognitoUser({
+        Username: username,
+        Pool: UserPool,
+      })
+      const authDetails = new AuthenticationDetails({
+        Username: username,
+        Password: password,
+      })
+
+      cognitoUser.authenticateUser(authDetails, {
+        onSuccess: async (session) => {
+          const mapped = mapSessionToUser(session, cognitoUser)
+          setUser(mapped)
+          resolve({ user: mapped, session })
+        },
+        onFailure: (err) => {
+          reject(err)
+        },
+        newPasswordRequired: () => {
+          reject(new Error('New password required. Please complete password challenge in Cognito.'))
+        },
+      })
+    })
+  }, [cfg.configured])
+
+  const redirectHostedUi = useCallback((mode = 'login', provider = '') => {
+    if (!cfg.domain || !cfg.clientId) {
+      throw new Error('Hosted UI is not configured (missing Cognito domain/client ID).')
+    }
+    const base = `${cfg.domain.replace(/\/$/, '')}/${mode}`
+    const query = new URLSearchParams({
+      client_id: cfg.clientId,
+      response_type: 'code',
+      scope: 'openid email profile',
+      redirect_uri: cfg.appUrl,
+    })
+    if (provider) query.set('identity_provider', provider)
+    window.location.href = `${base}?${query.toString()}`
+  }, [cfg.appUrl, cfg.clientId, cfg.domain])
 
   return {
     user,
-    role,
-    loading: auth.isLoading,
-    login: () => auth.signinRedirect(),
+    role: user?.role || 'unsigned',
+    group: user?.group || 'unsigned',
+    groups: user?.groups || [],
+    loading,
+    login,
     logout: async () => {
-      auth.removeUser()
-      const url = getLogoutUrl()
-      if (url) window.location.href = url
+      try {
+        const cognitoUser = UserPool.getCurrentUser()
+        if (cognitoUser) cognitoUser.signOut()
+      } finally {
+        setUser(null)
+        if (oidc?.removeUser) {
+          await oidc.removeUser()
+        }
+        if (cfg.domain && cfg.clientId) {
+          const logoutBase = `${cfg.domain.replace(/\/$/, '')}/logout`
+          const query = new URLSearchParams({
+            client_id: cfg.clientId,
+            logout_uri: cfg.appUrl,
+          })
+          window.location.href = `${logoutBase}?${query.toString()}`
+        }
+      }
     },
-    signup: () => auth.signinRedirect(),
-    signInWithGoogle: () => auth.signinRedirect(),
-    setFakeUser: () => {} // No-op for OIDC (no fake user mode)
+    signup: () => {
+      if (oidc?.signinRedirect) {
+        return oidc.signinRedirect()
+      }
+      return redirectHostedUi('signup')
+    },
+    signInWithGoogle: () => {
+      if (oidc?.signinRedirect) {
+        return oidc.signinRedirect({ extraQueryParams: { identity_provider: 'Google' } })
+      }
+      return redirectHostedUi('login', 'Google')
+    },
+    setFakeUser: () => {},
+    refreshSession,
   }
 }

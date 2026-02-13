@@ -25,6 +25,7 @@ export default function HomeRedirect() {
 
   // Redirect to role-specific dashboard
   const dashboardPaths = {
+    devops: '/devops/portal',
     admin: '/admin/dashboard',
     parent: '/parent/dashboard',
     tutor: '/tutor/dashboard',
