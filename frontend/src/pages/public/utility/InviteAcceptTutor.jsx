@@ -5,8 +5,8 @@
  * Invite details (orgName, inviterName, email) are loaded from backend by token; see services/inviteService.js (fake) until real API.
  */
 import { useState, useEffect } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
-import { getInviteByToken } from '../../../services/inviteService'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { getInviteByToken, consumeInvite } from '../../../services/inviteService'
 import {
   Step1Welcome,
   Step2YourInfo,
@@ -24,6 +24,7 @@ const STEPS = [
 export default function InviteAcceptTutor() {
   const { token } = useParams()
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const emailFromQuery = searchParams.get('email') ?? ''
 
   const [step, setStep] = useState(1)
@@ -38,6 +39,7 @@ export default function InviteAcceptTutor() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
   const [inviteLoading, setInviteLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -70,13 +72,23 @@ export default function InviteAcceptTutor() {
 
   const handleSubmit = async () => {
     setIsSubmitting(true)
+    setError('')
     try {
-      // TODO: Call API to validate token and create/update tutor account
-      // await acceptInvite({ token, fullName: formData.fullName, email: formData.email, password: formData.password })
-      console.log('Accept tutor invite', { token, ...formData })
+      await consumeInvite({
+        inviteId: token,
+        role: 'tutor',
+        fullName: formData.fullName,
+        email: formData.email,
+        password: formData.password,
+      })
       setSuccess(true)
     } catch (err) {
-      console.error(err)
+      if (err?.status === 401) {
+        localStorage.setItem('pending_invite_accept_v1', JSON.stringify({ inviteId: token, role: 'tutor' }))
+        navigate('/signup')
+        return
+      }
+      setError(err.message || 'Could not accept invite')
     } finally {
       setIsSubmitting(false)
     }
@@ -111,6 +123,11 @@ export default function InviteAcceptTutor() {
         </div>
 
         <div className={`w-full ${step === 3 ? 'max-w-4xl' : 'max-w-lg'}`}>
+          {error ? (
+            <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          ) : null}
           {inviteLoading ? (
             <div className="min-h-[200px] bg-main-white rounded-xl py-8 px-6 font-inter text-main-grey-400 text-center">
               Loading invite…

@@ -1,6 +1,6 @@
 # TransparencED Tutor Insight Engine — Tech Stack
 
-Frontend is deployed on **Vercel**. This document maps your backend requirements to services. **Project uses AWS** (see AWS section below).
+This document maps your backend requirements to services. **Project uses AWS** (see AWS section below).
 
 ---
 
@@ -22,7 +22,7 @@ Frontend is deployed on **Vercel**. This document maps your backend requirements
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                         FRONTEND (Vercel)                                │
+│                         FRONTEND (static SPA)                                │
 │  React 19 + Vite + TailwindCSS + React Router                           │
 └───────────────────────────────┬─────────────────────────────────────────┘
                                 │
@@ -55,7 +55,7 @@ Frontend is deployed on **Vercel**. This document maps your backend requirements
 
 ---
 
-### Vercel Serverless Functions (API Routes)
+### Serverless / API (e.g. Lambda, API Gateway)
 
 Use for logic that must run on the server: AI, webhooks, cron.
 
@@ -64,8 +64,7 @@ Use for logic that must run on the server: AI, webhooks, cron.
   - `POST /api/analyze-transcript` — sends transcript to OpenAI, returns stats/insights.
 - **Webhooks**:
   - Stripe, Daily.co, Twilio.
-- **Cron**:
-  - `vercel.json` cron for reminders, cleanup, etc.
+- **Cron**: EventBridge (or similar) to trigger Lambda for reminders, cleanup.
 
 **Env vars:**
 ```env
@@ -86,7 +85,7 @@ STRIPE_WEBHOOK_SECRET=...
 | Embed       | Yes (iframe)    | Yes               |
 
 **Typical flow:**
-1. Backend (Vercel function or Supabase Edge) creates room via provider API.
+1. Backend (e.g. Lambda or API route) creates room via provider API.
 2. Returns room URL/token to frontend.
 3. Frontend joins with SDK or iframe.
 
@@ -117,7 +116,7 @@ STRIPE_WEBHOOK_SECRET=
 VITE_STRIPE_PUBLISHABLE_KEY=
 
 # App
-VITE_APP_URL=https://your-app.vercel.app
+VITE_APP_URL=https://your-app.com
 ```
 
 ---
@@ -125,7 +124,7 @@ VITE_APP_URL=https://your-app.vercel.app
 ## Deployment Checklist
 
 - [ ] **AWS** Cognito, S3, DynamoDB/RDS configured
-- [ ] **Vercel** env vars set for frontend and API routes
+- [ ] Env vars set for frontend and API (e.g. Lambda)
 - [ ] **Video provider** account and API keys
 - [ ] **OpenAI** API key for transcript analysis
 - [ ] CORS and auth headers configured for frontend ↔ backend calls
@@ -137,7 +136,7 @@ VITE_APP_URL=https://your-app.vercel.app
 The `/api` directory contains an Express API (MongoDB, Passport, Stripe) that appears to be from a different project. For TransparencED:
 
 - Use **AWS** (Cognito, S3, DynamoDB, etc.) as the main backend.
-- Use **Vercel serverless functions** for AI, webhooks, cron.
+- Use **Lambda** (or your chosen serverless) for AI, webhooks, cron.
 - Use the Express API only if you intend to migrate or reuse parts of it; otherwise it can be retired or separated into its own service.
 
 ---
@@ -175,7 +174,7 @@ If you have AWS credits (e.g. startup program, grants), you can use these servic
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                         FRONTEND (Vercel)                                │
+│                         FRONTEND (static SPA)                                │
 └───────────────────────────────┬─────────────────────────────────────────┘
                                 │
         ┌───────────────────────┼───────────────────────┐

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useUser } from '../../../contexts/UserContext'
 import Notification from '../../../components/Notification'
+import apiClient from '../../../services/apiClient'
 import {
     Step1PersonalInfo,
     Step2OrganizationSetup,
@@ -30,6 +31,7 @@ const initialFormData = {
     organizationName: '',
     termsAgreed: false,
     addedAdministrators: [],
+    addedTutors: [],
     emailNotifications: true,
     smsReminders: false,
     subjectsOrGoals: '',
@@ -37,8 +39,10 @@ const initialFormData = {
     additionalNotes: '',
 }
 
+const PENDING_ONBOARDING_KEY = 'pending_onboarding_form_v1'
+
 export default function GetStarted() {
-    const { signup } = useUser()
+    const { signup, user } = useUser()
     const [step, setStep] = useState(1)
     const [formData, setFormData] = useState(initialFormData)
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -48,6 +52,20 @@ export default function GetStarted() {
     const [notificationType, setNotificationType] = useState('success')
     const [notificationTitle, setNotificationTitle] = useState('')
     const [notificationMessage, setNotificationMessage] = useState('')
+
+    useEffect(() => {
+        if (!user) return
+        const raw = localStorage.getItem(PENDING_ONBOARDING_KEY)
+        if (!raw) return
+        try {
+            const parsed = JSON.parse(raw)
+            setFormData((prev) => ({ ...prev, ...parsed }))
+            notify('success', 'Welcome back', 'We restored your onboarding details. Continue where you left off.')
+            localStorage.removeItem(PENDING_ONBOARDING_KEY)
+        } catch {
+            localStorage.removeItem(PENDING_ONBOARDING_KEY)
+        }
+    }, [user])
 
     const handleCloseNotification = () => setShowNotification(false)
 
@@ -74,32 +92,78 @@ export default function GetStarted() {
     const handleSubmit = async () => {
         setIsSubmitting(true)
         try {
-            // 1. Create auth account (useAuth)
-            // await signup({
-            //     fullName: formData.fullName,
-            //     email: formData.email,
-            //     password: formData.password,
-            // })
+            if (!user) {
+                localStorage.setItem(PENDING_ONBOARDING_KEY, JSON.stringify(formData))
+                notify('info', 'Continue in sign-up', 'Please complete account sign-up, then we will finish onboarding.')
+                await signup()
+                return
+            }
 
-            // 2. TODO: Connect profile/preferences to DB via your hooks, e.g.:
-            // - useUserSettings().saveChanges({ phone, timezone, organizationName, ... })
-            // - or a custom useGetStartedOnboarding() that writes to Supabase/API
-            // Example shape to save (after user is created and you have userId):
-            // await saveOnboardingProfile(userId, {
-            //   role: formData.role,
-            //   phone: formData.phone,
-            //   timezone: formData.timezone,
-            //   organizationName: formData.organizationName,
-            //   emailNotifications: formData.emailNotifications,
-            //   smsReminders: formData.smsReminders,
-            //   subjectsOrGoals: formData.subjectsOrGoals,
-            //   howDidYouHear: formData.howDidYouHear,
-            //   additionalNotes: formData.additionalNotes,
-            // })
+            const profilePayload = {
+                email: formData.email || user.email || '',
+                display_name: formData.fullName || user?.user_metadata?.display_name || '',
+                phone: formData.phone || '',
+                organization_name: formData.organizationName || '',
+                time_zone: formData.timezone || '',
+                profile_complete: true,
+            }
+            const profileResponse = await apiClient.request('/api/user', {
+                method: 'PUT',
+                body: JSON.stringify(profilePayload),
+            })
+            if (profileResponse.error) {
+                throw new Error(profileResponse.error.message || 'Could not save profile')
+            }
 
-            console.log(formData)
+            const onboardingResponse = await apiClient.request('/api/onboarding/admin', {
+                method: 'POST',
+                body: JSON.stringify({ organizationName: formData.organizationName }),
+            })
+            let orgId = onboardingResponse.data?.orgId
+            if (onboardingResponse.error) {
+                if (onboardingResponse.error.status === 409) {
+                    const currentUserResp = await apiClient.request('/api/user', { method: 'GET' })
+                    orgId = currentUserResp.data?.org_id
+                    if (!orgId) {
+                        throw new Error('User is already in an organization, but org could not be resolved')
+                    }
+                    notify('info', 'Organization already exists', 'Using your existing organization and continuing with invites.')
+                } else {
+                    throw new Error(onboardingResponse.error.message || 'Could not create organization')
+                }
+            }
+
+            if (orgId) {
+                const adminEmails = (formData.addedAdministrators || [])
+                    .map((email) => (email || '').trim().toLowerCase())
+                    .filter(Boolean)
+                const tutorEmails = (formData.addedTutors || [])
+                    .map((entry) => (entry?.email || '').trim().toLowerCase())
+                    .filter(Boolean)
+
+                const inviteRequests = [
+                    ...adminEmails.map((email) => ({ email, role: 'admin' })),
+                    ...tutorEmails.map((email) => ({ email, role: 'tutor' })),
+                ]
+
+                for (const invite of inviteRequests) {
+                    const inviteResp = await apiClient.request('/api/invites', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            orgId,
+                            email: invite.email,
+                            role: invite.role,
+                            expiresInHours: 72,
+                        }),
+                    })
+                    if (inviteResp.error) {
+                        notify('error', 'Invite creation issue', `Could not create invite for ${invite.email}. You can add them later.`)
+                    }
+                }
+            }
 
             setSuccess(true)
+            notify('success', 'Onboarding complete', 'Your organization has been set up successfully.')
         } catch (err) {
             notify('error', 'Something went wrong', err.message || 'Could not create your account. Please try again.')
         } finally {

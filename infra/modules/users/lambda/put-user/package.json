@@ -1,0 +1,10 @@
+{
+  "name": "put-user",
+  "version": "1.0.0",
+  "description": "PUT /users/{userId}",
+  "main": "index.js",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0"
+  }
+}

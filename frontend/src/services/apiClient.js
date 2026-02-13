@@ -2,6 +2,7 @@
  * API Client Service
  * Replaces Supabase client with our custom API
  */
+import UserPool from './UserPool.js'
 
 // Get API base URL from environment or default to localhost
 const getApiBaseUrl = () => {
@@ -21,6 +22,46 @@ const getApiBaseUrl = () => {
 };
 
 const API_BASE_URL = getApiBaseUrl();
+
+const getStoredOidcToken = () => {
+  if (typeof window === 'undefined') return null
+  const storages = [window.localStorage, window.sessionStorage]
+  for (const storage of storages) {
+    try {
+      for (let i = 0; i < storage.length; i += 1) {
+        const key = storage.key(i)
+        if (!key || !key.startsWith('oidc.user:')) continue
+        const raw = storage.getItem(key)
+        if (!raw) continue
+        const parsed = JSON.parse(raw)
+        const token = parsed?.id_token || parsed?.access_token
+        if (token) return token
+      }
+    } catch {
+      // Ignore storage parse issues and fall back to unauthenticated request.
+    }
+  }
+  return null
+}
+
+const getUserPoolIdToken = () => new Promise((resolve) => {
+  try {
+    const cognitoUser = UserPool.getCurrentUser()
+    if (!cognitoUser) {
+      resolve(null)
+      return
+    }
+    cognitoUser.getSession((err, session) => {
+      if (err || !session?.isValid?.()) {
+        resolve(null)
+        return
+      }
+      resolve(session.getIdToken().getJwtToken())
+    })
+  } catch {
+    resolve(null)
+  }
+})
 
 /**
  * Make an API request with automatic cookie handling
@@ -44,6 +85,14 @@ const apiRequest = async (endpoint, options = {}) => {
       ...options.headers,
     },
   };
+
+  let token = options.authToken || getStoredOidcToken()
+  if (!token) {
+    token = await getUserPoolIdToken()
+  }
+  if (token && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
 
   try {
     const response = await fetch(url, config);

@@ -1,58 +1,54 @@
-/**
- * Invite service: validate token and get invite details.
- * FAKE BACKEND — temp data for development. Replace with real API (e.g. GET /api/invites/validate/:token).
- *
- * Link format: /invite/accept/{role}/:token  (optional ?email= for prefill)
- */
-
-const FAKE_INVITES = {
-  tutor: {
-    demo: {
-      orgName: 'Acme Tutoring',
-      inviterName: 'Jane Smith',
-      email: 'tutor@example.com',
-      fullName: 'Alex Tutor',
-    },
-    abc123: {
-      orgName: 'Acme Tutoring',
-      inviterName: 'Jane Smith',
-      email: 'tutor@example.com',
-      fullName: 'Alex Tutor',
-    },
-  },
-  parent: {
-    demo: {
-      orgName: 'Acme Tutoring',
-      inviterName: 'Jane Smith',
-      email: 'parent@example.com',
-      fullName: '',
-    },
-    abc123: {
-      orgName: 'Acme Tutoring',
-      inviterName: 'Jane Smith',
-      email: 'parent@example.com',
-      fullName: '',
-    },
-  },
-}
+import apiClient from './apiClient'
 
 /**
- * Fetch invite details by token. Use role to pick tutor vs parent temp data.
- * @param {string} token - Invite token from URL
- * @param {'tutor'|'parent'} role
- * @returns {Promise<{ orgName: string, inviterName: string, email: string, fullName: string }>}
+ * Fetch invite details by token from backend.
+ * Endpoint: GET /api/invites/validate/:token?role=tutor|parent
  */
 export async function getInviteByToken(token, role = 'tutor') {
-  await new Promise((r) => setTimeout(r, 300))
-  const roleData = FAKE_INVITES[role]
-  if (!roleData) {
-    return { orgName: '', inviterName: '', email: '', fullName: '' }
+  const endpoint = role === 'devops'
+    ? `/api/devops/invites/validate/${encodeURIComponent(token)}`
+    : `/api/invites/validate/${encodeURIComponent(token)}?role=${encodeURIComponent(role)}`
+  const { data, error } = await apiClient.request(
+    endpoint,
+    { method: 'GET' }
+  )
+
+  if (error) {
+    const e = new Error(error.message || 'Invite is invalid or expired')
+    e.status = error.status
+    throw e
   }
-  const data = roleData[token] ?? roleData.demo ?? Object.values(roleData)[0]
+
   return {
     orgName: data?.orgName ?? '',
     inviterName: data?.inviterName ?? '',
     email: data?.email ?? '',
     fullName: data?.fullName ?? '',
+    inviteId: data?.inviteId ?? token,
   }
+}
+
+/**
+ * Consume invite after account/profile completion.
+ * Endpoint: POST /api/invites/consume
+ */
+export async function consumeInvite({ inviteId, role, fullName, email, password }) {
+  const endpoint = role === 'devops' ? '/api/devops/invites/consume' : '/api/invites/consume'
+  const { data, error } = await apiClient.request(endpoint, {
+    method: 'POST',
+    body: JSON.stringify({
+      inviteId,
+      role,
+      fullName,
+      email,
+      password,
+    }),
+  })
+
+  if (error) {
+    const e = new Error(error.message || 'Failed to accept invite')
+    e.status = error.status
+    throw e
+  }
+  return data
 }

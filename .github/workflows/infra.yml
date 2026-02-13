@@ -24,12 +24,20 @@ jobs:
       # Setup Terraform
       - uses: hashicorp/setup-terraform@v3
 
-      # Deploy all infra (core, auth, data, api) from single root
-      - name: Terraform Init & Apply
+      # Deploy prod infra (use prod workspace so dev stays local-only)
+      - name: Terraform Init & Apply (prod)
+        env:
+          # Set secret PROD_APP_URL (e.g. https://transparenced.com) or we use default below
+          PROD_APP_URL: ${{ secrets.PROD_APP_URL }}
         run: |
           cd infra
           terraform init
-          terraform apply -auto-approve
+          terraform workspace select prod || terraform workspace new prod
+          PROD="${PROD_APP_URL:-https://transparenced.com}"
+          terraform apply -auto-approve \
+            -var="environment=prod" \
+            -var='cognito_callback_urls=["http://localhost:5173","'"$PROD"'"]' \
+            -var='cognito_logout_urls=["http://localhost:5173","'"$PROD"'"]'
 
   destroy:
     runs-on: ubuntu-latest
@@ -48,9 +56,10 @@ jobs:
       # Setup Terraform
       - uses: hashicorp/setup-terraform@v3
 
-      # Destroy all infra from single root
-      - name: Terraform Init & Destroy
+      # Destroy prod infra (select prod workspace to match deploy)
+      - name: Terraform Init & Destroy (prod)
         run: |
           cd infra
           terraform init
-          terraform destroy -auto-approve
+          terraform workspace select prod || true
+          terraform destroy -auto-approve -var="environment=prod"

@@ -1,12 +1,12 @@
 # TransparencED - Tutor Insight Engine
 
-A comprehensive tutoring platform built with React, Vite, and Supabase that provides transparency, efficiency, and insights for tutors, students, parents, and administrators.
+A comprehensive tutoring platform built with React, Vite, and AWS that provides transparency, efficiency, and insights for tutors, students, parents, and administrators.
 
 ## 🚀 Features
 
 ### Core Functionality
 
-- **Multi-role Authentication** - Admin, Tutor, Parent, and Student roles with role-based access control
+- **Multi-role Authentication** - Admin, Tutor, Parent, and Student roles with role-based access control (AWS Cognito + OIDC)
 - **Resource Management** - Upload and manage training materials, handbooks, and guides
 - **Contract Management** - Digital contract signing and completion tracking
 - **CRM System** - Dual pipelines for managing students and tutors
@@ -26,70 +26,60 @@ A comprehensive tutoring platform built with React, Vite, and Supabase that prov
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 19, Vite, TailwindCSS
-- **Backend**: Supabase (PostgreSQL, Auth, Storage)
+- **Frontend**: React 19, Vite 7, TailwindCSS 4, React Router DOM 7
+- **Auth**: AWS Cognito (OIDC) via `react-oidc-context` / `oidc-client-ts`
+- **Backend / infra**: AWS (Cognito, API Gateway, Lambda, S3, DynamoDB/RDS) — see [STACK.md](./STACK.md)
+- **Infrastructure**: Terraform (modules: core, auth, data, api)
+- **Deployment**: Infra via GitHub Actions; frontend is a static SPA (deploy anywhere)
 - **Icons**: Lucide React
-- **Routing**: React Router DOM
-- **State Management**: React Context API
-- **Styling**: TailwindCSS with custom components
+- **State**: React Context (UserContext, AuthProvider)
 
 ## 📁 Project Structure
 
 ```
-src/
-├── components/           # Reusable UI components
-│   ├── Resources.jsx    # Resource management system
-│   ├── ContractCompletion.jsx
-│   ├── CRM.jsx         # Customer relationship management
-│   ├── SessionTracking.jsx
-│   ├── NotesSystem.jsx
-│   ├── CommunicationPlatform.jsx
-│   ├── EmailGuide.jsx
-│   ├── TransparencEDGuide.jsx
-│   └── AdminAccessControl.jsx
-├── contexts/           # React Context providers
-│   ├── AuthContext.jsx
-│   └── UserContext.jsx
-├── pages/             # Page components
-│   ├── admin/         # Admin-specific pages
-│   ├── tutor/         # Tutor-specific pages
-│   ├── parent/        # Parent-specific pages
-│   ├── student/       # Student-specific pages
-│   └── public/        # Public pages (login, signup)
-├── layouts/           # Layout components
-├── routes/            # Routing configuration
-├── services/          # API and database services
-│   └── database.js    # Supabase integration
-├── database/          # Database schema and migrations
-│   └── schema.sql     # Complete database schema
-├── hooks/             # Custom React hooks
-├── constants/         # Application constants
-└── data/             # Mock data and fixtures
+tutor-insight-engine/
+├── frontend/                 # React SPA (Vite)
+│   ├── public/
+│   ├── src/
+│   │   ├── components/       # Reusable UI (CRM, Resources, Sidebar, etc.)
+│   │   ├── config/           # AuthProvider, OIDC (Cognito) config
+│   │   ├── contexts/         # UserContext
+│   │   ├── hooks/            # useNavigation, useAppAuth, useURLState, etc.
+│   │   ├── layouts/          # Admin, Tutor, Parent, Student, Public
+│   │   ├── pages/            # Role-specific and public pages
+│   │   ├── routes/           # Router, config, middleware (route guards)
+│   │   ├── services/         # apiClient, userService, paymentService, etc.
+│   │   ├── constants/        # navigation, themes
+│   │   ├── utils/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── vite.config.js
+│   └── package.json
+├── infra/                    # Terraform
+│   ├── main.tf               # core, auth, data, api modules
+│   ├── modules/
+│   │   ├── core/
+│   │   ├── auth/
+│   │   ├── data/
+│   │   └── api/
+│   ├── providers.tf
+│   └── variables.tf
+├── .github/workflows/
+│   └── infra.yml             # Terraform apply on infra/** changes
+├── package.json              # Monorepo root (workspaces: ["frontend"])
+├── STACK.md                  # AWS services and architecture
+├── AWS_COGNITO_SETUP.md      # Cognito User Pool + OIDC setup
+└── README.md
 ```
-
-## 🗄️ Database Schema
-
-The application uses a comprehensive PostgreSQL schema with the following main entities:
-
-- **profiles** - User accounts and role management
-- **resources** - Training materials and handbooks
-- **contracts** - Legal agreements and signatures
-- **students/tutors** - CRM entities
-- **sessions/jobs** - Tutoring session management
-- **notes** - Documentation and communication
-- **messages** - Platform messaging system
-- **email_templates** - Communication templates
-- **guide_modules/steps** - Interactive learning content
-
-See `src/database/schema.sql` for the complete schema with relationships, indexes, and RLS policies.
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- Node.js 18+
-- npm or yarn
-- Supabase account
+- **Node.js 18+**
+- **npm**
+- **AWS account** (for Cognito and optional Terraform infra)
 
 ### Installation
 
@@ -100,204 +90,114 @@ See `src/database/schema.sql` for the complete schema with relationships, indexe
    cd tutor-insight-engine
    ```
 
-2. **Install dependencies**
+2. **Install dependencies** (from repo root; installs workspace deps)
 
    ```bash
    npm install
    ```
 
-3. **Set up Supabase**
+3. **Configure environment variables**
 
-   - Create a new Supabase project
-   - Run the schema from `src/database/schema.sql`
-   - Get your project URL and anon key
-
-4. **Configure environment variables**
-   Create a `.env.local` file:
+   Create `frontend/.env.local` (see [AWS_COGNITO_SETUP.md](./AWS_COGNITO_SETUP.md)):
 
    ```env
-   VITE_SUPABASE_URL=your_supabase_url
-   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-   VITE_PROD_SUPABASE_URL=your_prod_supabase_url
-   VITE_PROD_SUPABASE_ANON_KEY=your_prod_supabase_anon_key
+   VITE_COGNITO_REGION=us-east-1
+   VITE_COGNITO_USER_POOL_ID=your_user_pool_id
+   VITE_COGNITO_CLIENT_ID=your_client_id
+   VITE_COGNITO_DOMAIN=https://your-domain.auth.us-east-1.amazoncognito.com
    VITE_APP_URL=http://localhost:5173
    ```
 
-5. **Start the development server**
+   Optional:
+
+   - `VITE_API_URL` — backend API base URL (defaults to origin or localhost:9090 in dev)
+   - `VITE_ENABLE_DEVOPS_MODE=true` — enable dev-only features (e.g. fake user switcher)
+
+4. **Start the development server**
 
    ```bash
    npm run dev
    ```
 
-6. **Open your browser**
-   Navigate to `http://localhost:5173`
+   This runs the frontend dev server (Vite) from the `frontend` workspace. Open **http://localhost:5173**.
 
-## 👥 User Roles & Permissions
+### Other commands (from repo root)
 
-### Admin
+| Command        | Description                    |
+|----------------|--------------------------------|
+| `npm run dev`  | Start Vite dev server         |
+| `npm run build`| Production build (output: `frontend/dist`) |
+| `npm run preview` | Preview production build  |
+| `npm run lint` | Run ESLint (frontend)         |
 
-- Full system access
-- User management and role assignment
-- Resource upload and management
-- System configuration
-- Analytics and reporting
+## 🔐 Auth (AWS Cognito)
 
-### Tutor
-
-- Student management
-- Session scheduling and tracking
-- Resource access and completion
-- Communication with students/parents
-- Progress reporting
-
-### Parent
-
-- Student progress monitoring
-- Communication with tutors
-- Billing and package management
-- Resource access
-
-### Student
-
-- Session calendar
-- Progress tracking
-- Communication with tutors
-- Resource access
-
-## 🔧 Key Components
-
-### Resources System
-
-- Admin can upload training materials
-- Tutors can view and complete resources
-- Completion tracking and progress monitoring
-- Video guides with step-by-step instructions
-
-### CRM Pipelines
-
-- **Student Pipeline**: New → Contacted → Scheduled → Active → Inactive
-- **Tutor Pipeline**: New → Interviewed → Approved → Active → Inactive
-- Progress tracking and status management
-
-### Session Management
-
-- Recurring session scheduling
-- Progress tracking and analytics
-- Health monitoring (Stable/Volatile/At-Risk)
-- Automated reminders and notifications
-
-### Communication Platform
-
-- Built-in messaging system
-- Email templates with success tracking
-- Notification management
-- Platform-based communication (no external email required)
-
-### Notes System
-
-- Advanced filtering and search
-- Export capabilities (CSV)
-- Tag-based organization
-- Role-based access control
-
-## 📊 Analytics & Reporting
-
-The platform provides comprehensive analytics including:
-
-- Session completion rates
-- Student progress tracking
-- Tutor performance metrics
-- Communication success rates
-- Resource completion statistics
-- Health monitoring dashboards
-
-## 🔒 Security Features
-
-- Row Level Security (RLS) policies
-- Role-based access control
-- Audit logging for all actions
-- Secure contract signing
-- Data encryption and protection
+- **OIDC** with Cognito User Pool; frontend uses `react-oidc-context`.
+- Callback and sign-out URLs must be set in the Cognito app client (localhost + production URL).
+- Full steps: [AWS_COGNITO_SETUP.md](./AWS_COGNITO_SETUP.md).
 
 ## 🚀 Deployment
 
-### Vercel Deployment
+### Frontend
 
-1. Connect your GitHub repository to Vercel
-2. Set environment variables in Vercel dashboard
-3. Deploy automatically on push to main branch
+- Build: `npm run build` (output: `frontend/dist`). Deploy the `dist` folder to any static host (S3 + CloudFront, Netlify, GitHub Pages, etc.).
+- **SPA routing**: Configure your host to serve `index.html` for all routes (e.g. S3/CloudFront error document, or host-specific rewrites).
+- Set `VITE_APP_URL` to your production URL and add that URL to Cognito callback and sign-out URLs.
 
-### Custom Domain
+### Infrastructure (Terraform)
 
-- Configure your Squarespace domain to point to Vercel
-- Update environment variables for production URLs
+- **Location**: `infra/` (modules: core, auth, data, api).
+- **CI**: `.github/workflows/infra.yml` runs `terraform apply -auto-approve` on pushes that touch `infra/`.
+- **Secrets**: GitHub repo secrets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`.
 
-## 🧪 Testing
+See [STACK.md](./STACK.md) for AWS architecture and service mapping.
+
+## 👥 User Roles & Permissions
+
+| Role   | Highlights |
+|--------|------------|
+| **Admin** | Full access, user management, resources, system config, analytics |
+| **Tutor** | Students, sessions, resources, communication, progress |
+| **Parent** | Student progress, communication, billing, resources |
+| **Student** | Calendar, progress, communication, resources |
+
+Route guards and middleware enforce role-based access; see `frontend/src/routes/`.
+
+## 🔧 Key Areas
+
+- **Resources** — Training materials, completion tracking, guides (`components/Resources.jsx`, etc.).
+- **CRM** — Student and tutor pipelines; status and progress.
+- **Sessions** — Scheduling, recurrence, health (Stable/Volatile/At-Risk).
+- **Communication** — Messaging, email templates, notifications.
+- **Notes** — Filtering, search, export (CSV), tags, role-based access.
+
+## 🧪 Lint & build
 
 ```bash
-# Run linting
-npm run lint
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
+npm run lint      # ESLint (frontend)
+npm run build     # Production build
+npm run preview   # Local preview of production build
 ```
 
-## 📝 TODO / Future Features
+## 📄 Docs in repo
 
-### Post-MVP Features
-
-- **Growth Playbook** - Checklists and scaling guides
-- **Gamification** - Badges, points, leaderboards, and rewards
-- **Advanced Analytics** - Machine learning insights
-- **Mobile App** - React Native mobile application
-- **Video Integration** - Built-in video calling
-- **Payment Processing** - Integrated billing system
-
-### Database Integration
-
-- [ ] Implement all Supabase queries
-- [ ] Add proper error handling
-- [ ] Set up real-time subscriptions
-- [ ] Implement file upload to Supabase Storage
-- [ ] Add database migrations
-
-### Performance Optimizations
-
-- [ ] Implement lazy loading
-- [ ] Add caching strategies
-- [ ] Optimize bundle size
-- [ ] Add service worker for offline support
+- [DEV_SETUP.md](./DEV_SETUP.md) — Dev environment: Terraform dev/prod, outputs, and local `.env` from Terraform
+- [STACK.md](./STACK.md) — AWS services and architecture
+- [AWS_COGNITO_SETUP.md](./AWS_COGNITO_SETUP.md) — Cognito User Pool and OIDC setup
+- `frontend/src/docs/` — Routing, colors, fake users, URL state, etc.
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/amazing-feature`).
+3. Commit your changes (`git commit -m 'Add some amazing feature'`).
+4. Push to the branch (`git push origin feature/amazing-feature`).
+5. Open a Pull Request.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🆘 Support
-
-For support and questions:
-
-- Create an issue in the GitHub repository
-- Contact the development team
-- Check the documentation in `/docs`
-
-## 🙏 Acknowledgments
-
-- Built with React and Vite
-- Powered by Supabase
-- Styled with TailwindCSS
-- Icons by Lucide React
+This project is licensed under the MIT License — see the LICENSE file for details.
 
 ---
 
-**Note**: This application is currently in development. Some features may not be fully implemented and are marked with TODO comments for future development.
+**Note**: Some features may still be in development or wired to mock data. Backend integration follows the AWS design in [STACK.md](./STACK.md).

@@ -1,0 +1,11 @@
+{
+  "name": "cognito-post-confirmation",
+  "version": "1.0.0",
+  "description": "Add new user to default Cognito group and create empty user in DynamoDB",
+  "main": "index.js",
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.0.0",
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/util-dynamodb": "^3.0.0"
+  }
+}

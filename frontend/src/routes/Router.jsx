@@ -3,9 +3,9 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { useUser } from '../contexts/UserContext.jsx'
 import { ROUTE_CONFIG } from './config.jsx'
 import { RouteGuard } from './middleware.jsx'
-import RoleSwitcher from '../components/RoleSwitcher.jsx'
 import PageNotFound from '../pages/templates/PageNotFound.jsx'
 import LoadingSpinner from '../components/general/LoadingSpinner.jsx'
+import DevOpsPortalButton from '../components/DevOpsPortalButton.jsx'
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -43,7 +43,7 @@ class ErrorBoundary extends React.Component {
 }
 
 const InnerRouter = () => {
-  const { role: userRole, group: userGroup, isDevops, loading, user } = useUser()
+  const { role: userRole, group: userGroup, loading, user } = useUser()
   const location = useLocation()
 
   if (loading) {
@@ -97,7 +97,7 @@ const InnerRouter = () => {
     })
 
     // Add role-specific routes (middleware handles access control)
-    const allRoles = ['admin', 'parent', 'tutor', 'student']
+    const allRoles = ['devops', 'admin', 'parent', 'tutor', 'student']
     allRoles.forEach(role => {
       const roleRoutes = ROUTE_CONFIG[role]
       if (roleRoutes) {
@@ -118,8 +118,7 @@ const InnerRouter = () => {
   return (
     <>
       <Routes>{routes}</Routes>
-      {/* {isDevops && <RoleSwitcher />} */}
-      <RoleSwitcher />
+      <DevOpsPortalButton />
     </>
   )
 }
