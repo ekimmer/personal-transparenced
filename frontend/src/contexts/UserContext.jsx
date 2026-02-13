@@ -19,7 +19,13 @@ export const UserProvider = ({ children }) => {
   const isDevops = authRole === 'devops' || isDevelopment || enableDevopsMode
 
   const getInitialRole = () => {
-    if (!user) return authRole || 'unsigned'
+    if (!user || user === 'devops') {
+      if (isDevops) {
+        const saved = localStorage.getItem('local')
+        if (saved) return saved
+      }
+      return authRole || 'unsigned'
+    }
     const userId = user?.id || 'local'
     const savedRole = localStorage.getItem(userId)
     if (savedRole && isDevops) return savedRole
@@ -33,6 +39,14 @@ export const UserProvider = ({ children }) => {
     if (authLoading) return
     if (!user) {
       setLoading(false)
+      // When no auth user (e.g. signed in via UserPool only), preserve RoleSwitcher choice so switching roles still works
+      if (isDevops) {
+        const savedRole = localStorage.getItem('local')
+        if (savedRole) {
+          setRole(savedRole)
+          return
+        }
+      }
       setRole('unsigned')
       return
     }

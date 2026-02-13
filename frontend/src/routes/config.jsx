@@ -70,6 +70,16 @@ export const ROUTE_CONFIG = {
         requiresAuth: false
       }
     },
+    verify: {
+      path: '/verify',
+      name: 'Verify Email',
+      component: lazy(() => import('../pages/public/utility/VerifyEmail.jsx')),
+      meta: {
+        title: 'Verify Email - TransparencEd',
+        description: 'Verify your email from the link we sent',
+        requiresAuth: false
+      }
+    },
     setup2FA: {
       path: '/setup-2fa',
       name: 'Setup Two-Factor Authentication',
@@ -140,6 +150,16 @@ export const ROUTE_CONFIG = {
       meta: {
         title: 'Test Sign Up - TransparencEd',
         description: 'Minimal sign-up for auth testing',
+        requiresAuth: false
+      }
+    },
+    testCompleteProfile: {
+      path: '/test/complete-profile',
+      name: 'Complete Profile',
+      component: lazy(() => import('../pages/test/TestCompleteProfile.jsx')),
+      meta: {
+        title: 'Complete your profile - TransparencEd',
+        description: 'Set up your profile after first sign-in',
         requiresAuth: false
       }
     },

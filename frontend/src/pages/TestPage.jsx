@@ -1,6 +1,17 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useUser } from '../contexts/UserContext.jsx'
 
+/** Return a string safe to render; never a function (e.g. user.sub can be a method on CognitoUser). */
+function getSignedInLabel(user) {
+  if (user?.email && typeof user.email === 'string') return user.email
+  if (user?.name && typeof user.name === 'string') return user.name
+  if (typeof user?.getUsername === 'function') return user.getUsername()
+  if (user?.username && typeof user.username === 'string') return user.username
+  if (user?.id && typeof user.id === 'string') return user.id
+  if (user?.sub != null && typeof user.sub !== 'function') return String(user.sub)
+  return 'Signed in'
+}
+
 export default function TestPage() {
   const { user, logout } = useUser()
   const navigate = useNavigate()
@@ -27,6 +38,12 @@ export default function TestPage() {
           >
             Sign Up
           </Link>
+          <Link
+            to="/test/complete-profile"
+            className="text-gray-600 hover:text-gray-900 font-medium"
+          >
+            Complete profile
+          </Link>
           {user ? (
             <button
               type="button"
@@ -45,7 +62,7 @@ export default function TestPage() {
         </p>
         {user && (
           <p className="text-gray-600 mt-2">
-            Signed in as: <span className="font-medium">{user.email ?? user.name ?? user.sub}</span>
+            Signed in as: <span className="font-medium">{getSignedInLabel(user)}</span>
           </p>
         )}
       </main>

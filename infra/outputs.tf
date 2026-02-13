@@ -36,3 +36,9 @@ output "api_url" {
   description = "API Gateway invoke URL (base for backend requests)"
   value       = module.api.invoke_url
 }
+
+# Users API — GET /users/{userId} etc.
+output "users_get_user_lambda_arn" {
+  description = "ARN of the get-user Lambda (user data API)"
+  value       = module.users.get_user_lambda_arn
+}

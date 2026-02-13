@@ -10,5 +10,8 @@
   },
   "workspaces": [
     "frontend"
-  ]
+  ],
+  "dependencies": {
+    "amazon-cognito-identity-js": "^6.3.16"
+  }
 }

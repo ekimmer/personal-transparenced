@@ -8,8 +8,6 @@ import { getOidcConfig, isOidcConfigured } from './oidc'
 import { useAppAuth } from '../hooks/useAppAuth'
 
 const FallbackAuthContext = createContext({
-  user: null,
-  role: 'unsigned',
   loading: false,
   login: () => { },
   logout: () => { },
@@ -31,11 +29,17 @@ export function useAuth() {
   return useContext(FallbackAuthContext)
 }
 
+const useCustomAuth = import.meta.env.VITE_USE_CUSTOM_AUTH === 'true'
+
 export default function AuthProvider({ children }) {
+  if (useCustomAuth && isDirectAuthConfigured()) {
+    return <CustomAuthProvider>{children}</CustomAuthProvider>
+  }
+
   if (!isOidcConfigured()) {
     return (
       <FallbackAuthContext.Provider value={{
-        user: null,
+        user: 'devops',
         role: 'unsigned',
         loading: false,
         login: () => console.warn('Configure VITE_COGNITO_* env vars'),
