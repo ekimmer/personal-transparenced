@@ -42,3 +42,14 @@ output "users_get_user_lambda_arn" {
   description = "ARN of the get-user Lambda (user data API)"
   value       = module.users.get_user_lambda_arn
 }
+
+# DynamoDB users table — for Lambda env, frontend API config
+output "users_table_name" {
+  description = "DynamoDB users table name (e.g. tutor-dev-users)"
+  value       = module.data.users_table_name
+}
+
+output "users_table_arn" {
+  description = "DynamoDB users table ARN (for IAM)"
+  value       = module.data.users_table_arn
+}
