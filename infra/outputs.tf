@@ -63,3 +63,8 @@ output "backend_api_lambda_arn" {
   description = "Lambda ARN for in-repo Express backend API"
   value       = module.backend_api.lambda_arn
 }
+
+output "documents_bucket_name" {
+  description = "S3 bucket name for document uploads"
+  value       = module.data.documents_bucket_name
+}

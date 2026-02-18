@@ -1,5 +1,12 @@
 import { isDevelopment } from '../services/DevService'
 
+function byStage(baseKey, isDev) {
+  const direct = import.meta.env[baseKey]
+  if (direct) return direct
+  const staged = import.meta.env[`${baseKey}_${isDev ? 'DEV' : 'PROD'}`]
+  return staged || ''
+}
+
 const getRegionFromPoolId = (poolId) => {
   if (!poolId || typeof poolId !== 'string' || !poolId.includes('_')) return ''
   return poolId.split('_')[0]
@@ -7,16 +14,18 @@ const getRegionFromPoolId = (poolId) => {
 
 export function getCognitoConfig() {
   const isDev = isDevelopment()
-  const userPoolId = import.meta.env.VITE_COGNITO_USER_POOL_ID
-    || (isDev ? import.meta.env.VITE_COGNITO_USER_POOL_ID_DEV : import.meta.env.VITE_COGNITO_USER_POOL_ID_PROD)
-  const clientId = import.meta.env.VITE_COGNITO_CLIENT_ID
-    || (isDev ? import.meta.env.VITE_COGNITO_CLIENT_ID_DEV : import.meta.env.VITE_COGNITO_CLIENT_ID_PROD)
-  const region = import.meta.env.VITE_COGNITO_REGION
-    || import.meta.env.VITE_AWS_REGION
+  const userPoolId = byStage('VITE_COGNITO_USER_POOL_ID', isDev)
+  const clientId = byStage('VITE_COGNITO_CLIENT_ID', isDev)
+  const region = byStage('VITE_COGNITO_REGION', isDev)
+    || byStage('VITE_AWS_REGION', isDev)
     || getRegionFromPoolId(userPoolId)
     || 'us-east-1'
-  const domain = import.meta.env.VITE_COGNITO_DOMAIN || import.meta.env.VITE_AWS_DOMAIN || ''
-  const appUrl = (import.meta.env.VITE_APP_URL || window.location.origin || 'http://localhost:5173').replace(/\/$/, '')
+  const domain = byStage('VITE_COGNITO_DOMAIN', isDev) || byStage('VITE_AWS_DOMAIN', isDev) || ''
+  const appUrl = (byStage('VITE_APP_URL', isDev) || window.location.origin || 'http://localhost:5173').replace(/\/$/, '')
+  const missing = []
+  if (!userPoolId) missing.push('Cognito user pool ID')
+  if (!clientId) missing.push('Cognito client ID')
+  if (!domain) missing.push('Cognito Hosted UI domain')
 
   return {
     userPoolId,
@@ -24,6 +33,7 @@ export function getCognitoConfig() {
     region,
     domain,
     appUrl,
+    missing,
     configured: Boolean(userPoolId && clientId),
   }
 }

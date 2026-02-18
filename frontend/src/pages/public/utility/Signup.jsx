@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useUser } from '../../../contexts/UserContext'
 import Notification from '../../../components/Notification'
 
 export default function SignUpForm() {
   const { signup, signInWithGoogle } = useUser()
+  const [searchParams] = useSearchParams()
+  const prefillEmail = searchParams.get('email') || ''
   const [fullName, setFullName] = useState('')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(prefillEmail)
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 

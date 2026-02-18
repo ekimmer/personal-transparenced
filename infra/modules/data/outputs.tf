@@ -17,3 +17,13 @@ output "users_table_arn" {
   description = "DynamoDB users table ARN"
   value       = aws_dynamodb_table.users.arn
 }
+
+output "documents_bucket_name" {
+  description = "S3 bucket for uploaded documents"
+  value       = aws_s3_bucket.documents.bucket
+}
+
+output "documents_bucket_arn" {
+  description = "S3 bucket ARN for uploaded documents"
+  value       = aws_s3_bucket.documents.arn
+}

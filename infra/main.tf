@@ -57,6 +57,8 @@ module "backend_api" {
   users_table_arn      = module.data.users_table_arn
   entities_table_name  = module.data.entities_table_name
   entities_table_arn   = module.data.entities_table_arn
+  documents_bucket_name = module.data.documents_bucket_name
+  documents_bucket_arn  = module.data.documents_bucket_arn
   cors_allowed_origins = var.api_cors_allowed_origins
   app_base_url         = var.app_base_url
   devops_group_name    = var.devops_group_name

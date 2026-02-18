@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { consumeInvite, getInviteByToken } from '../../../services/inviteService'
+import { useUser } from '../../../contexts/UserContext'
 
 export default function InviteAcceptDevOps() {
   const { token } = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const { user } = useUser()
   const [inviteLoading, setInviteLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -43,12 +45,19 @@ export default function InviteAcceptDevOps() {
     setError('')
     setSuccess('')
     try {
+      if (!user) {
+        localStorage.setItem('pending_invite_accept_v1', JSON.stringify({ inviteId: token, role: 'devops' }))
+        const email = encodeURIComponent(invite.email || searchParams.get('email') || '')
+        navigate(`/signup?email=${email}&invite=devops`)
+        return
+      }
       await consumeInvite({ inviteId: token, role: 'devops' })
       setSuccess('DevOps access granted. Please sign out and sign in again to refresh your permissions.')
     } catch (e) {
       if (e?.status === 401) {
         localStorage.setItem('pending_invite_accept_v1', JSON.stringify({ inviteId: token, role: 'devops' }))
-        navigate('/signup')
+        const email = encodeURIComponent(invite.email || searchParams.get('email') || '')
+        navigate(`/login?email=${email}&invite=devops`)
         return
       }
       setError(e.message || 'Could not accept invite')

@@ -48,6 +48,16 @@ variable "entities_table_arn" {
   type        = string
 }
 
+variable "documents_bucket_name" {
+  description = "S3 bucket name for document storage"
+  type        = string
+}
+
+variable "documents_bucket_arn" {
+  description = "S3 bucket ARN for document storage"
+  type        = string
+}
+
 variable "cors_allowed_origins" {
   description = "Allowed CORS origins for backend API service"
   type        = list(string)

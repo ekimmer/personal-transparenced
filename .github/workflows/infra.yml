@@ -5,9 +5,35 @@ on:
     paths:
       - infra/**
   workflow_dispatch:
+    inputs:
+      action:
+        description: "Terraform action"
+        required: true
+        default: "apply"
+        type: choice
+        options:
+          - apply
+          - destroy
+      environment:
+        description: "Target environment workspace"
+        required: true
+        default: "prod"
+        type: choice
+        options:
+          - prod
+      confirm_destroy:
+        description: "Type DESTROY to confirm destroy action"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: terraform-prod
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'apply')
     runs-on: ubuntu-latest
     steps:
       # Checkout repo
@@ -32,14 +58,16 @@ jobs:
         run: |
           cd infra
           terraform init
-          terraform workspace select prod || terraform workspace new prod
+          TARGET_ENV="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.environment || 'prod' }}"
+          terraform workspace select "$TARGET_ENV" || terraform workspace new "$TARGET_ENV"
           PROD="${PROD_APP_URL:-https://transparenced.com}"
           terraform apply -auto-approve \
-            -var="environment=prod" \
+            -var="environment=$TARGET_ENV" \
             -var='cognito_callback_urls=["http://localhost:5173","'"$PROD"'"]' \
             -var='cognito_logout_urls=["http://localhost:5173","'"$PROD"'"]'
 
   destroy:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.action == 'destroy' && github.event.inputs.confirm_destroy == 'DESTROY'
     runs-on: ubuntu-latest
     steps:
       # Checkout repo
@@ -61,5 +89,6 @@ jobs:
         run: |
           cd infra
           terraform init
-          terraform workspace select prod || true
-          terraform destroy -auto-approve -var="environment=prod"
+          TARGET_ENV="${{ github.event.inputs.environment }}"
+          terraform workspace select "$TARGET_ENV" || true
+          terraform destroy -auto-approve -var="environment=$TARGET_ENV"

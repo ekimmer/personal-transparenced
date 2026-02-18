@@ -9,6 +9,8 @@ const { v4: uuidv4 } = require("uuid");
 const { CognitoJwtVerifier } = require("aws-jwt-verify");
 const { CognitoIdentityProviderClient, AdminAddUserToGroupCommand } = require("@aws-sdk/client-cognito-identity-provider");
 const { SESv2Client, SendEmailCommand } = require("@aws-sdk/client-sesv2");
+const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
 const { DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand, UpdateCommand } = require("@aws-sdk/lib-dynamodb");
 
@@ -23,6 +25,7 @@ const COGNITO_CLIENT_ID = process.env.COGNITO_CLIENT_ID || "";
 const DEVOPS_GROUP_NAME = process.env.DEVOPS_GROUP_NAME || "DevOps";
 const APP_BASE_URL = process.env.APP_BASE_URL || "http://localhost:5173";
 const SES_FROM_EMAIL = process.env.SES_FROM_EMAIL || "";
+const DOCUMENTS_BUCKET_NAME = process.env.DOCUMENTS_BUCKET_NAME || "";
 const CORS_ORIGINS = (process.env.CORS_ALLOWED_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173")
   .split(",")
   .map((v) => v.trim())
@@ -31,6 +34,7 @@ const CORS_ORIGINS = (process.env.CORS_ALLOWED_ORIGINS || "http://localhost:5173
 const dynamo = DynamoDBDocumentClient.from(new DynamoDBClient({ region: AWS_REGION }));
 const cognitoIdp = new CognitoIdentityProviderClient({ region: AWS_REGION });
 const ses = new SESv2Client({ region: AWS_REGION });
+const s3 = new S3Client({ region: AWS_REGION });
 const verifier = COGNITO_USER_POOL_ID && COGNITO_CLIENT_ID
   ? CognitoJwtVerifier.create({
       userPoolId: COGNITO_USER_POOL_ID,
@@ -44,6 +48,7 @@ const missingEnv = [
   !ENTITIES_TABLE_NAME ? "ENTITIES_TABLE_NAME" : null,
   !COGNITO_USER_POOL_ID ? "COGNITO_USER_POOL_ID" : null,
   !COGNITO_CLIENT_ID ? "COGNITO_CLIENT_ID" : null,
+  !DOCUMENTS_BUCKET_NAME ? "DOCUMENTS_BUCKET_NAME" : null,
 ].filter(Boolean);
 if (missingEnv.length > 0) {
   console.warn(`[backend] Missing required env vars: ${missingEnv.join(", ")}`);
@@ -59,6 +64,19 @@ app.use(cors({
 }));
 app.use(compression());
 app.use(express.json({ limit: "1mb" }));
+
+// Normalize API Gateway/Lambda request paths to local-style `/api/...` routes.
+// Some gateway integrations can forward paths as `/dev/...` or without the `/api` base.
+app.use((req, _res, next) => {
+  const stagePrefix = /^\/(dev|prod)(?=\/|$)/;
+  if (stagePrefix.test(req.url)) {
+    req.url = req.url.replace(stagePrefix, "") || "/";
+  }
+  if (!req.url.startsWith("/api")) {
+    req.url = `/api${req.url.startsWith("/") ? "" : "/"}${req.url}`;
+  }
+  next();
+});
 
 function err(res, status, message, code = "error") {
   return res.status(status).json({ error: message, code });
@@ -102,6 +120,19 @@ function canInvite(memberRole, targetRole) {
   if (memberRole === "admin") return ["admin", "tutor", "parent", "student"].includes(targetRole);
   if (memberRole === "tutor") return ["parent", "student"].includes(targetRole);
   return false;
+}
+
+function canManageOrgDocuments(req, membership) {
+  if (isDevops(req)) return true;
+  return ["owner", "admin"].includes(String(membership?.role || "").toLowerCase());
+}
+
+function safeFileName(value) {
+  const base = String(value || "document")
+    .replace(/[^\w.\- ]/g, "_")
+    .replace(/\s+/g, "_")
+    .slice(0, 160);
+  return base || "document";
 }
 
 async function sendInviteEmailIfConfigured({ toEmail, inviteUrl, role, inviterName }) {
@@ -874,6 +905,176 @@ app.get("/api/orgs/:orgId/relationships", authRequired, async (req, res) => {
   });
 
   return res.json({ relationships });
+});
+
+app.get("/api/orgs/:orgId/documents", authRequired, async (req, res) => {
+  if (!ENTITIES_TABLE_NAME) return err(res, 500, "ENTITIES_TABLE_NAME missing", "entities_table_missing");
+  const { orgId } = req.params;
+  const callerSub = req.auth.sub;
+  const membership = await getMembership(orgId, callerSub);
+  if (!membership && !isDevops(req)) return err(res, 403, "Forbidden", "forbidden");
+
+  const result = await dynamo.send(new QueryCommand({
+    TableName: ENTITIES_TABLE_NAME,
+    KeyConditionExpression: "PK = :pk AND begins_with(SK, :prefix)",
+    ExpressionAttributeValues: {
+      ":pk": `ORG#${orgId}`,
+      ":prefix": "DOC#",
+    },
+  }));
+
+  const q = String(req.query.q || "").toLowerCase().trim();
+  const docs = (result.Items || [])
+    .filter((d) => !d.deleted_at)
+    .filter((d) => d.upload_status !== "pending")
+    .filter((d) => {
+      if (!q) return true;
+      return String(d.file_name || "").toLowerCase().includes(q)
+        || String(d.uploaded_by_name || "").toLowerCase().includes(q);
+    })
+    .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+
+  return res.json({ documents: docs });
+});
+
+app.post("/api/orgs/:orgId/documents/upload-url", authRequired, async (req, res) => {
+  if (!ENTITIES_TABLE_NAME) return err(res, 500, "ENTITIES_TABLE_NAME missing", "entities_table_missing");
+  if (!DOCUMENTS_BUCKET_NAME) return err(res, 500, "Documents bucket is not configured", "documents_bucket_missing");
+
+  const { orgId } = req.params;
+  const callerSub = req.auth.sub;
+  const membership = await getMembership(orgId, callerSub);
+  if (!membership && !isDevops(req)) return err(res, 403, "Forbidden", "forbidden");
+  if (!canManageOrgDocuments(req, membership)) return err(res, 403, "Insufficient role", "forbidden_role");
+
+  const schema = z.object({
+    fileName: z.string().min(1).max(255),
+    contentType: z.string().min(1).max(200),
+    sizeBytes: z.number().int().positive().max(25 * 1024 * 1024),
+  });
+  const parsed = schema.safeParse(req.body || {});
+  if (!parsed.success) return err(res, 400, "Invalid upload payload", "validation_failed");
+
+  const now = new Date().toISOString();
+  const docId = uuidv4();
+  const safeName = safeFileName(parsed.data.fileName);
+  const fileKey = `${orgId}/${docId}/${safeName}`;
+  const putCommand = new PutObjectCommand({
+    Bucket: DOCUMENTS_BUCKET_NAME,
+    Key: fileKey,
+    ContentType: parsed.data.contentType,
+  });
+  const uploadUrl = await getSignedUrl(s3, putCommand, { expiresIn: 900 });
+
+  const item = {
+    PK: `ORG#${orgId}`,
+    SK: `DOC#${docId}`,
+    kind: "document",
+    org_id: orgId,
+    document_id: docId,
+    file_name: parsed.data.fileName,
+    file_key: fileKey,
+    content_type: parsed.data.contentType,
+    size_bytes: parsed.data.sizeBytes,
+    uploaded_by: callerSub,
+    uploaded_by_name: req.auth.email || callerSub,
+    created_at: now,
+    updated_at: now,
+    upload_status: "pending",
+  };
+  await dynamo.send(new PutCommand({
+    TableName: ENTITIES_TABLE_NAME,
+    Item: item,
+  }));
+
+  return res.status(201).json({
+    uploadUrl,
+    document: item,
+  });
+});
+
+app.post("/api/orgs/:orgId/documents/:docId/complete", authRequired, async (req, res) => {
+  if (!ENTITIES_TABLE_NAME) return err(res, 500, "ENTITIES_TABLE_NAME missing", "entities_table_missing");
+  const { orgId, docId } = req.params;
+  const callerSub = req.auth.sub;
+  const membership = await getMembership(orgId, callerSub);
+  if (!membership && !isDevops(req)) return err(res, 403, "Forbidden", "forbidden");
+  if (!canManageOrgDocuments(req, membership)) return err(res, 403, "Insufficient role", "forbidden_role");
+
+  const current = await dynamo.send(new GetCommand({
+    TableName: ENTITIES_TABLE_NAME,
+    Key: { PK: `ORG#${orgId}`, SK: `DOC#${docId}` },
+  }));
+  if (!current.Item) return err(res, 404, "Document not found", "document_not_found");
+
+  const now = new Date().toISOString();
+  await dynamo.send(new UpdateCommand({
+    TableName: ENTITIES_TABLE_NAME,
+    Key: { PK: `ORG#${orgId}`, SK: `DOC#${docId}` },
+    UpdateExpression: "SET upload_status = :ready, updated_at = :now",
+    ExpressionAttributeValues: {
+      ":ready": "ready",
+      ":now": now,
+    },
+  }));
+  return res.json({ ok: true, documentId: docId });
+});
+
+app.get("/api/orgs/:orgId/documents/:docId/download-url", authRequired, async (req, res) => {
+  if (!ENTITIES_TABLE_NAME) return err(res, 500, "ENTITIES_TABLE_NAME missing", "entities_table_missing");
+  if (!DOCUMENTS_BUCKET_NAME) return err(res, 500, "Documents bucket is not configured", "documents_bucket_missing");
+  const { orgId, docId } = req.params;
+  const callerSub = req.auth.sub;
+  const membership = await getMembership(orgId, callerSub);
+  if (!membership && !isDevops(req)) return err(res, 403, "Forbidden", "forbidden");
+
+  const current = await dynamo.send(new GetCommand({
+    TableName: ENTITIES_TABLE_NAME,
+    Key: { PK: `ORG#${orgId}`, SK: `DOC#${docId}` },
+  }));
+  if (!current.Item || current.Item.deleted_at) return err(res, 404, "Document not found", "document_not_found");
+
+  const getCommand = new GetObjectCommand({
+    Bucket: DOCUMENTS_BUCKET_NAME,
+    Key: current.Item.file_key,
+    ResponseContentDisposition: `attachment; filename="${safeFileName(current.Item.file_name)}"`,
+  });
+  const downloadUrl = await getSignedUrl(s3, getCommand, { expiresIn: 300 });
+  return res.json({ downloadUrl });
+});
+
+app.delete("/api/orgs/:orgId/documents/:docId", authRequired, async (req, res) => {
+  if (!ENTITIES_TABLE_NAME) return err(res, 500, "ENTITIES_TABLE_NAME missing", "entities_table_missing");
+  if (!DOCUMENTS_BUCKET_NAME) return err(res, 500, "Documents bucket is not configured", "documents_bucket_missing");
+  const { orgId, docId } = req.params;
+  const callerSub = req.auth.sub;
+  const membership = await getMembership(orgId, callerSub);
+  if (!membership && !isDevops(req)) return err(res, 403, "Forbidden", "forbidden");
+  if (!canManageOrgDocuments(req, membership)) return err(res, 403, "Insufficient role", "forbidden_role");
+
+  const current = await dynamo.send(new GetCommand({
+    TableName: ENTITIES_TABLE_NAME,
+    Key: { PK: `ORG#${orgId}`, SK: `DOC#${docId}` },
+  }));
+  if (!current.Item || current.Item.deleted_at) return err(res, 404, "Document not found", "document_not_found");
+
+  await s3.send(new DeleteObjectCommand({
+    Bucket: DOCUMENTS_BUCKET_NAME,
+    Key: current.Item.file_key,
+  }));
+
+  const now = new Date().toISOString();
+  await dynamo.send(new UpdateCommand({
+    TableName: ENTITIES_TABLE_NAME,
+    Key: { PK: `ORG#${orgId}`, SK: `DOC#${docId}` },
+    UpdateExpression: "SET deleted_at = :now, deleted_by = :by, updated_at = :now",
+    ExpressionAttributeValues: {
+      ":now": now,
+      ":by": callerSub,
+    },
+  }));
+
+  return res.json({ ok: true, documentId: docId });
 });
 
 app.get("/api/orgs/:orgId/sessions", authRequired, async (req, res) => {

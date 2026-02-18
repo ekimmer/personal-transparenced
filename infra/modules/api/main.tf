@@ -10,6 +10,7 @@ resource "aws_apigatewayv2_api" "http_api" {
   # This makes API Gateway respond to OPTIONS preflight with the correct headers.
   cors_configuration {
     allow_origins = var.cors_allowed_origins
+    allow_credentials = true
 
     allow_methods = [
       "GET",

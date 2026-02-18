@@ -110,6 +110,25 @@ If the post-confirmation Lambda ran after confirmation, the user record was crea
    - audit entries appear for create/resend/revoke/consume.
 5. Accept invite using invited account, then sign out/in once to refresh Cognito group claims.
 
+## 7. Local UI against dev cloud (recommended for runtime-accurate testing)
+
+To run local frontend while using deployed **dev** API/Cognito resources:
+
+1. In `frontend/.env.local`, set:
+   - `VITE_API_URL=https://<dev-api-id>.execute-api.us-east-1.amazonaws.com/dev`
+   - `VITE_AWS_DOMAIN=https://tutor-dev-auth.auth.us-east-1.amazonaws.com`
+   - `VITE_COGNITO_USER_POOL_ID_DEV=<dev user pool id>`
+   - `VITE_COGNITO_CLIENT_ID_DEV=<dev app client id>`
+2. Restart frontend dev server (`cd frontend && npm run dev`).
+3. Keep `infra/dev.tfvars` with localhost callbacks (`http://localhost:5173`) so Cognito redirect works locally.
+4. Re-apply dev infra if you change invite sender or callback URLs:
+   - `cd infra`
+   - `terraform workspace select dev`
+   - `terraform apply -var-file="dev.tfvars"`
+5. For invite email simulation, send DevOps invite to your secondary email and accept from the link.
+
+If SES is still in sandbox, recipient emails must be verified in SES before delivery.
+
 ## Troubleshooting
 
 - **Lambda fails (DynamoDB or missing module)**  

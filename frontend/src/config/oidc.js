@@ -10,15 +10,19 @@
 import { isDevelopment } from '../services/DevService'
 
 const isDev = isDevelopment()
-const userPoolId = import.meta.env.VITE_COGNITO_USER_POOL_ID
-  || (isDev ? import.meta.env.VITE_COGNITO_USER_POOL_ID_DEV : import.meta.env.VITE_COGNITO_USER_POOL_ID_PROD)
-const clientId = import.meta.env.VITE_COGNITO_CLIENT_ID
-  || (isDev ? import.meta.env.VITE_COGNITO_CLIENT_ID_DEV : import.meta.env.VITE_COGNITO_CLIENT_ID_PROD)
-const region = import.meta.env.VITE_COGNITO_REGION
-  || import.meta.env.VITE_AWS_REGION
+const byStage = (baseKey) => {
+  const direct = import.meta.env[baseKey]
+  if (direct) return direct
+  return import.meta.env[`${baseKey}_${isDev ? 'DEV' : 'PROD'}`] || ''
+}
+
+const userPoolId = byStage('VITE_COGNITO_USER_POOL_ID')
+const clientId = byStage('VITE_COGNITO_CLIENT_ID')
+const region = byStage('VITE_COGNITO_REGION')
+  || byStage('VITE_AWS_REGION')
   || (userPoolId?.includes('_') ? userPoolId.split('_')[0] : 'us-east-1')
-const cognitoDomain = import.meta.env.VITE_COGNITO_DOMAIN || import.meta.env.VITE_AWS_DOMAIN
-const appUrl = import.meta.env.VITE_APP_URL || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173')
+const cognitoDomain = byStage('VITE_COGNITO_DOMAIN') || byStage('VITE_AWS_DOMAIN')
+const appUrl = byStage('VITE_APP_URL') || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173')
 
 export function isOidcConfigured() {
   return Boolean(region && userPoolId && clientId)

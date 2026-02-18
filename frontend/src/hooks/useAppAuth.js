@@ -136,7 +136,10 @@ export function useAppAuth(oidc = null) {
 
   const redirectHostedUi = useCallback((mode = 'login', provider = '') => {
     if (!cfg.domain || !cfg.clientId) {
-      throw new Error('Hosted UI is not configured (missing Cognito domain/client ID).')
+      const details = Array.isArray(cfg.missing) && cfg.missing.length > 0
+        ? ` Missing: ${cfg.missing.join(', ')}.`
+        : ''
+      throw new Error(`Hosted UI is not configured (missing Cognito domain/client ID).${details}`)
     }
     const base = `${cfg.domain.replace(/\/$/, '')}/${mode}`
     const query = new URLSearchParams({

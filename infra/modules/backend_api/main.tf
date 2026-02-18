@@ -67,6 +67,20 @@ resource "aws_iam_role_policy" "backend_api" {
           "ses:SendEmail"
         ]
         Resource = "*"
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "s3:PutObject",
+          "s3:GetObject",
+          "s3:DeleteObject",
+          "s3:AbortMultipartUpload",
+          "s3:ListBucket"
+        ]
+        Resource = [
+          var.documents_bucket_arn,
+          "${var.documents_bucket_arn}/*"
+        ]
       }
     ]
   })
@@ -92,6 +106,7 @@ resource "aws_lambda_function" "backend_api" {
       DEVOPS_GROUP_NAME     = var.devops_group_name
       APP_BASE_URL          = var.app_base_url
       SES_FROM_EMAIL        = var.ses_from_email
+      DOCUMENTS_BUCKET_NAME = var.documents_bucket_name
     }
   }
 }
