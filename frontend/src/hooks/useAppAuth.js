@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AuthenticationDetails, CognitoUser } from 'amazon-cognito-identity-js'
+import { AuthenticationDetails, CognitoUser, CognitoUserAttribute } from 'amazon-cognito-identity-js'
 import UserPool from '../services/UserPool'
 import { decodeJwtPayload, getCognitoConfig, normalizeGroups, resolvePrimaryGroup } from '../config/cognito'
 
@@ -152,6 +152,76 @@ export function useAppAuth(oidc = null) {
     window.location.href = `${base}?${query.toString()}`
   }, [cfg.appUrl, cfg.clientId, cfg.domain])
 
+  const signup = useCallback(async ({ fullName, email, password } = {}) => {
+    if (!cfg.configured) {
+      throw new Error('Cognito is not configured')
+    }
+
+    const username = String(email || '').trim().toLowerCase()
+    if (!username || !password) {
+      if (oidc?.signinRedirect) return oidc.signinRedirect()
+      return redirectHostedUi('signup')
+    }
+
+    const attributes = [
+      new CognitoUserAttribute({ Name: 'email', Value: username }),
+    ]
+    if (fullName && String(fullName).trim()) {
+      attributes.push(new CognitoUserAttribute({ Name: 'name', Value: String(fullName).trim() }))
+    }
+
+    const signUpResult = await new Promise((resolve, reject) => {
+      try {
+        UserPool.signUp(username, password, attributes, null, (err, result) => {
+          if (err) {
+            reject(err)
+            return
+          }
+          resolve(result)
+        })
+      } catch (err) {
+        reject(err)
+      }
+    })
+
+    if (signUpResult?.userConfirmed === false) {
+      return {
+        user: null,
+        session: null,
+        signUpResult,
+        requiresEmailConfirmation: true,
+      }
+    }
+
+    const cognitoUser = signUpResult?.user || new CognitoUser({ Username: username, Pool: UserPool })
+    const authDetails = new AuthenticationDetails({
+      Username: username,
+      Password: password,
+    })
+
+    return await new Promise((resolve, reject) => {
+      cognitoUser.authenticateUser(authDetails, {
+        onSuccess: (session) => {
+          const mapped = mapSessionToUser(session, cognitoUser)
+          setUser(mapped)
+          resolve({ user: mapped, session, signUpResult, requiresEmailConfirmation: false })
+        },
+        onFailure: (err) => {
+          if (err?.code === 'UserNotConfirmedException') {
+            resolve({
+              user: null,
+              session: null,
+              signUpResult,
+              requiresEmailConfirmation: true,
+            })
+            return
+          }
+          reject(err)
+        },
+      })
+    })
+  }, [cfg.configured, oidc, redirectHostedUi])
+
   return {
     user,
     role: user?.role || 'unsigned',
@@ -178,12 +248,7 @@ export function useAppAuth(oidc = null) {
         }
       }
     },
-    signup: () => {
-      if (oidc?.signinRedirect) {
-        return oidc.signinRedirect()
-      }
-      return redirectHostedUi('signup')
-    },
+    signup,
     signInWithGoogle: () => {
       if (oidc?.signinRedirect) {
         return oidc.signinRedirect({ extraQueryParams: { identity_provider: 'Google' } })

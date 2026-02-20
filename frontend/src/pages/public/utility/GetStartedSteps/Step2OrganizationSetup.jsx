@@ -26,7 +26,7 @@ export default function Step2OrganizationSetup({ data, stepNumber, isLastStep, o
 
   return (
     <div className="min-h-[200px] bg-main-white rounded-xl p-4 font-inter">
-      <p className="text-main-grey-400 font-medium text-center text-lg mt-3 px-15">Set up your tutoring organization and create a secure password.</p>
+      <p className="text-main-grey-400 font-medium text-center text-lg mt-3 px-4 md:px-10">Set up your tutoring organization and create a secure password.</p>
       <div className="flex flex-col gap-6 mt-8">
         <div className="flex flex-col gap-2 px-2">
           <label htmlFor="organization" className="text-main-grey-400 font-medium text-sm">Organization<span className="text-parent-400"> * </span></label>
@@ -86,11 +86,11 @@ export default function Step2OrganizationSetup({ data, stepNumber, isLastStep, o
         </div>
       </div>
 
-      <div className="flex gap-3 mt-8 mb-3 px-2 justify-between">
+      <div className="flex flex-col-reverse sm:flex-row gap-3 mt-8 mb-3 px-2 justify-between">
         <button
           type="button"
           onClick={onBack}
-          className="bg-main-white text-main-blue-400 border-2 border-main-blue-400 px-3 py-1 rounded-2xl flex items-center justify-center gap-3 cursor-pointer"
+          className="w-full sm:w-auto bg-main-white text-main-blue-400 border-2 border-main-blue-400 px-3 py-1 rounded-2xl flex items-center justify-center gap-3 cursor-pointer"
         >
           Previous
         </button>
@@ -98,7 +98,7 @@ export default function Step2OrganizationSetup({ data, stepNumber, isLastStep, o
           type="button"
           onClick={handleNext}
           disabled={!isValid}
-          className="bg-main-blue-400 text-white px-4 py-1 rounded-xl flex items-center justify-center gap-3 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto bg-main-blue-400 text-white px-4 py-1 rounded-xl flex items-center justify-center gap-3 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
         >
           Next
           <img src={rightArrowIcon} alt="" className="w-2 h-3" style={{ filter: 'brightness(0) invert(1)' }} />

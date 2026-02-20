@@ -51,7 +51,7 @@ export default function Step4AddAdministrators({ data, stepNumber, isLastStep, o
         <label htmlFor="addAdministrator" className="text-main-grey-400 font-medium text-md">
           Add Administrator
         </label>
-        <div className="flex gap-3 w-full items-center">
+        <div className="flex flex-col sm:flex-row gap-3 w-full items-center">
           <input
             type="email"
             id="addAdministrator"
@@ -59,13 +59,13 @@ export default function Step4AddAdministrators({ data, stepNumber, isLastStep, o
             onChange={(e) => setAddEmail(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAdd())}
             placeholder="admin@example.com"
-            className="w-[80%] h-10 px-3 rounded-md border-1 border-main-grey-100 text-main-grey-300 text-sm focus:outline-none focus:border-admin-400"
+            className="w-full sm:w-4/5 h-10 px-3 rounded-md border-1 border-main-grey-100 text-main-grey-300 text-sm focus:outline-none focus:border-admin-400"
           />
           <button
             type="button"
             onClick={handleAdd}
             disabled={!isValidEmail(addEmail)}
-            className={`w-[20%] h-10 rounded-xl border-2 border-admin-400 text-admin-400 flex items-center justify-center gap-2 text-sm font-medium transition-opacity ${!isValidEmail(addEmail) ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90 cursor-pointer'}`}
+            className={`w-full sm:w-1/5 h-10 rounded-xl border-2 border-admin-400 text-admin-400 flex items-center justify-center gap-2 text-sm font-medium transition-opacity ${!isValidEmail(addEmail) ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90 cursor-pointer'}`}
           >
             <img src={plusCircledIconUrl} alt="" className="w-4 h-4" />
             Add
@@ -98,18 +98,18 @@ export default function Step4AddAdministrators({ data, stepNumber, isLastStep, o
         </div>
       )}
 
-      <div className="flex gap-3 mt-8 mb-3 justify-between">
+      <div className="flex flex-col-reverse sm:flex-row gap-3 mt-8 mb-3 justify-between">
         <button
           type="button"
           onClick={onBack}
-          className="bg-main-white text-main-blue-400 border-2 border-main-blue-400 px-3 py-1 rounded-2xl flex items-center justify-center gap-3 cursor-pointer"
+          className="w-full sm:w-auto bg-main-white text-main-blue-400 border-2 border-main-blue-400 px-3 py-1 rounded-2xl flex items-center justify-center gap-3 cursor-pointer"
         >
           Previous
         </button>
         <button
           type="button"
           onClick={handleNext}
-          className="bg-main-blue-400 text-white px-4 py-1 rounded-xl flex items-center justify-center gap-3 cursor-pointer"
+          className="w-full sm:w-auto bg-main-blue-400 text-white px-4 py-1 rounded-xl flex items-center justify-center gap-3 cursor-pointer"
         >
           Next
           <img src={rightArrowIcon} alt="" className="w-2 h-3" style={{ filter: 'brightness(0) invert(1)' }} />

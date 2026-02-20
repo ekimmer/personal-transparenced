@@ -1,0 +1,23 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+        - test -n "$VITE_API_URL" || (echo "Missing VITE_API_URL in Amplify env vars" && exit 1)
+        - test -n "$VITE_COGNITO_USER_POOL_ID_PROD" || (echo "Missing VITE_COGNITO_USER_POOL_ID_PROD in Amplify env vars" && exit 1)
+        - test -n "$VITE_COGNITO_CLIENT_ID_PROD" || (echo "Missing VITE_COGNITO_CLIENT_ID_PROD in Amplify env vars" && exit 1)
+        - test -n "$VITE_AWS_DOMAIN_PROD$VITE_AWS_DOMAIN$VITE_COGNITO_DOMAIN_PROD$VITE_COGNITO_DOMAIN" || (echo "Missing hosted UI domain var (set one of: VITE_AWS_DOMAIN_PROD, VITE_AWS_DOMAIN, VITE_COGNITO_DOMAIN_PROD, VITE_COGNITO_DOMAIN)" && exit 1)
+        - test -n "$VITE_APP_URL_PROD" || (echo "Missing VITE_APP_URL_PROD in Amplify env vars" && exit 1)
+    build:
+      commands:
+        - npm run -w frontend build
+        - cp frontend/dist/index.html frontend/dist/404.html
+  artifacts:
+    baseDirectory: frontend/dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - frontend/node_modules/**/*

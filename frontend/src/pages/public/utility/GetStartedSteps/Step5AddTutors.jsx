@@ -93,7 +93,7 @@ export default function Step5AddTutors({ data, stepNumber, isLastStep, onNext, o
       </p>
 
       {/* Two buttons: Upload CSV | Add manually */}
-      <div className="mt-6 flex gap-4 w-full">
+      <div className="mt-6 flex flex-col sm:flex-row gap-4 w-full">
         <button
           type="button"
           onClick={() => setBottomState('uploadCsv')}
@@ -219,18 +219,18 @@ export default function Step5AddTutors({ data, stepNumber, isLastStep, onNext, o
         </div>
       )}
 
-      <div className="flex gap-3 mt-8 mb-3 justify-between">
+      <div className="flex flex-col-reverse sm:flex-row gap-3 mt-8 mb-3 justify-between">
         <button
           type="button"
           onClick={onBack}
-          className="bg-main-white text-main-blue-400 border-2 border-main-blue-400 px-3 py-1 rounded-2xl flex items-center justify-center gap-3 cursor-pointer"
+          className="w-full sm:w-auto bg-main-white text-main-blue-400 border-2 border-main-blue-400 px-3 py-1 rounded-2xl flex items-center justify-center gap-3 cursor-pointer"
         >
           Previous
         </button>
         <button
           type="button"
           onClick={handleNext}
-          className="bg-main-blue-400 text-white px-4 py-1 rounded-xl flex items-center justify-center gap-3 cursor-pointer"
+          className="w-full sm:w-auto bg-main-blue-400 text-white px-4 py-1 rounded-xl flex items-center justify-center gap-3 cursor-pointer"
         >
           Next
           <img src={rightArrowIcon} alt="" className="w-2 h-3" style={{ filter: 'brightness(0) invert(1)' }} />

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useUser } from '../../../contexts/UserContext'
 import Notification from '../../../components/Notification'
 import apiClient from '../../../services/apiClient'
@@ -40,9 +39,25 @@ const initialFormData = {
 }
 
 const PENDING_ONBOARDING_KEY = 'pending_onboarding_form_v1'
+const buildSafeOnboardingDraft = (formData = {}) => ({
+    role: formData.role || '',
+    fullName: formData.fullName || '',
+    email: formData.email || '',
+    phone: formData.phone || '',
+    timezone: formData.timezone || '',
+    organizationName: formData.organizationName || '',
+    termsAgreed: Boolean(formData.termsAgreed),
+    addedAdministrators: Array.isArray(formData.addedAdministrators) ? formData.addedAdministrators : [],
+    addedTutors: Array.isArray(formData.addedTutors) ? formData.addedTutors : [],
+    emailNotifications: formData.emailNotifications !== false,
+    smsReminders: Boolean(formData.smsReminders),
+    subjectsOrGoals: formData.subjectsOrGoals || '',
+    howDidYouHear: formData.howDidYouHear || '',
+    additionalNotes: formData.additionalNotes || '',
+})
 
 export default function GetStarted() {
-    const { signup, user } = useUser()
+    const { user, signup } = useUser()
     const [step, setStep] = useState(1)
     const [formData, setFormData] = useState(initialFormData)
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -92,16 +107,28 @@ export default function GetStarted() {
     const handleSubmit = async () => {
         setIsSubmitting(true)
         try {
-            if (!user) {
-                localStorage.setItem(PENDING_ONBOARDING_KEY, JSON.stringify(formData))
-                notify('info', 'Continue in sign-up', 'Please complete account sign-up, then we will finish onboarding.')
-                await signup()
-                return
+            let actingUser = user || null
+            if (!actingUser) {
+                localStorage.setItem(PENDING_ONBOARDING_KEY, JSON.stringify(buildSafeOnboardingDraft(formData)))
+                const signUpResp = await signup({
+                    fullName: formData.fullName,
+                    email: formData.email,
+                    password: formData.password,
+                })
+                if (signUpResp?.requiresEmailConfirmation) {
+                    notify('info', 'Confirm your email', 'Account created. Use the email link to verify, then sign in to finish setup and send invites.')
+                    return
+                }
+                actingUser = signUpResp?.user || null
+                if (!actingUser) {
+                    throw new Error('Account created but not signed in. Please sign in once to finish onboarding.')
+                }
+                localStorage.removeItem(PENDING_ONBOARDING_KEY)
             }
 
             const profilePayload = {
-                email: formData.email || user.email || '',
-                display_name: formData.fullName || user?.user_metadata?.display_name || '',
+                email: formData.email || actingUser?.email || '',
+                display_name: formData.fullName || actingUser?.user_metadata?.display_name || '',
                 phone: formData.phone || '',
                 organization_name: formData.organizationName || '',
                 time_zone: formData.timezone || '',

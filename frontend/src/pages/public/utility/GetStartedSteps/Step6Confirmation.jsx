@@ -150,11 +150,11 @@ export default function Step6Confirmation({ data, stepNumber, isLastStep, onBack
         </p>
       </div>
 
-      <div className="flex gap-3 mt-8 mb-3 justify-between">
+      <div className="flex flex-col-reverse sm:flex-row gap-3 mt-8 mb-3 justify-between">
         <button
           type="button"
           onClick={onBack}
-          className="bg-main-white text-main-blue-400 border-2 border-main-blue-400 px-3 py-1 rounded-2xl flex items-center justify-center gap-3 cursor-pointer"
+          className="w-full sm:w-auto bg-main-white text-main-blue-400 border-2 border-main-blue-400 px-3 py-1 rounded-2xl flex items-center justify-center gap-3 cursor-pointer"
         >
           Save Draft
         </button>
@@ -162,7 +162,7 @@ export default function Step6Confirmation({ data, stepNumber, isLastStep, onBack
           type="button"
           onClick={onSubmit}
           disabled={isSubmitting}
-          className="bg-main-blue-400 text-main-white px-4 py-1 rounded-xl flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto bg-main-blue-400 text-main-white px-4 py-1 rounded-xl flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Send Invitations
           <img src={rightArrowIcon} alt="" className="w-2 h-3" style={{ filter: 'brightness(0) invert(1)' }} />
