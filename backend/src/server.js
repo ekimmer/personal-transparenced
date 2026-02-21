@@ -78,6 +78,15 @@ app.use((req, _res, next) => {
   next();
 });
 
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on("finish", () => {
+    const ms = Date.now() - start;
+    console.log(`${res.statusCode} ${req.method} ${req.originalUrl} ${ms}ms`);
+  });
+  next();
+});
+
 function err(res, status, message, code = "error") {
   return res.status(status).json({ error: message, code });
 }
@@ -257,6 +266,32 @@ app.put("/api/user", authRequired, async (req, res) => {
   return res.json(next);
 });
 
+app.put("/api/onboarding/admin/state", authRequired, async (req, res) => {
+  if (!USERS_TABLE_NAME) return err(res, 500, "USERS_TABLE_NAME missing", "users_table_missing");
+  const schema = z.object({
+    step: z.number().int().min(1).max(6),
+    status: z.enum(["in_progress", "completed"]),
+    formDraft: z.record(z.unknown()).optional(),
+  });
+  const parsed = schema.safeParse(req.body || {});
+  if (!parsed.success) return err(res, 400, "Invalid state payload", "validation_failed");
+
+  const userId = req.auth.sub;
+  const now = new Date().toISOString();
+  await dynamo.send(new UpdateCommand({
+    TableName: USERS_TABLE_NAME,
+    Key: { userId },
+    UpdateExpression: "SET onboarding_step = :step, onboarding_status = :status, onboarding_form_draft = :draft, updated_at = :now",
+    ExpressionAttributeValues: {
+      ":step": parsed.data.step,
+      ":status": parsed.data.status,
+      ":draft": parsed.data.formDraft || {},
+      ":now": now,
+    },
+  }));
+  return res.json({ ok: true, step: parsed.data.step, status: parsed.data.status });
+});
+
 app.post("/api/onboarding/admin", authRequired, async (req, res) => {
   if (!USERS_TABLE_NAME || !ENTITIES_TABLE_NAME) return err(res, 500, "Tables not configured", "tables_missing");
   const organizationName = String(req.body?.organizationName || "").trim();
@@ -306,10 +341,12 @@ app.post("/api/onboarding/admin", authRequired, async (req, res) => {
   await dynamo.send(new UpdateCommand({
     TableName: USERS_TABLE_NAME,
     Key: { userId },
-    UpdateExpression: "SET org_id = :orgId, organization_name = if_not_exists(organization_name, :orgName), updated_at = :now",
+    UpdateExpression: "SET org_id = :orgId, organization_name = if_not_exists(organization_name, :orgName), onboarding_status = :completed, onboarding_step = :finalStep, updated_at = :now REMOVE onboarding_form_draft",
     ExpressionAttributeValues: {
       ":orgId": orgId,
       ":orgName": organizationName,
+      ":completed": "completed",
+      ":finalStep": 6,
       ":now": now,
     },
   }));

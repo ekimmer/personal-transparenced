@@ -40,7 +40,12 @@ export default function Step2OrganizationSetup({ data, stepNumber, isLastStep, o
           />
         </div>
         <div className="flex flex-col gap-2 px-2">
-          <label htmlFor="password" className="text-main-grey-400 font-medium text-sm">Password<span className="text-parent-400"> * </span></label>
+          <div className="flex items-center justify-between">
+            <label htmlFor="password" className="text-main-grey-400 font-medium text-sm">Password<span className="text-parent-400"> * </span></label>
+            {password && password.length < 8 && (
+              <span className="text-xs text-red-500">Minimum 8 characters</span>
+            )}
+          </div>
           <div className="relative h-10 w-full rounded-md border-2 border-main-grey-100 flex items-center">
             <input
               type={showPassword ? 'text' : 'password'}
@@ -61,7 +66,12 @@ export default function Step2OrganizationSetup({ data, stepNumber, isLastStep, o
           </div>
         </div>
         <div className="flex flex-col gap-2 px-2">
-          <label htmlFor="confirmPassword" className="text-main-grey-400 font-medium text-sm">Confirm Password<span className="text-parent-400"> * </span></label>
+          <div className="flex items-center justify-between">
+            <label htmlFor="confirmPassword" className="text-main-grey-400 font-medium text-sm">Confirm Password<span className="text-parent-400"> * </span></label>
+            {password && confirmPassword && password !== confirmPassword && (
+              <span className="text-xs text-red-500">Passwords must match</span>
+            )}
+          </div>
           <div className="relative h-10 w-full rounded-md border-2 border-main-grey-100 flex items-center">
             <input
               type={showConfirmPassword ? 'text' : 'password'}
@@ -80,9 +90,6 @@ export default function Step2OrganizationSetup({ data, stepNumber, isLastStep, o
               <img src={visibilityIconUrl} alt="" className="w-5 h-5 cursor-pointer" />
             </button>
           </div>
-          {password && confirmPassword && password !== confirmPassword && (
-            <p className="text-xs text-main-grey-400 mt-1">Passwords must match</p>
-          )}
         </div>
       </div>
 

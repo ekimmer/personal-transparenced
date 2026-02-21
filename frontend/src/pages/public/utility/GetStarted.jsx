@@ -39,6 +39,16 @@ const initialFormData = {
 }
 
 const PENDING_ONBOARDING_KEY = 'pending_onboarding_form_v1'
+const ONBOARDING_DRAFT_KEY = 'onboarding_draft_v1'
+
+function loadDraft() {
+    try {
+        const raw = localStorage.getItem(ONBOARDING_DRAFT_KEY)
+        return raw ? JSON.parse(raw) : null
+    } catch {
+        return null
+    }
+}
 const buildSafeOnboardingDraft = (formData = {}) => ({
     role: formData.role || '',
     fullName: formData.fullName || '',
@@ -58,8 +68,14 @@ const buildSafeOnboardingDraft = (formData = {}) => ({
 
 export default function GetStarted() {
     const { user, signup } = useUser()
-    const [step, setStep] = useState(1)
-    const [formData, setFormData] = useState(initialFormData)
+    const [step, setStep] = useState(() => {
+        const draft = loadDraft()
+        return draft?.step >= 1 && draft?.step <= 6 ? draft.step : 1
+    })
+    const [formData, setFormData] = useState(() => {
+        const draft = loadDraft()
+        return draft?.formData ? { ...initialFormData, ...draft.formData } : initialFormData
+    })
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [success, setSuccess] = useState(false)
 
@@ -68,18 +84,49 @@ export default function GetStarted() {
     const [notificationTitle, setNotificationTitle] = useState('')
     const [notificationMessage, setNotificationMessage] = useState('')
 
+    // Persist step + form data (excluding passwords) to localStorage on every change
+    useEffect(() => {
+        const draft = { step, formData: buildSafeOnboardingDraft(formData) }
+        localStorage.setItem(ONBOARDING_DRAFT_KEY, JSON.stringify(draft))
+    }, [step, formData])
+
     useEffect(() => {
         if (!user) return
-        const raw = localStorage.getItem(PENDING_ONBOARDING_KEY)
-        if (!raw) return
-        try {
-            const parsed = JSON.parse(raw)
-            setFormData((prev) => ({ ...prev, ...parsed }))
-            notify('success', 'Welcome back', 'We restored your onboarding details. Continue where you left off.')
-            localStorage.removeItem(PENDING_ONBOARDING_KEY)
-        } catch {
-            localStorage.removeItem(PENDING_ONBOARDING_KEY)
+        let cancelled = false
+        const restore = async () => {
+            // Try server-side onboarding state first
+            try {
+                const { data, error } = await apiClient.request('/api/user', { method: 'GET' })
+                if (!cancelled && !error && data?.onboarding_status === 'in_progress') {
+                    if (data.onboarding_step >= 1 && data.onboarding_step <= 6) {
+                        setStep(data.onboarding_step)
+                    }
+                    if (data.onboarding_form_draft && typeof data.onboarding_form_draft === 'object') {
+                        setFormData((prev) => ({ ...prev, ...data.onboarding_form_draft }))
+                    }
+                    notify('success', 'Welcome back', 'We restored your onboarding progress. Continue where you left off.')
+                    localStorage.removeItem(PENDING_ONBOARDING_KEY)
+                    return
+                }
+            } catch {
+                // Fall through to localStorage
+            }
+            // Fallback: restore from localStorage
+            const raw = localStorage.getItem(PENDING_ONBOARDING_KEY)
+            if (!raw) return
+            try {
+                const parsed = JSON.parse(raw)
+                if (!cancelled) {
+                    setFormData((prev) => ({ ...prev, ...parsed }))
+                    notify('success', 'Welcome back', 'We restored your onboarding details. Continue where you left off.')
+                }
+                localStorage.removeItem(PENDING_ONBOARDING_KEY)
+            } catch {
+                localStorage.removeItem(PENDING_ONBOARDING_KEY)
+            }
         }
+        restore()
+        return () => { cancelled = true }
     }, [user])
 
     const handleCloseNotification = () => setShowNotification(false)
@@ -91,13 +138,30 @@ export default function GetStarted() {
         setShowNotification(true)
     }
 
+    const saveOnboardingState = (nextStep, mergedFormData) => {
+        if (!user) return
+        apiClient.request('/api/onboarding/admin/state', {
+            method: 'PUT',
+            body: JSON.stringify({
+                step: nextStep,
+                status: 'in_progress',
+                formDraft: buildSafeOnboardingDraft(mergedFormData),
+            }),
+        }).catch(() => {})
+    }
+
     const handleStepNext = (stepData) => {
-        setFormData((prev) => ({ ...prev, ...stepData }))
-        setStep((s) => s + 1)
+        const merged = { ...formData, ...stepData }
+        setFormData(merged)
+        const nextStep = step + 1
+        setStep(nextStep)
+        saveOnboardingState(nextStep, merged)
     }
 
     const handleStepBack = () => {
-        setStep((s) => s - 1)
+        const prevStep = step - 1
+        setStep(prevStep)
+        saveOnboardingState(prevStep, formData)
     }
 
     const handleUpdateFormData = (partial) => {
@@ -190,6 +254,7 @@ export default function GetStarted() {
             }
 
             setSuccess(true)
+            localStorage.removeItem(ONBOARDING_DRAFT_KEY)
             notify('success', 'Onboarding complete', 'Your organization has been set up successfully.')
         } catch (err) {
             notify('error', 'Something went wrong', err.message || 'Could not create your account. Please try again.')
