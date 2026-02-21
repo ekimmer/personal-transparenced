@@ -1,0 +1,29 @@
+{
+  "cli_version": "0.4.2",
+  "checkpoint_id": "2dfd9904857b",
+  "strategy": "manual-commit",
+  "branch": "agents-init",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "openspec/changes/configure-rbac-routing-rules/design.md",
+    "openspec/changes/configure-rbac-routing-rules/proposal.md",
+    "openspec/changes/configure-rbac-routing-rules/specs/rbac-routing/spec.md",
+    "openspec/changes/configure-rbac-routing-rules/tasks.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/2d/fd9904857b/0/metadata.json",
+      "transcript": "/2d/fd9904857b/0/full.jsonl",
+      "context": "/2d/fd9904857b/0/context.md",
+      "content_hash": "/2d/fd9904857b/0/content_hash.txt",
+      "prompt": "/2d/fd9904857b/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 77,
+    "cache_creation_tokens": 41983,
+    "cache_read_tokens": 621768,
+    "output_tokens": 656,
+    "api_call_count": 11
+  }
+}
