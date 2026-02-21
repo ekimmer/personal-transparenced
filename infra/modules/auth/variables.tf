@@ -36,3 +36,15 @@ variable "users_table_arn" {
   type        = string
   default     = ""
 }
+
+variable "google_client_id" {
+  description = "Google OAuth client ID for federated sign-in"
+  type        = string
+  sensitive   = true
+}
+
+variable "google_client_secret" {
+  description = "Google OAuth client secret for federated sign-in"
+  type        = string
+  sensitive   = true
+}

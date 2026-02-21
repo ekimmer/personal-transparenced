@@ -197,25 +197,6 @@ export const auth = {
   },
 
   /**
-   * Sign in with Google OAuth
-   */
-  async signInWithOAuth({ provider = 'google', options = {} }) {
-    // For Google OAuth, we need to handle the OAuth flow
-    // The API expects an auth_code after the OAuth redirect
-    // This is typically handled by redirecting to the backend
-    const redirectUrl = options.redirectTo || 
-      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://localhost:5173/confirm-email'
-        : `${import.meta.env.VITE_APP_URL || window.location.origin}/confirm-email`);
-
-    // Redirect to backend OAuth endpoint
-    window.location.href = `${API_BASE_URL}/api/auth/google?redirect_uri=${encodeURIComponent(redirectUrl)}`;
-    
-    // This won't return, but we include it for API compatibility
-    return { data: null, error: null };
-  },
-
-  /**
    * Sign out
    */
   async signOut() {

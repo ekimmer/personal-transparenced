@@ -9,8 +9,8 @@ resource "aws_iam_role" "user_lambda" {
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Action = "sts:AssumeRole"
-      Effect = "Allow"
+      Action    = "sts:AssumeRole"
+      Effect    = "Allow"
       Principal = { Service = "lambda.amazonaws.com" }
     }]
   })
@@ -22,15 +22,15 @@ locals {
     "${var.users_table_arn}/index/*",
     var.entities_table_arn,
     "${var.entities_table_arn}/index/*"
-  ] : [
+    ] : [
     var.users_table_arn,
     "${var.users_table_arn}/index/*"
   ]
 }
 
 resource "aws_iam_role_policy" "user_lambda_dynamodb" {
-  name   = "dynamodb-users"
-  role   = aws_iam_role.user_lambda.id
+  name = "dynamodb-users"
+  role = aws_iam_role.user_lambda.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -88,9 +88,9 @@ resource "aws_lambda_permission" "api_invoke_get_user" {
 
 # --- API Gateway: route and integration for user endpoints ---
 resource "aws_apigatewayv2_integration" "get_user" {
-  api_id           = var.api_id
-  integration_type = "AWS_PROXY"
-  integration_uri  = aws_lambda_function.get_user.invoke_arn
+  api_id                 = var.api_id
+  integration_type       = "AWS_PROXY"
+  integration_uri        = aws_lambda_function.get_user.invoke_arn
   payload_format_version = "2.0"
 }
 
