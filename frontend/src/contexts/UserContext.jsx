@@ -64,6 +64,15 @@ export const UserProvider = ({ children }) => {
       // Keep local role switcher behavior in devops/local dev mode.
       if (isDevops) return
       try {
+        // Safety net: ensure DynamoDB user record exists (covers first-time
+        // Google sign-ins if the Post-Confirmation Lambda had a transient failure).
+        const { error: userError } = await apiClient.request('/api/user', { method: 'GET' })
+        if (cancelled) return
+        if (userError?.status === 404) {
+          await apiClient.request('/api/user', { method: 'PUT', body: JSON.stringify({}) })
+          if (cancelled) return
+        }
+
         const { data, error } = await apiClient.request('/api/me/memberships', { method: 'GET' })
         if (cancelled || error) return
         const memberships = data?.memberships || []

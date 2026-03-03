@@ -32,6 +32,24 @@ resource "aws_cognito_user_pool_domain" "hosted_ui" {
   user_pool_id = aws_cognito_user_pool.users.id
 }
 
+resource "aws_cognito_identity_provider" "google" {
+  user_pool_id  = aws_cognito_user_pool.users.id
+  provider_name = "Google"
+  provider_type = "Google"
+
+  provider_details = {
+    client_id        = var.google_client_id
+    client_secret    = var.google_client_secret
+    authorize_scopes = "openid email profile"
+  }
+
+  attribute_mapping = {
+    email    = "email"
+    name     = "name"
+    username = "sub"
+  }
+}
+
 resource "aws_cognito_user_pool_client" "web_client" {
   name         = "web-app-client"
   user_pool_id = aws_cognito_user_pool.users.id
@@ -52,8 +70,9 @@ resource "aws_cognito_user_pool_client" "web_client" {
   allowed_oauth_flows_user_pool_client = true
   allowed_oauth_flows                  = ["code"]
   allowed_oauth_scopes                 = ["email", "openid", "profile"]
-  supported_identity_providers         = ["COGNITO"]
-  
+  supported_identity_providers         = ["COGNITO", "Google"]
+
+  depends_on = [aws_cognito_identity_provider.google]
 }
 
 resource "aws_cognito_user_group" "user" {
@@ -100,16 +119,16 @@ resource "aws_iam_role" "post_confirmation" {
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Action = "sts:AssumeRole"
-      Effect = "Allow"
+      Action    = "sts:AssumeRole"
+      Effect    = "Allow"
       Principal = { Service = "lambda.amazonaws.com" }
     }]
   })
 }
 
 resource "aws_iam_role_policy" "post_confirmation" {
-  name   = "cognito-add-user-to-group"
-  role   = aws_iam_role.post_confirmation.id
+  name = "cognito-add-user-to-group"
+  role = aws_iam_role.post_confirmation.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = concat(
@@ -129,11 +148,11 @@ resource "aws_iam_role_policy" "post_confirmation" {
 
 resource "aws_lambda_function" "post_confirmation" {
   filename         = data.archive_file.post_confirmation.output_path
-  function_name   = "${local.name_prefix}-cognito-post-confirmation"
-  role            = aws_iam_role.post_confirmation.arn
-  handler         = "index.handler"
+  function_name    = "${local.name_prefix}-cognito-post-confirmation"
+  role             = aws_iam_role.post_confirmation.arn
+  handler          = "index.handler"
   source_code_hash = data.archive_file.post_confirmation.output_base64sha256
-  runtime         = "nodejs20.x"
+  runtime          = "nodejs20.x"
 
   environment {
     variables = {

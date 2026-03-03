@@ -9,7 +9,7 @@ resource "aws_apigatewayv2_api" "http_api" {
   # CORS is required for browser calls (localhost dev → execute-api domain).
   # This makes API Gateway respond to OPTIONS preflight with the correct headers.
   cors_configuration {
-    allow_origins = var.cors_allowed_origins
+    allow_origins     = var.cors_allowed_origins
     allow_credentials = true
 
     allow_methods = [
